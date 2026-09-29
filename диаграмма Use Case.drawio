@@ -1,0 +1,131 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Страница-1" id="Ydpty6zZYwn95YlqNwiS">
+    <mxGraphModel dx="2044" dy="1253" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary" parent="1" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=30;horizontal=1;collapsible=0;" value="АИС Расчёта Скорости Набора Текста (Клавиатурный тренажёр)" vertex="1">
+          <mxGeometry height="740" width="680" x="220" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_test" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Пройти тест скорости" vertex="1">
+          <mxGeometry height="50" width="180" x="40" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_view_res" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть результат теста" vertex="1">
+          <mxGeometry height="50" width="180" x="40" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_lang" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Выбрать язык интерфейса (RU/EN)" vertex="1">
+          <mxGeometry height="50" width="200" x="40" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_register" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Зарегистрироваться (с E-mail)" vertex="1">
+          <mxGeometry height="50" width="200" x="40" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_login" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Авторизоваться по E-mail" vertex="1">
+          <mxGeometry height="50" width="190" x="40" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_history" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть историю тестов и график" vertex="1">
+          <mxGeometry height="50" width="230" x="40" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_leaderboard" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть таблицу лидеров" vertex="1">
+          <mxGeometry height="50" width="210" x="40" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_search" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Поиск аккаунта по E-mail" vertex="1">
+          <mxGeometry height="50" width="210" x="410" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_users_list" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотр пользователей и ролей" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_delete" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Удаление аккаунта и его данных" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_excel" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Экспорт таблицы лидеров в Excel" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_analytics" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотр аналитики и графиков" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="uc_dict" parent="boundary" style="ellipse;whiteSpace=wrap;html=1;" value="Импорт/Экспорт словарей (JSON/CSV)" vertex="1">
+          <mxGeometry height="50" width="230" x="410" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_guest" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Гость" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Пользователь" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="actor_admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Администратор" vertex="1">
+          <mxGeometry height="80" width="40" x="960" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="gen_user_guest" edge="1" parent="1" source="actor_user" style="endArrow=block;endSize=16;endFill=0;html=1;" target="actor_guest">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen_admin_user" edge="1" parent="1" source="actor_admin" style="endArrow=block;endSize=16;endFill=0;html=1;" target="actor_user">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="460" />
+              <mxPoint x="520" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn1" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_test">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn2" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_view_res">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn3" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_lang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn4" edge="1" parent="1" source="actor_guest" style="endArrow=none;html=1;" target="uc_register">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn5" edge="1" parent="1" source="actor_user" style="endArrow=none;html=1;" target="uc_login">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn6" edge="1" parent="1" source="actor_user" style="endArrow=none;html=1;" target="uc_history">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn7" edge="1" parent="1" source="actor_user" style="endArrow=none;html=1;" target="uc_leaderboard">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn8" edge="1" parent="1" source="actor_admin" style="endArrow=none;html=1;" target="uc_search">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="conn9" edge="1" parent="1" source="actor_admin" style="endArrow=none;html=1;" target="uc_users_list">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn10" edge="1" parent="1" source="actor_admin" style="endArrow=none;html=1;" target="uc_delete">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn11" edge="1" parent="1" source="actor_admin" style="endArrow=none;html=1;" target="uc_excel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn12" edge="1" parent="1" source="actor_admin" style="endArrow=none;html=1;" target="uc_analytics">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn13" edge="1" parent="1" source="actor_admin" style="endArrow=none;html=1;" target="uc_dict">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,357 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Страница-1" id="Ydpty6zZYwn95YlqNwiS">
+    <mxGraphModel dx="2920" dy="1790" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ent_user" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" value="Пользователь&#xa;(users)" vertex="1">
+          <mxGeometry height="60" width="140" x="400" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_test" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" value="Результат теста&#xa;(test_results)" vertex="1">
+          <mxGeometry height="60" width="140" x="860" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_lb" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" value="Таблица лидеров&#xa;(leaderboard)" vertex="1">
+          <mxGeometry height="60" width="140" x="400" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="ent_dict" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" value="Словарь&#xa;(dictionaries)" vertex="1">
+          <mxGeometry height="60" width="140" x="860" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_passes" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Проходит" vertex="1">
+          <mxGeometry height="50" width="120" x="630" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_has_lb" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Занимает место" vertex="1">
+          <mxGeometry height="50" width="130" x="405" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_uses_dict" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Использует" vertex="1">
+          <mxGeometry height="50" width="120" x="870" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_u_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="&lt;u&gt;id (PK)&lt;/u&gt;" vertex="1">
+          <mxGeometry height="40" width="110" x="210" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_u_email" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="email" vertex="1">
+          <mxGeometry height="40" width="110" x="210" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_u_pass" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="password_hash" vertex="1">
+          <mxGeometry height="40" width="110" x="210" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_u_role" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="role" vertex="1">
+          <mxGeometry height="40" width="90" x="360" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_u_conf" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="is_confirmed" vertex="1">
+          <mxGeometry height="40" width="100" x="480" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_t_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="&lt;u&gt;id (PK)&lt;/u&gt;" vertex="1">
+          <mxGeometry height="40" width="100" x="750" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_t_wpm" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="wpm_speed" vertex="1">
+          <mxGeometry height="40" width="100" x="880" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_t_acc" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="accuracy" vertex="1">
+          <mxGeometry height="40" width="100" x="1010" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_t_date" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="test_date" vertex="1">
+          <mxGeometry height="40" width="100" x="1040" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_l_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="&lt;u&gt;id (PK)&lt;/u&gt;" vertex="1">
+          <mxGeometry height="40" width="100" x="220" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_l_wpm" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="max_wpm" vertex="1">
+          <mxGeometry height="40" width="100" x="220" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_l_date" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="updated_at" vertex="1">
+          <mxGeometry height="40" width="110" x="415" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_d_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="&lt;u&gt;id (PK)&lt;/u&gt;" vertex="1">
+          <mxGeometry height="40" width="100" x="1040" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_d_title" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="title" vertex="1">
+          <mxGeometry height="40" width="100" x="1040" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_d_lang" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="language" vertex="1">
+          <mxGeometry height="40" width="100" x="1030" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_d_path" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=11;" value="file_path" vertex="1">
+          <mxGeometry height="40" width="100" x="880" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_u_1" edge="1" parent="1" source="ent_user" style="endArrow=none;html=1;strokeWidth=1;" target="attr_u_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_u_2" edge="1" parent="1" source="ent_user" style="endArrow=none;html=1;strokeWidth=1;" target="attr_u_email">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_u_3" edge="1" parent="1" source="ent_user" style="endArrow=none;html=1;strokeWidth=1;" target="attr_u_pass">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_u_4" edge="1" parent="1" source="ent_user" style="endArrow=none;html=1;strokeWidth=1;" target="attr_u_role">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_u_5" edge="1" parent="1" source="ent_user" style="endArrow=none;html=1;strokeWidth=1;" target="attr_u_conf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_t_1" edge="1" parent="1" source="ent_test" style="endArrow=none;html=1;strokeWidth=1;" target="attr_t_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_t_2" edge="1" parent="1" source="ent_test" style="endArrow=none;html=1;strokeWidth=1;" target="attr_t_wpm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_t_3" edge="1" parent="1" source="ent_test" style="endArrow=none;html=1;strokeWidth=1;" target="attr_t_acc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_t_4" edge="1" parent="1" source="ent_test" style="endArrow=none;html=1;strokeWidth=1;" target="attr_t_date">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_l_1" edge="1" parent="1" source="ent_lb" style="endArrow=none;html=1;strokeWidth=1;" target="attr_l_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_l_2" edge="1" parent="1" source="ent_lb" style="endArrow=none;html=1;strokeWidth=1;" target="attr_l_wpm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_l_3" edge="1" parent="1" source="ent_lb" style="endArrow=none;html=1;strokeWidth=1;" target="attr_l_date">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d_1" edge="1" parent="1" source="ent_dict" style="endArrow=none;html=1;strokeWidth=1;" target="attr_d_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d_2" edge="1" parent="1" source="ent_dict" style="endArrow=none;html=1;strokeWidth=1;" target="attr_d_title">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d_3" edge="1" parent="1" source="ent_dict" style="endArrow=none;html=1;strokeWidth=1;" target="attr_d_lang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d_4" edge="1" parent="1" source="ent_dict" style="endArrow=none;html=1;strokeWidth=1;" target="attr_d_path">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_u_pass" edge="1" parent="1" source="ent_user" style="endArrow=none;html=1;fontSize=14;fontStyle=1;verticalAlign=bottom;strokeWidth=2;" target="rel_passes" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_pass_t" edge="1" parent="1" source="rel_passes" style="endArrow=none;html=1;fontSize=14;fontStyle=1;verticalAlign=bottom;strokeWidth=2;" target="ent_test" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_u_lb" edge="1" parent="1" source="ent_user" style="endArrow=none;html=1;fontSize=14;fontStyle=1;strokeWidth=2;" target="rel_has_lb" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_lb_u" edge="1" parent="1" source="rel_has_lb" style="endArrow=none;html=1;fontSize=14;fontStyle=1;strokeWidth=2;" target="ent_lb" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_d_uses" edge="1" parent="1" source="ent_dict" style="endArrow=none;html=1;fontSize=14;fontStyle=1;strokeWidth=2;" target="rel_uses_dict" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_uses_t" edge="1" parent="1" source="rel_uses_dict" style="endArrow=none;html=1;fontSize=14;fontStyle=1;strokeWidth=2;" target="ent_test" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-67" parent="1" style="shape=swimlane;whiteSpace=wrap;html=1;startSize=30;horizontal=1;collapsible=0;" value="АИС Расчёта Скорости Набора Текста (Клавиатурный тренажёр)" vertex="1">
+          <mxGeometry height="740" width="680" x="1720.0014285714285" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-68" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Пройти тест скорости" vertex="1">
+          <mxGeometry height="50" width="180" x="40" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-69" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть результат теста" vertex="1">
+          <mxGeometry height="50" width="180" x="40" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-70" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Выбрать язык интерфейса (RU/EN)" vertex="1">
+          <mxGeometry height="50" width="200" x="40" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-71" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Зарегистрироваться (с E-mail)" vertex="1">
+          <mxGeometry height="50" width="200" x="40" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-72" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Авторизоваться по E-mail" vertex="1">
+          <mxGeometry height="50" width="190" x="40" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-73" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть историю тестов и график" vertex="1">
+          <mxGeometry height="50" width="230" x="40" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-74" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотреть таблицу лидеров" vertex="1">
+          <mxGeometry height="50" width="210" x="40" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-75" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Поиск аккаунта по E-mail" vertex="1">
+          <mxGeometry height="50" width="210" x="410" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-76" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотр пользователей и ролей" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-77" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Удаление аккаунта и его данных" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-78" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Экспорт таблицы лидеров в Excel" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-79" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Просмотр аналитики и графиков" vertex="1">
+          <mxGeometry height="50" width="220" x="410" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-80" parent="_b69K3x04_SNSrJvPxAV-67" style="ellipse;whiteSpace=wrap;html=1;" value="Импорт/Экспорт словарей (JSON/CSV)" vertex="1">
+          <mxGeometry height="50" width="230" x="410" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-81" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Гость" vertex="1">
+          <mxGeometry height="80" width="40" x="1560.0014285714285" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-82" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Пользователь" vertex="1">
+          <mxGeometry height="80" width="40" x="1560.0014285714285" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-83" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Администратор" vertex="1">
+          <mxGeometry height="80" width="40" x="2460.0014285714283" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-84" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-82" style="endArrow=block;endSize=16;endFill=0;html=1;" target="_b69K3x04_SNSrJvPxAV-81">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <Array as="points">
+              <mxPoint x="1520.0014285714285" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-85" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-83" style="endArrow=block;endSize=16;endFill=0;html=1;" target="_b69K3x04_SNSrJvPxAV-82">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <Array as="points">
+              <mxPoint x="2260.0014285714283" y="470" />
+              <mxPoint x="2020.0014285714285" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-86" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-81" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-68">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-87" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-81" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-69">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-88" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-81" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-70">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-89" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-81" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-71">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-90" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-82" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-72">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1680.0014285714285" y="350" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-91" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-82" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-73">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1680.0014285714285" y="520" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-92" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-82" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-74">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1670.0014285714285" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-93" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-83" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-75">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2400.0014285714283" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-94" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-83" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-76">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-95" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-83" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-77">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-96" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-83" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-78">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-97" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-83" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-79">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-98" edge="1" parent="1" source="_b69K3x04_SNSrJvPxAV-83" style="endArrow=none;html=1;" target="_b69K3x04_SNSrJvPxAV-80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-99" parent="1" style="shape=umlLifeline;whiteSpace=wrap;html=1;participant=umlActor;perimeter=lifelinePerimeter;size=40;fontStyle=1;" value="Пользователь" vertex="1">
+          <mxGeometry height="720" width="80" x="219.99714285714322" y="989.9971428571431" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-100" parent="1" style="shape=umlLifeline;whiteSpace=wrap;html=1;perimeter=lifelinePerimeter;size=40;fontStyle=1;" value="Интерфейс (UI)" vertex="1">
+          <mxGeometry height="720" width="120" x="459.9971428571432" y="989.9971428571431" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-101" parent="1" style="shape=umlLifeline;whiteSpace=wrap;html=1;perimeter=lifelinePerimeter;size=40;fontStyle=1;" value="Контроллер / BLL" vertex="1">
+          <mxGeometry height="720" width="140" x="739.9971428571432" y="989.9971428571431" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-102" parent="1" style="shape=umlLifeline;whiteSpace=wrap;html=1;perimeter=lifelinePerimeter;size=40;fontStyle=1;" value="БД PostgreSQL" vertex="1">
+          <mxGeometry height="720" width="120" x="1039.9971428571432" y="989.9971428571431" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-103" parent="1" style="shape=umlLifeline;whiteSpace=wrap;html=1;perimeter=lifelinePerimeter;size=40;fontStyle=1;" value="SMTP Service" vertex="1">
+          <mxGeometry height="720" width="120" x="1299.9971428571432" y="989.9971428571431" as="geometry" />
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-104" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="1. Ввод Email и Пароля">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="259.9971428571432" y="1069.997142857143" as="sourcePoint" />
+            <mxPoint x="519.9971428571432" y="1069.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-105" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="2. RegisterRequest(email, password)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="519.9971428571432" y="1109.997142857143" as="sourcePoint" />
+            <mxPoint x="809.9971428571432" y="1109.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-106" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=1;rounded=0;" value="3. Хеширование пароля (BCrypt)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="859.9971428571432" y="1139.997142857143" />
+              <mxPoint x="859.9971428571432" y="1169.997142857143" />
+            </Array>
+            <mxPoint x="809.9971428571432" y="1139.997142857143" as="sourcePoint" />
+            <mxPoint x="809.9971428571432" y="1169.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-107" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="4. INSERT INTO users (email, password_hash)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="809.9971428571432" y="1199.997142857143" as="sourcePoint" />
+            <mxPoint x="1099.9971428571432" y="1199.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-108" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;" value="5. OK (User Created)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1099.9971428571432" y="1239.997142857143" as="sourcePoint" />
+            <mxPoint x="809.9971428571432" y="1239.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-109" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="6. SendConfirmationMail(email, token)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="809.9971428571432" y="1279.997142857143" as="sourcePoint" />
+            <mxPoint x="1359.9971428571432" y="1279.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-110" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;" value="7. Отправка письма с подтверждением">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1359.9971428571432" y="1319.997142857143" as="sourcePoint" />
+            <mxPoint x="259.9971428571432" y="1319.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-111" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="8. Ввод текста пользователем">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="259.9971428571432" y="1389.997142857143" as="sourcePoint" />
+            <mxPoint x="519.9971428571432" y="1389.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-112" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="9. SaveResult(user_id, wpm, accuracy)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="519.9971428571432" y="1429.997142857143" as="sourcePoint" />
+            <mxPoint x="809.9971428571432" y="1429.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-113" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;" value="10. INSERT INTO test_results &amp; UPDATE leaderboard">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="809.9971428571432" y="1469.997142857143" as="sourcePoint" />
+            <mxPoint x="1099.9971428571432" y="1469.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-114" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;" value="11. Success">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1099.9971428571432" y="1509.997142857143" as="sourcePoint" />
+            <mxPoint x="809.9971428571432" y="1509.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="_b69K3x04_SNSrJvPxAV-115" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;" value="12. Отображение результатов и обновление графика">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="809.9971428571432" y="1549.997142857143" as="sourcePoint" />
+            <mxPoint x="519.9971428571432" y="1549.997142857143" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

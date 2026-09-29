@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Страница-1" id="Ydpty6zZYwn95YlqNwiS">
+    <mxGraphModel dx="1514" dy="928" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="part_user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="Пользователь /&#xa;Гость" vertex="1">
+          <mxGeometry height="50" width="120" x="100" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="part_client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="Интерфейс&#xa;приложения" vertex="1">
+          <mxGeometry height="50" width="120" x="340" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="part_server" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Сервер&#xa;системы" vertex="1">
+          <mxGeometry height="50" width="120" x="580" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="part_db" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" value="PostgreSQL" vertex="1">
+          <mxGeometry height="50" width="120" x="820" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="line_user" edge="1" parent="1" source="part_user" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#888888;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line_client" edge="1" parent="1" source="part_client" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#888888;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line_server" edge="1" parent="1" source="part_server" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#888888;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="line_db" edge="1" parent="1" source="part_db" style="endArrow=none;dashed=1;html=1;strokeWidth=1;strokeColor=#888888;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_1" edge="1" parent="1" style="endArrow=classic;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="1. Выбор словаря&#xa;и запуск теста">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="140" as="sourcePoint" />
+            <mxPoint x="400" y="140" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_2" edge="1" parent="1" style="endArrow=classic;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="2. Запрос текста&#xa;и параметров">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="190" as="sourcePoint" />
+            <mxPoint x="640" y="190" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_3" edge="1" parent="1" style="endArrow=classic;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="3. Чтение словаря&#xa;из базы">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="240" as="sourcePoint" />
+            <mxPoint x="880" y="240" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_4" edge="1" parent="1" style="endArrow=classic;dashed=1;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="4. Передача данных&#xa;словаря">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="290" as="sourcePoint" />
+            <mxPoint x="640" y="290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_5" edge="1" parent="1" style="endArrow=classic;dashed=1;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="5. Отправка текста&#xa;для ввода">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="340" as="sourcePoint" />
+            <mxPoint x="400" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_6" edge="1" parent="1" style="endArrow=classic;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="6. Ввод текста&#xa;(прохождение)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="390" as="sourcePoint" />
+            <mxPoint x="400" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_7" edge="1" parent="1" style="endArrow=classic;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="7. Передача результатов&#xa;(скорость и точность)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="440" as="sourcePoint" />
+            <mxPoint x="640" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_8" edge="1" parent="1" style="endArrow=classic;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="8. Сохранение результата&#xa;и обновление рейтинга">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="490" as="sourcePoint" />
+            <mxPoint x="880" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_9" edge="1" parent="1" style="endArrow=classic;dashed=1;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="9. Подтверждение записи">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="880" y="540" as="sourcePoint" />
+            <mxPoint x="640" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_10" edge="1" parent="1" style="endArrow=classic;dashed=1;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="10. Итоговый результат&#xa;и позиция в рейтинге">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="590" as="sourcePoint" />
+            <mxPoint x="400" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_11" edge="1" parent="1" style="endArrow=classic;dashed=1;html=1;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;align=center;" value="11. Отображение карточки&#xa;с результатами">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="400" y="640" as="sourcePoint" />
+            <mxPoint x="160" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
