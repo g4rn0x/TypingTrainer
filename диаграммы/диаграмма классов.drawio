@@ -1,0 +1,113 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0">
+  <diagram name="Диаграмма классов" id="class-diagram-clean">
+    <mxGraphModel dx="1777" dy="1090" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="850" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c_main_vm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;MainViewModel&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ CurrentUser : User&lt;br/&gt;+ CurrentView : object&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ Navigate(view)&lt;br/&gt;+ Logout()" vertex="1">
+          <mxGeometry height="140" width="200" x="60" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c_typing_vm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;TypingViewModel&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ TargetText : string&lt;br/&gt;+ CurrentWpm : double&lt;br/&gt;+ Accuracy : double&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ Start()&lt;br/&gt;+ OnKeyPress(key)&lt;br/&gt;+ Finish()" vertex="1">
+          <mxGeometry height="160" width="220" x="370" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c_stats_vm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;StatisticsViewModel&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ Results : List&amp;lt;TypingResult&amp;gt;&lt;br/&gt;+ AvgSpeed : double&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ LoadStats(userId)&lt;br/&gt;+ ExportCsv(path)" vertex="1">
+          <mxGeometry height="140" width="220" x="700" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c_auth_srv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;AuthService&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;- _userRepo : UserRepository&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ Login(login, pass) : User&lt;br/&gt;+ Register(user, pass) : bool" vertex="1">
+          <mxGeometry height="130" width="210" x="60" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="c_session_srv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;TypingSessionService&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;- _calc : MetricsCalculator&lt;br/&gt;- _resRepo : ResultRepository&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ ProcessKey(ch, time)&lt;br/&gt;+ GetMetrics() : Metrics&lt;br/&gt;+ SaveSession() : Result" vertex="1">
+          <mxGeometry height="160" width="230" x="370" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="c_metrics_calc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;MetricsCalculator&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ CalcWpm(chars, sec) : double&lt;br/&gt;+ CalcCpm(chars, sec) : double&lt;br/&gt;+ CalcAccuracy(ok, total) : double" vertex="1">
+          <mxGeometry height="130" width="230" x="700" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="c_user_repo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;UserRepository&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;- _connStr : string&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ GetByLogin(login) : User&lt;br/&gt;+ AddUser(user) : int" vertex="1">
+          <mxGeometry height="130" width="210" x="60" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="c_dict_repo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;DictionaryRepository&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;- _connStr : string&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ GetList(lang, diff) : List&lt;br/&gt;+ GetById(id) : Dictionary" vertex="1">
+          <mxGeometry height="130" width="220" x="370" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="c_res_repo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;ResultRepository&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;- _connStr : string&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ Save(result) : long&lt;br/&gt;+ BulkSaveTelemetry(items)&lt;br/&gt;+ GetByUserId(id) : List" vertex="1">
+          <mxGeometry height="140" width="220" x="700" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ent_user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;User&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ UserId : int&lt;br/&gt;+ Username : string&lt;br/&gt;+ Email : string&lt;br/&gt;+ Role : string" vertex="1">
+          <mxGeometry height="115" width="180" x="60" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ent_dict" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;TextDictionary&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ DictionaryId : int&lt;br/&gt;+ Title : string&lt;br/&gt;+ Language : string&lt;br/&gt;+ Difficulty : string" vertex="1">
+          <mxGeometry height="115" width="190" x="370" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ent_res" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;TypingResult&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ ResultId : long&lt;br/&gt;+ UserId : int&lt;br/&gt;+ NetWpm : double&lt;br/&gt;+ Accuracy : double&lt;br/&gt;+ Date : DateTime" vertex="1">
+          <mxGeometry height="130" width="190" x="660" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ent_telem" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;spacingRight=8;spacingBottom=6;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#0F172A;shadow=1;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;KeystrokeTelemetry&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ TelemetryId : long&lt;br/&gt;+ ResultId : long&lt;br/&gt;+ CharIndex : int&lt;br/&gt;+ DwellTimeMs : int&lt;br/&gt;+ FlightTimeMs : int" vertex="1">
+          <mxGeometry height="130" width="190" x="930" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="c_main_vm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_auth_srv" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="c_typing_vm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_session_srv" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="c_typing_vm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_dict_repo" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="120" />
+              <mxPoint x="320" y="455" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="c_stats_vm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_res_repo" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="110" />
+              <mxPoint x="980" y="460" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="c_session_srv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_metrics_calc" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="c_session_srv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_res_repo" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="485" y="360" />
+              <mxPoint x="810" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="c_auth_srv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_user_repo" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="c_user_repo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_ent_user" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="c_dict_repo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_ent_dict" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="c_res_repo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#64748B;strokeWidth=1.2;" target="c_ent_res" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="c_ent_res" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=diamond;endFill=1;strokeColor=#0F172A;strokeWidth=1.5;" target="c_ent_telem" value="1..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="c_ent_res" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.2;" target="c_ent_user" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="625" />
+              <mxPoint x="600" y="710" />
+              <mxPoint x="150" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="c_ent_res" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#475569;strokeWidth=1.2;" target="c_ent_dict" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
