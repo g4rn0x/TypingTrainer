@@ -16,6 +16,15 @@ public partial class TypingView : UserControl
     {
         InitializeComponent();
         DataContextChanged += OnDataContextChanged;
+        Unloaded += OnUnloaded;
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (_vm != null)
+        {
+            _vm.TextUpdated -= RenderTextSegments;
+        }
     }
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -42,6 +51,12 @@ public partial class TypingView : UserControl
     private void RenderTextSegments()
     {
         if (_vm == null || TypingTextBlock == null) return;
+
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Invoke(RenderTextSegments);
+            return;
+        }
 
         var segments = _vm.GetSegments();
         TypingTextBlock.Inlines.Clear();

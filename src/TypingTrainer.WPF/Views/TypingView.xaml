@@ -13,6 +13,8 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource BgBrush}">
@@ -34,23 +36,23 @@
                     <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
                         <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="8" Padding="3" Margin="0,0,16,0">
                             <StackPanel Orientation="Horizontal">
-                                <RadioButton GroupName="ModeGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Слова" IsChecked="{Binding IsWordsMode, Mode=TwoWay}"/>
-                                <RadioButton GroupName="ModeGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Текст" IsChecked="{Binding IsTextMode, Mode=TwoWay}"/>
+                                <RadioButton Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Слова" IsChecked="{Binding IsWordsMode, Mode=TwoWay}"/>
+                                <RadioButton Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Текст" IsChecked="{Binding IsTextMode, Mode=TwoWay}"/>
                             </StackPanel>
                         </Border>
 
                         <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="8" Padding="3" Margin="0,0,16,0">
                             <StackPanel Orientation="Horizontal">
-                                <RadioButton GroupName="LangGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="ru" IsChecked="{Binding IsRussianLanguage, Mode=TwoWay}"/>
-                                <RadioButton GroupName="LangGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="en" IsChecked="{Binding IsEnglishLanguage, Mode=TwoWay}"/>
+                                <RadioButton Style="{DynamicResource SegmentedRadioButtonStyle}" Content="ru" IsChecked="{Binding IsRussianLanguage, Mode=TwoWay}"/>
+                                <RadioButton Style="{DynamicResource SegmentedRadioButtonStyle}" Content="en" IsChecked="{Binding IsEnglishLanguage, Mode=TwoWay}"/>
                             </StackPanel>
                         </Border>
 
                         <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="8" Padding="3">
                             <StackPanel Orientation="Horizontal">
-                                <RadioButton GroupName="DiffGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Начинающий" IsChecked="{Binding IsBeginnerDifficulty, Mode=TwoWay}"/>
-                                <RadioButton GroupName="DiffGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Средний" IsChecked="{Binding IsIntermediateDifficulty, Mode=TwoWay}"/>
-                                <RadioButton GroupName="DiffGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Профессионал" IsChecked="{Binding IsAdvancedDifficulty, Mode=TwoWay}"/>
+                                <RadioButton Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Начинающий" IsChecked="{Binding IsBeginnerDifficulty, Mode=TwoWay}"/>
+                                <RadioButton Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Средний" IsChecked="{Binding IsIntermediateDifficulty, Mode=TwoWay}"/>
+                                <RadioButton Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Профессионал" IsChecked="{Binding IsAdvancedDifficulty, Mode=TwoWay}"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

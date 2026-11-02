@@ -96,6 +96,7 @@ CREATE TABLE dbo.Dictionaries (
     TextContent     NVARCHAR(MAX)     NOT NULL,
     LanguageCode    NVARCHAR(10)      NOT NULL,
     DifficultyLevel NVARCHAR(20)      NOT NULL,
+    Category        NVARCHAR(20)      NOT NULL CONSTRAINT DF_Dictionaries_Category DEFAULT N'Words',
     SymbolCount     INT               NOT NULL,
     IsActive        BIT               NOT NULL CONSTRAINT DF_Dictionaries_IsActive DEFAULT 1,
     CreatedAt       DATETIME2(0)      NOT NULL CONSTRAINT DF_Dictionaries_CreatedAt DEFAULT SYSDATETIME(),
@@ -103,6 +104,7 @@ CREATE TABLE dbo.Dictionaries (
     CONSTRAINT PK_Dictionaries PRIMARY KEY CLUSTERED (DictionaryId),
     CONSTRAINT CK_Dictionaries_Language CHECK (LanguageCode IN (N'ru-RU', N'en-US')),
     CONSTRAINT CK_Dictionaries_Difficulty CHECK (DifficultyLevel IN (N'Beginner', N'Intermediate', N'Advanced')),
+    CONSTRAINT CK_Dictionaries_Category CHECK (Category IN (N'Words', N'Text')),
     CONSTRAINT CK_Dictionaries_SymbolCount CHECK (SymbolCount > 0)
 );
 GO
@@ -189,7 +191,7 @@ CREATE NONCLUSTERED INDEX IX_KeystrokeTelemetry_ResultId_CharIndex
 GO
 
 CREATE NONCLUSTERED INDEX IX_Dictionaries_Language_Difficulty
-    ON dbo.Dictionaries (LanguageCode, DifficultyLevel, IsActive);
+    ON dbo.Dictionaries (LanguageCode, DifficultyLevel, Category, IsActive);
 GO
 
 PRINT 'Все таблицы, ограничения целостности и индексы успешно созданы.';

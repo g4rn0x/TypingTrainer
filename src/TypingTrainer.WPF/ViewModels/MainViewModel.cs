@@ -205,45 +205,57 @@ public class MainViewModel : ViewModelBase
 
     public void ExecuteSwitchLanguage(object? parameter)
     {
-        var lang = parameter?.ToString() ?? (CurrentLanguage == "ru" ? "en" : "ru");
-        CurrentLanguage = lang;
-
-        var dictUri = lang == "ru"
-            ? new Uri("Resources/Strings.ru.xaml", UriKind.Relative)
-            : new Uri("Resources/Strings.en.xaml", UriKind.Relative);
-
-        var newDict = new ResourceDictionary { Source = dictUri };
-
-        var currentDict = Application.Current.Resources.MergedDictionaries
-            .FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Strings."));
-
-        if (currentDict != null)
+        try
         {
-            Application.Current.Resources.MergedDictionaries.Remove(currentDict);
-        }
+            var lang = parameter?.ToString() ?? (CurrentLanguage == "ru" ? "en" : "ru");
+            CurrentLanguage = lang;
 
-        Application.Current.Resources.MergedDictionaries.Add(newDict);
+            var uriStr = lang == "ru"
+                ? "pack://application:,,,/TypingTrainer.WPF;component/Resources/Strings.ru.xaml"
+                : "pack://application:,,,/TypingTrainer.WPF;component/Resources/Strings.en.xaml";
+
+            var newDict = new ResourceDictionary { Source = new Uri(uriStr, UriKind.RelativeOrAbsolute) };
+
+            var currentDict = Application.Current?.Resources.MergedDictionaries
+                .FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Strings."));
+
+            if (currentDict != null && Application.Current != null)
+            {
+                Application.Current.Resources.MergedDictionaries.Remove(currentDict);
+            }
+
+            Application.Current?.Resources.MergedDictionaries.Add(newDict);
+        }
+        catch
+        {
+        }
     }
 
     public void ExecuteToggleTheme()
     {
-        var newTheme = CurrentTheme == "dark" ? "light" : "dark";
-        CurrentTheme = newTheme;
-
-        var themeUri = newTheme == "dark"
-            ? new Uri("Resources/Styles.Dark.xaml", UriKind.Relative)
-            : new Uri("Resources/Styles.Light.xaml", UriKind.Relative);
-
-        var newThemeDict = new ResourceDictionary { Source = themeUri };
-
-        var currentThemeDict = Application.Current.Resources.MergedDictionaries
-            .FirstOrDefault(d => d.Source != null && (d.Source.OriginalString.Contains("Styles.Dark.") || d.Source.OriginalString.Contains("Styles.Light.") || d.Source.OriginalString.EndsWith("Styles.xaml")));
-
-        if (currentThemeDict != null)
+        try
         {
-            Application.Current.Resources.MergedDictionaries.Remove(currentThemeDict);
-        }
+            var newTheme = CurrentTheme == "dark" ? "light" : "dark";
+            CurrentTheme = newTheme;
 
-        Application.Current.Resources.MergedDictionaries.Add(newThemeDict);
+            var uriStr = newTheme == "dark"
+                ? "pack://application:,,,/TypingTrainer.WPF;component/Resources/Styles.Dark.xaml"
+                : "pack://application:,,,/TypingTrainer.WPF;component/Resources/Styles.Light.xaml";
+
+            var newThemeDict = new ResourceDictionary { Source = new Uri(uriStr, UriKind.RelativeOrAbsolute) };
+
+            var currentThemeDict = Application.Current?.Resources.MergedDictionaries
+                .FirstOrDefault(d => d.Source != null && (d.Source.OriginalString.Contains("Styles.Dark") || d.Source.OriginalString.Contains("Styles.Light") || d.Source.OriginalString.EndsWith("Styles.xaml")));
+
+            if (currentThemeDict != null && Application.Current != null)
+            {
+                Application.Current.Resources.MergedDictionaries.Remove(currentThemeDict);
+            }
+
+            Application.Current?.Resources.MergedDictionaries.Add(newThemeDict);
+        }
+        catch
+        {
+        }
     }
 }

@@ -34,36 +34,66 @@ INSERT INTO dbo.UserSettings (UserId, Theme, FontSize, SoundEnabled, ShowHands, 
 (3, N'Nord',   22, 1, 1, 1);
 GO
 
-INSERT INTO dbo.Dictionaries (Title, TextContent, LanguageCode, DifficultyLevel, SymbolCount, IsActive) VALUES
+INSERT INTO dbo.Dictionaries (Title, TextContent, LanguageCode, DifficultyLevel, Category, SymbolCount, IsActive) VALUES
 (
-    N'Основы слепого набора: опорный ряд',
-    N'фыва олдж фыва олдж ао влад жало вода ложа лава фол фал шов довод',
-    N'ru-RU', N'Beginner', 66, 1
+    N'Базовые слова',
+    N'и в не на я с что он а это как по но они к у же вы за его от о из ему тот было ей для если тебя свой мы себя их до вот уже когда кто чтобы все один где есть там только время жизнь рука дело глаз день слово человек место лицо работа раз друг голос дом сторона нога дверь конец час город вид земля свет мысль голова вопрос вечер стол дорога вода комната река ночь душа сила плечо закон семья разговор тело путь письмо народ число воздух час брат стена птица поле окно сон правда дерево книга минута смерть сердце палец лес вечер часть образ голос солнце утро ветер река земля край дело шаг палата',
+    N'ru-RU', N'Beginner', N'Words', 594, 1
 ),
 (
-    N'Реляционные базы данных и язык SQL',
-    N'Реляционная база данных представляет собой структурированную совокупность отношений, состоящих из кортежей и атрибутов. Язык структурированных запросов SQL обеспечивает декларативное манипулирование данными, управление транзакциями и разграничение прав доступа в многопользовательской среде СУБД.',
-    N'ru-RU', N'Intermediate', 302, 1
+    N'Популярные слова',
+    N'развитие ситуация возможность общество контроль решение результат организация требование качество процесс уровень задача проект направление управление программа структура деятельность система информация изменение принцип отношение анализ условие элемент фактор ресурс источник позиция исследование подход рынок продукт период область основа создание функция интерес влияние оценка производство перспектива сообщество концепция стратегия модель тенденция показатель потенциал способность реализация механизм стандарт эффективность преимущество приоритет категория',
+    N'ru-RU', N'Intermediate', N'Words', 562, 1
 ),
 (
-    N'Транзакции, уровни изоляции и нормализация',
-    N'Фундаментальные принципы ACID гарантируют атомарность, согласованность, изолированность и долговечность фиксации изменений. Приведение отношений к третьей нормальной форме исключает аномалии модификации, транзитивные функциональные зависимости и избыточное дублирование первичных данных.',
-    N'ru-RU', N'Advanced', 300, 1
+    N'Сложные слова',
+    N'высокопроизводительный конфигурация дифференциал синхронизация псевдослучайный конвергенция характеристика дезоксирибонуклеиновый тригонометрия архитектура транзакционность параллелепипед микропроцессорный оптимизация криптографический параметризованный идентификатор интерпретатор фундаментальный бескомпромиссный экстраординарный скрупулёзный гиперпространственный полиморфизм инвариантность деструктуризация асинхронность инкапсуляция масштабируемость автокомплит взаимозаменяемость',
+    N'ru-RU', N'Advanced', N'Words', 485, 1
 ),
 (
-    N'Touch Typing Fundamentals: Home Row',
-    N'asdf jkl; asdf jkl; ask dad fall glad flask half salad alfa flask dash',
-    N'en-US', N'Beginner', 71, 1
+    N'Основы слепого набора',
+    N'Быстрая и правильная печать требует спокойствия и внимания. Пальцы должны свободно лежать на клавиатуре, а взгляд направлен только на экран. Каждое нажатие клавиши становится автоматическим движением. Терпение и ежедневная практика обязательно приведут к высокой скорости набора.',
+    N'ru-RU', N'Beginner', N'Text', 279, 1
 ),
 (
-    N'Database Management Systems Architecture',
-    N'A relational database management system provides transaction safety, physical data independence, and concurrent access control. Index structures like B-Trees optimize query execution and search latency.',
-    N'en-US', N'Intermediate', 208, 1
+    N'Реляционные базы данных',
+    N'Реляционная модель данных основана на строгих математических концепциях теории множеств и предикатной логики. Таблицы связаны между собой через первичные и внешние ключи, что гарантирует ссылочную целостность информации. Язык структурированных запросов SQL позволяет эффективно извлекать и агрегировать большие массивы записей.',
+    N'ru-RU', N'Intermediate', N'Text', 327, 1
 ),
 (
-    N'Keystroke Dynamics and Biometric Analytics',
-    N'Keystroke dynamics leverage dwell time and flight time distributions to identify individual typing cadence, motor fatigue, and potential authentication anomalies within high-precision desktop telemetry engines.',
-    N'en-US', N'Advanced', 227, 1
+    N'Пунктуация и специальный синтаксис',
+    N'«Знание — сила», — утверждал Фрэнсис Бэкон (1561–1626). Архитектура современных распределённых систем требует строгого соблюдения принципов ACID: Atomicity, Consistency, Isolation, Durability. При проектировании высоконагруженных узлов (High Load) критически важно оптимизировать время отклика: latency < 15 мс; пропускная способность — более 10 000 RPS!',
+    N'ru-RU', N'Advanced', N'Text', 354, 1
+),
+(
+    N'Basic Words',
+    N'the be to of and a in that have I it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us',
+    N'en-US', N'Beginner', N'Words', 437, 1
+),
+(
+    N'Common Words',
+    N'development situation opportunity society control decision result organization requirement quality process level project management program structure activity system information principle relation analysis condition element resource source position research approach market product period foundation function influence assessment perspective community concept strategy model potential performance advantage standard priority category mechanism',
+    N'en-US', N'Intermediate', N'Words', 443, 1
+),
+(
+    N'Advanced Vocabulary',
+    N'cryptographic asynchronous synchronization deterministic polymorphism multithreading encapsulation dimensionality implementation configuration microarchitecture transcendental pseudorandom infrastructure interoperability vulnerability parallelization unconstrained maintainability decomposition orchestration telemetry benchmark reconciliation bidirectional transactional multidimensional',
+    N'en-US', N'Advanced', N'Words', 388, 1
+),
+(
+    N'Touch Typing Fundamentals',
+    N'Touch typing is a vital skill that enhances productivity and accuracy. Keep your hands relaxed on the home row keys and maintain a steady rhythm. With regular practice and focus, your fingers will instinctively remember every key position without looking down at the keyboard.',
+    N'en-US', N'Beginner', N'Text', 276, 1
+),
+(
+    N'Relational Database Systems',
+    N'A relational database organizes data into tables consisting of rows and columns. Primary keys uniquely identify records, while foreign keys maintain referential integrity across entities. Structured Query Language provides declarative syntax to filter, join, and aggregate datasets efficiently.',
+    N'en-US', N'Intermediate', N'Text', 294, 1
+),
+(
+    N'Punctuation and Syntax',
+    N'As Donald Knuth once noted: "Premature optimization is the root of all evil (or at least most of it) in programming." Modern distributed architectures rely on ACID guarantees: consistency, isolation, and durability. Ensure your latency targets are met: p99 < 20 ms; throughput >= 15,000 req/sec!',
+    N'en-US', N'Advanced', N'Text', 295, 1
 );
 GO
 

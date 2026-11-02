@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using TypingTrainer.BLL.Services;
@@ -29,6 +30,7 @@ public class TypingViewModel : ViewModelBase
     private readonly IDictionaryRepository _dictionaryRepository;
     private readonly ITypingResultRepository _resultRepository;
     private readonly DispatcherTimer _uiTimer;
+    private int _loadSequence;
 
     private User _currentUser = new() { UserId = 0, Username = "Гость" };
     private Dictionary? _selectedDictionary;
@@ -236,7 +238,9 @@ public class TypingViewModel : ViewModelBase
         get => _selectedDictionary;
         set
         {
-            if (SetProperty(ref _selectedDictionary, value) && value != null)
+            _selectedDictionary = value;
+            OnPropertyChanged();
+            if (value != null)
             {
                 RestartSession();
             }
@@ -280,37 +284,103 @@ public class TypingViewModel : ViewModelBase
 
     public async Task LoadDictionariesAsync()
     {
+        var currentSeq = Interlocked.Increment(ref _loadSequence);
+
         var list = await _dictionaryRepository.GetActiveDictionariesAsync(
             SelectedLanguage,
             SelectedDifficulty?.Code,
             SelectedMode?.Code
         );
 
-        Dictionaries.Clear();
-        foreach (var dict in list)
+        if (currentSeq != _loadSequence) return;
+
+        void ApplyDictionaries()
         {
-            Dictionaries.Add(dict);
+            Dictionaries.Clear();
+            foreach (var dict in list)
+            {
+                Dictionaries.Add(dict);
+            }
+
+            if (Dictionaries.Count > 0)
+            {
+                SelectedDictionary = Dictionaries[0];
+            }
+            else
+            {
+                SelectedDictionary = CreateFallbackDictionary();
+            }
         }
 
-        if (Dictionaries.Count > 0)
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher != null && !dispatcher.CheckAccess())
         {
-            SelectedDictionary = Dictionaries[0];
+            dispatcher.Invoke(ApplyDictionaries);
         }
+        else
+        {
+            ApplyDictionaries();
+        }
+    }
+
+    private Dictionary CreateFallbackDictionary()
+    {
+        var isEn = SelectedLanguage == "en-US";
+        var isWords = SelectedMode?.Code == "Words";
+
+        string content;
+        if (isEn)
+        {
+            content = isWords
+                ? "time year people way day man thing woman life child world school state family student group country problem hand part place case week company system program question work government number night point home water room mother area money story fact month lot right study book eye job word business issue side kind head house service friend father power hour game line member law car city"
+                : "The quick brown fox jumps over the lazy dog. Relational database management systems and precision keystroke telemetry ensure optimal software performance and biometric analysis across modern application architectures.";
+        }
+        else
+        {
+            content = isWords
+                ? "время год человек путь день жизнь рука дело место конец лицо друг глаз дом слово работа голос место число случай сторона вид глава город вопрос сила стол ночь вода имя мама страна земля поле комната решение закон книга час образ форма ветер земля звук вечер часть тело"
+                : "Реляционные базы данных и нормализация отношений обеспечивают целостность данных в корпоративных информационных системах. Высокая скорость и ритмичность слепой машинописи повышают продуктивность инженера при разработке программного обеспечения.";
+        }
+
+        return new Dictionary
+        {
+            DictionaryId = -1,
+            Title = isWords ? (isEn ? "Word Training" : "Тренировка слов") : (isEn ? "Text Training" : "Тренировка текста"),
+            TextContent = content,
+            LanguageCode = SelectedLanguage,
+            DifficultyLevel = SelectedDifficulty?.Code ?? "Beginner",
+            Category = SelectedMode?.Code ?? "Words",
+            SymbolCount = content.Length,
+            IsActive = true
+        };
     }
 
     public void RestartSession()
     {
         if (SelectedDictionary == null) return;
 
-        _uiTimer.Stop();
-        _sessionService.InitializeSession(SelectedDictionary);
+        void DoRestart()
+        {
+            _uiTimer.Stop();
+            _sessionService.InitializeSession(SelectedDictionary);
 
-        IsCompleted = false;
-        IsSaved = false;
-        SaveStatusMessage = null;
+            IsCompleted = false;
+            IsSaved = false;
+            SaveStatusMessage = null;
 
-        UpdateMetricsDisplay(_sessionService.GetCurrentMetrics());
-        TextUpdated?.Invoke();
+            UpdateMetricsDisplay(_sessionService.GetCurrentMetrics());
+            TextUpdated?.Invoke();
+        }
+
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher != null && !dispatcher.CheckAccess())
+        {
+            dispatcher.Invoke(DoRestart);
+        }
+        else
+        {
+            DoRestart();
+        }
     }
 
     public void HandleCharacterInput(char c, int keyCode)
