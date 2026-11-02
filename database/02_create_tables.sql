@@ -1,13 +1,8 @@
 ﻿-- ============================================================================
--- Скрипт 02: Создание таблиц, первичных/внешних ключей и ограничений целостности
--- Соответствует логической схеме и ER-модели курсового проекта
--- База данных: TypingTrainerDb
--- ============================================================================
 
 USE [TypingTrainerDb];
 GO
 
--- 1. Таблица системных ролей (Roles)
 IF OBJECT_ID(N'dbo.Roles', N'U') IS NOT NULL
     DROP TABLE dbo.Roles;
 GO
@@ -23,7 +18,6 @@ CREATE TABLE dbo.Roles (
 );
 GO
 
--- 2. Таблица учетных записей пользователей (Users)
 IF OBJECT_ID(N'dbo.Users', N'U') IS NOT NULL
     DROP TABLE dbo.Users;
 GO
@@ -46,7 +40,6 @@ CREATE TABLE dbo.Users (
 );
 GO
 
--- 3. Связующая таблица пользователей и ролей (UserRoles, M:N)
 IF OBJECT_ID(N'dbo.UserRoles', N'U') IS NOT NULL
     DROP TABLE dbo.UserRoles;
 GO
@@ -68,7 +61,6 @@ CREATE TABLE dbo.UserRoles (
 );
 GO
 
--- 4. Таблица персональных настроек интерфейса (UserSettings, 1:1)
 IF OBJECT_ID(N'dbo.UserSettings', N'U') IS NOT NULL
     DROP TABLE dbo.UserSettings;
 GO
@@ -94,7 +86,6 @@ CREATE TABLE dbo.UserSettings (
 );
 GO
 
--- 5. Каталог тренировочных текстов и словарей (Dictionaries)
 IF OBJECT_ID(N'dbo.Dictionaries', N'U') IS NOT NULL
     DROP TABLE dbo.Dictionaries;
 GO
@@ -116,7 +107,6 @@ CREATE TABLE dbo.Dictionaries (
 );
 GO
 
--- 6. Результаты тренировочных сессий набора (TypingResults)
 IF OBJECT_ID(N'dbo.TypingResults', N'U') IS NOT NULL
     DROP TABLE dbo.TypingResults;
 GO
@@ -151,7 +141,6 @@ CREATE TABLE dbo.TypingResults (
 );
 GO
 
--- 7. Детализированная поклавишная телеметрия сессии (KeystrokeTelemetry, 1:N)
 IF OBJECT_ID(N'dbo.KeystrokeTelemetry', N'U') IS NOT NULL
     DROP TABLE dbo.KeystrokeTelemetry;
 GO
@@ -179,10 +168,6 @@ CREATE TABLE dbo.KeystrokeTelemetry (
     CONSTRAINT CK_KeystrokeTelemetry_Offset CHECK (TimestampOffsetMs >= 0)
 );
 GO
-
--- ============================================================================
--- Индексы для оптимизации выборок и внешних ключей
--- ============================================================================
 
 CREATE NONCLUSTERED INDEX IX_UserRoles_RoleId
     ON dbo.UserRoles (RoleId);

@@ -1,0 +1,157 @@
+<UserControl x:Class="TypingTrainer.WPF.Views.TypingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:conv="clr-namespace:TypingTrainer.WPF.Converters"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1050"
+             Focusable="True"
+             Loaded="OnLoaded"
+             PreviewTextInput="OnPreviewTextInput"
+             PreviewKeyDown="OnPreviewKeyDown">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource BgBrush}">
+        <Grid Margin="40,24,40,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18,12" Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="Режим:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                        <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="DisplayName" Width="105" Margin="0,0,16,0"/>
+
+                        <TextBlock Text="Язык:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" Width="95" Margin="0,0,16,0"/>
+
+                        <TextBlock Text="Сложность:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                        <ComboBox ItemsSource="{Binding Difficulties}" SelectedItem="{Binding SelectedDifficulty}" DisplayMemberPath="DisplayName" Width="130" Margin="0,0,16,0"/>
+
+                        <TextBlock Text="Словарь:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
+                        <ComboBox ItemsSource="{Binding Dictionaries}" SelectedItem="{Binding SelectedDictionary}" DisplayMemberPath="Title" Width="260"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Command="{Binding RestartCommand}" Style="{DynamicResource SecondaryButtonStyle}" Content="🔄 Сброс" Padding="12,6"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="14,10" Margin="4">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="WPM (Чистая)" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding NetWpm, StringFormat='{}{0:0}'}" Foreground="{DynamicResource AccentBrush}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="14,10" Margin="4">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="CPM (Знаков/мин)" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding Cpm, StringFormat='{}{0:0}'}" Foreground="{DynamicResource PrimaryBrush}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="14,10" Margin="4">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Точность" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding Accuracy, StringFormat='{}{0:0.0}%'}" Foreground="{DynamicResource SuccessBrush}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="14,10" Margin="4">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Опечатки" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding ErrorCount}" Foreground="{DynamicResource ErrorBrush}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4" Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="14,10" Margin="4">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Время (сек)" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding ElapsedSeconds, StringFormat='{}{0:0.0}'}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" CornerRadius="16" Padding="30" Margin="0,0,0,20">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="TypingTextBlock" FontSize="24" FontFamily="Consolas, 'Cascadia Code', Courier New" TextWrapping="Wrap" LineHeight="38"/>
+                </ScrollViewer>
+            </Border>
+
+            <Grid Grid.Row="3">
+                <ProgressBar Value="{Binding ProgressPercent}" Height="8" Background="{DynamicResource SurfaceLighterBrush}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
+                <TextBlock Text="Нажмите клавиши для старта (Backspace — возврат, Ctrl+Backspace — удалить слово)" Foreground="{DynamicResource TextMutedBrush}"
+                           FontSize="12" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+            </Grid>
+        </Grid>
+
+        <Grid Background="#CC000000" Visibility="{Binding IsCompleted, Converter={StaticResource BoolToVis}}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="16" Padding="36" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="#000000"/>
+                </Border.Effect>
+                <StackPanel>
+                    <TextBlock Text="🎉 Заезд завершен!" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+
+                    <Grid Margin="0,0,0,24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Чистая скорость:" Foreground="{DynamicResource TextMutedBrush}" FontSize="15" Margin="4"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding NetWpm, StringFormat='{}{0:0.0} WPM'}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="16" Margin="4"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Точность:" Foreground="{DynamicResource TextMutedBrush}" FontSize="15" Margin="4"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Accuracy, StringFormat='{}{0:0.0}%'}" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="16" Margin="4"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Стабильность ритма:" Foreground="{DynamicResource TextMutedBrush}" FontSize="15" Margin="4"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Consistency, StringFormat='{}{0:0.0}%'}" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold" FontSize="16" Margin="4"/>
+                    </Grid>
+
+                    <TextBlock Text="{Binding SaveStatusMessage}" Foreground="{DynamicResource SuccessBrush}"
+                               TextWrapping="Wrap" Margin="0,0,0,14" TextAlignment="Center"
+                               Visibility="{Binding SaveStatusMessage, Converter={StaticResource NullToVisibilityConverter}}"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Command="{Binding SaveResultCommand}" Style="{DynamicResource AccentButtonStyle}" Padding="20,10" Margin="6"
+                                Visibility="{Binding IsSaved, Converter={StaticResource InvBoolToVis}}">
+                            <TextBlock Text="💾 Сохранить в БД"/>
+                        </Button>
+                        <Button Command="{Binding RestartCommand}" Style="{DynamicResource SecondaryButtonStyle}" Padding="20,10" Margin="6">
+                            <TextBlock Text="🔄 Начать заново"/>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

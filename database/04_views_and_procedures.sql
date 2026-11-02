@@ -1,12 +1,8 @@
 ﻿-- ============================================================================
--- Скрипт 04: Хранимые процедуры и аналитические представления
--- База данных: TypingTrainerDb
--- ============================================================================
 
 USE [TypingTrainerDb];
 GO
 
--- 1. Представление: Лидерборд лучших результатов по словарям
 IF OBJECT_ID(N'dbo.vw_UserLeaderboard', N'V') IS NOT NULL
     DROP VIEW dbo.vw_UserLeaderboard;
 GO
@@ -30,7 +26,6 @@ INNER JOIN dbo.Dictionaries d ON r.DictionaryId = d.DictionaryId
 GROUP BY d.DictionaryId, d.Title, d.LanguageCode, d.DifficultyLevel, u.UserId, u.Username;
 GO
 
--- 2. Представление: Анализ матрицы частых ошибок пользователей
 IF OBJECT_ID(N'dbo.vw_UserMistakeMatrix', N'V') IS NOT NULL
     DROP VIEW dbo.vw_UserMistakeMatrix;
 GO
@@ -52,7 +47,6 @@ WHERE t.IsCorrect = 0
 GROUP BY r.UserId, u.Username, t.ExpectedChar, t.ActualChar;
 GO
 
--- 3. Хранимая процедура: Сохранение результатов сессии набора
 IF OBJECT_ID(N'dbo.sp_SaveTypingSession', N'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_SaveTypingSession;
 GO
@@ -103,7 +97,6 @@ BEGIN
 END;
 GO
 
--- 4. Хранимая процедура: Получение динамики скорости пользователя
 IF OBJECT_ID(N'dbo.sp_GetUserSpeedProgress', N'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_GetUserSpeedProgress;
 GO

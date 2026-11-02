@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="TypingTrainer.BLL/TypingTrainer.BLL.csproj" />
+  <Project Path="TypingTrainer.DAL/TypingTrainer.DAL.csproj" />
+  <Project Path="TypingTrainer.Domain/TypingTrainer.Domain.csproj" />
+  <Project Path="TypingTrainer.WebApi/TypingTrainer.WebApi.csproj" />
+  <Project Path="TypingTrainer.WPF/TypingTrainer.WPF.csproj" />
+</Solution>

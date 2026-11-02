@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">АИС «Клавиатурный тренажёр»</sys:String>
+    <sys:String x:Key="NavTrain">Тренировка</sys:String>
+    <sys:String x:Key="NavLeaderboard">Таблица лидеров</sys:String>
+    <sys:String x:Key="NavHistory">Моя история</sys:String>
+    <sys:String x:Key="NavAdmin">Админ-панель</sys:String>
+    <sys:String x:Key="NavLogout">Выйти</sys:String>
+
+    <sys:String x:Key="LoginTitle">Авторизация в системе</sys:String>
+    <sys:String x:Key="LoginEmailOrUsername">Логин или Email:</sys:String>
+    <sys:String x:Key="LoginPassword">Пароль:</sys:String>
+    <sys:String x:Key="LoginButton">Войти</sys:String>
+    <sys:String x:Key="RegisterButton">Зарегистрироваться</sys:String>
+    <sys:String x:Key="GuestButton">Войти как Гость</sys:String>
+    <sys:String x:Key="SwitchToRegister">Нет аккаунта? Зарегистрироваться</sys:String>
+    <sys:String x:Key="SwitchToLogin">Уже есть аккаунт? Войти</sys:String>
+
+    <sys:String x:Key="DictSelectTitle">Выбор словаря для набора:</sys:String>
+    <sys:String x:Key="LanguageLabel">Язык:</sys:String>
+    <sys:String x:Key="DifficultyLabel">Сложность:</sys:String>
+    <sys:String x:Key="MetricNetWpm">Чистая скорость (WPM)</sys:String>
+    <sys:String x:Key="MetricGrossWpm">Валовая скорость (WPM)</sys:String>
+    <sys:String x:Key="MetricCpm">Знаков/мин (CPM)</sys:String>
+    <sys:String x:Key="MetricAccuracy">Точность</sys:String>
+    <sys:String x:Key="MetricErrors">Ошибок</sys:String>
+    <sys:String x:Key="MetricTime">Время (сек)</sys:String>
+    <sys:String x:Key="MetricConsistency">Ритм (Consistency)</sys:String>
+
+    <sys:String x:Key="SessionCompletedTitle">Заезд завершен!</sys:String>
+    <sys:String x:Key="ButtonRestart">Начать заново</sys:String>
+    <sys:String x:Key="ButtonSaveResult">Сохранить результат в БД</sys:String>
+    <sys:String x:Key="ResultSavedSuccess">Результат успешно сохранен в базе данных!</sys:String>
+    <sys:String x:Key="GuestSaveNotice">Внимание: для сохранения результатов в таблице лидеров войдите под своим аккаунтом.</sys:String>
+
+    <sys:String x:Key="LeaderboardTitle">Сводная таблица рекордов</sys:String>
+    <sys:String x:Key="ExportExcelButton">Выгрузить в Excel (.xlsx)</sys:String>
+    <sys:String x:Key="AdminUsersTitle">Управление пользователями</sys:String>
+    <sys:String x:Key="AdminDictionariesTitle">Управление словарями</sys:String>
+    <sys:String x:Key="ExportJsonButton">Экспорт в JSON</sys:String>
+    <sys:String x:Key="ImportJsonButton">Импорт из JSON</sys:String>
+</ResourceDictionary>
+

@@ -1,19 +1,8 @@
 ﻿-- ============================================================================
--- ПОЛНЫЙ СКРИПТ РАЗВЕРТЫВАНИЯ БАЗЫ ДАННЫХ TypingTrainerDb
--- Курсовой проект по дисциплине «Системы управления базами данных»
--- Тема: «Автоматизированная информационная система расчёта скорости набора текста»
--- Автор: Колесник В. А., группа 420604
---
--- Инструкция по выполнению:
--- 1. Откройте данный файл в SQL Server Management Studio (SSMS)
--- 2. Подключитесь к вашему серверу (например, .\SQLEXPRESS)
--- 3. Нажмите F5 (Выполнить / Execute)
--- ============================================================================
 
 USE [master];
 GO
 
--- 1. СОЗДАНИЕ БАЗЫ ДАННЫХ
 IF EXISTS (SELECT name FROM sys.databases WHERE name = N'TypingTrainerDb')
 BEGIN
     ALTER DATABASE [TypingTrainerDb] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
@@ -34,9 +23,6 @@ GO
 USE [TypingTrainerDb];
 GO
 
--- 2. СОЗДАНИЕ ТАБЛИЦ И СВЯЗЕЙ
-
--- 2.1 Таблица системных ролей
 CREATE TABLE dbo.Roles (
     RoleId          INT IDENTITY(1,1) NOT NULL,
     RoleName        NVARCHAR(50)      NOT NULL,
@@ -48,7 +34,6 @@ CREATE TABLE dbo.Roles (
 );
 GO
 
--- 2.2 Таблица пользователей
 CREATE TABLE dbo.Users (
     UserId          INT IDENTITY(1,1) NOT NULL,
     Username        NVARCHAR(50)      NOT NULL,
@@ -67,7 +52,6 @@ CREATE TABLE dbo.Users (
 );
 GO
 
--- 2.3 Связующая таблица ролей пользователей (M:N)
 CREATE TABLE dbo.UserRoles (
     UserId          INT          NOT NULL,
     RoleId          INT          NOT NULL,
@@ -85,7 +69,6 @@ CREATE TABLE dbo.UserRoles (
 );
 GO
 
--- 2.4 Настройки пользователя (1:1)
 CREATE TABLE dbo.UserSettings (
     SettingId       INT IDENTITY(1,1) NOT NULL,
     UserId          INT               NOT NULL,
@@ -107,7 +90,6 @@ CREATE TABLE dbo.UserSettings (
 );
 GO
 
--- 2.5 Каталог тренировочных текстов
 CREATE TABLE dbo.Dictionaries (
     DictionaryId    INT IDENTITY(1,1) NOT NULL,
     Title           NVARCHAR(100)     NOT NULL,
@@ -125,7 +107,6 @@ CREATE TABLE dbo.Dictionaries (
 );
 GO
 
--- 2.6 Результаты сессий
 CREATE TABLE dbo.TypingResults (
     ResultId        BIGINT IDENTITY(1,1) NOT NULL,
     UserId          INT                  NOT NULL,
@@ -156,7 +137,6 @@ CREATE TABLE dbo.TypingResults (
 );
 GO
 
--- 2.7 Поклавишная телеметрия (1:N к сессии)
 CREATE TABLE dbo.KeystrokeTelemetry (
     TelemetryId         BIGINT IDENTITY(1,1) NOT NULL,
     ResultId            BIGINT               NOT NULL,
@@ -181,7 +161,6 @@ CREATE TABLE dbo.KeystrokeTelemetry (
 );
 GO
 
--- 2.8 Индексы
 CREATE NONCLUSTERED INDEX IX_UserRoles_RoleId ON dbo.UserRoles (RoleId);
 CREATE NONCLUSTERED INDEX IX_TypingResults_UserId_CreatedAt ON dbo.TypingResults (UserId, CreatedAt DESC) INCLUDE (NetWpm, Accuracy, Cpm);
 CREATE NONCLUSTERED INDEX IX_TypingResults_DictionaryId ON dbo.TypingResults (DictionaryId) INCLUDE (NetWpm, Accuracy);
@@ -189,17 +168,14 @@ CREATE NONCLUSTERED INDEX IX_KeystrokeTelemetry_ResultId_CharIndex ON dbo.Keystr
 CREATE NONCLUSTERED INDEX IX_Dictionaries_Language_Difficulty ON dbo.Dictionaries (LanguageCode, DifficultyLevel, IsActive);
 GO
 
--- 3. ЗАПОЛНЕНИЕ ДАННЫМИ
 SET NOCOUNT ON;
 BEGIN TRANSACTION;
 
--- Роли
 INSERT INTO dbo.Roles (RoleName, Description) VALUES
 (N'Administrator', N'Полный доступ к управлению словарями, пользователями и системным журналам.'),
 (N'User',          N'Стандартный зарегистрированный пользователь: тренировки, история, аналитика.'),
 (N'Guest',         N'Гостевой режим для быстрого тестирования без сохранения истории.');
 
--- Пользователи
 DECLARE @DefaultSalt VARBINARY(16) = 0x0123456789ABCDEF0123456789ABCDEF;
 DECLARE @DefaultHash VARBINARY(64) = 0xBA3253876AEDDA6B39C4D3BB5F066FB75B3B50741FA6744BD2E8865C08AE6238;
 
@@ -208,20 +184,17 @@ INSERT INTO dbo.Users (Username, Email, PasswordHash, Salt, IsActive, LastLoginA
 (N'kolesnik',     N'vladislav.kolesnik@student.bsuir.by', @DefaultHash, @DefaultSalt, 1, SYSDATETIME()),
 (N'alexey_demo',  N'alexey.demo@bsuir.by',               @DefaultHash, @DefaultSalt, 1, DATEADD(DAY, -1, SYSDATETIME()));
 
--- Роли пользователей
 INSERT INTO dbo.UserRoles (UserId, RoleId) VALUES
 (1, 1),
 (1, 2),
 (2, 2),
 (3, 2);
 
--- Настройки
 INSERT INTO dbo.UserSettings (UserId, Theme, FontSize, SoundEnabled, ShowHands, ShowSpeedGraph) VALUES
 (1, N'Matrix', 24, 0, 0, 1),
 (2, N'Dark',   26, 1, 1, 1),
 (3, N'Nord',   22, 1, 1, 1);
 
--- Текстовые словари
 INSERT INTO dbo.Dictionaries (Title, TextContent, LanguageCode, DifficultyLevel, SymbolCount, IsActive) VALUES
 (
     N'Основы слепого набора: опорный ряд',
@@ -254,7 +227,6 @@ INSERT INTO dbo.Dictionaries (Title, TextContent, LanguageCode, DifficultyLevel,
     N'en-US', N'Advanced', 227, 1
 );
 
--- Результаты тренировок
 INSERT INTO dbo.TypingResults (UserId, DictionaryId, GrossWpm, NetWpm, Cpm, Accuracy, ErrorCount, DurationSeconds, CreatedAt) VALUES
 (2, 1, 68.50, 65.20, 326.00, 98.48, 1, 12.15, DATEADD(DAY, -3, SYSDATETIME())),
 (2, 2, 74.20, 71.80, 359.00, 97.68, 7, 50.48, DATEADD(DAY, -2, SYSDATETIME())),
@@ -262,7 +234,6 @@ INSERT INTO dbo.TypingResults (UserId, DictionaryId, GrossWpm, NetWpm, Cpm, Accu
 (2, 3, 76.50, 73.40, 367.00, 96.00, 12, 49.05, SYSDATETIME()),
 (3, 1, 45.00, 41.50, 207.50, 93.93, 4, 19.07, DATEADD(DAY, -1, SYSDATETIME()));
 
--- Пример телеметрии
 DECLARE @FirstResultId BIGINT = (SELECT TOP 1 ResultId FROM dbo.TypingResults WHERE UserId = 2 ORDER BY ResultId ASC);
 
 INSERT INTO dbo.KeystrokeTelemetry (ResultId, CharIndex, ExpectedChar, ActualChar, IsCorrect, DwellTimeMs, FlightTimeMs, KeyCode, TimestampOffsetMs) VALUES
@@ -281,8 +252,6 @@ INSERT INTO dbo.KeystrokeTelemetry (ResultId, CharIndex, ExpectedChar, ActualCha
 
 COMMIT TRANSACTION;
 GO
-
--- 4. ХРАНИМЫЕ ПРОЦЕДУРЫ И ПРЕДСТАВЛЕНИЯ
 
 CREATE VIEW dbo.vw_UserLeaderboard
 AS

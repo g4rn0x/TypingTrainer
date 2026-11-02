@@ -1,0 +1,188 @@
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+using Microsoft.Win32;
+using TypingTrainer.BLL.Services;
+using TypingTrainer.DAL.Repositories;
+using TypingTrainer.Domain.Entities;
+using TypingTrainer.WPF.Common;
+
+namespace TypingTrainer.WPF.ViewModels;
+
+public class AdminViewModel : ViewModelBase
+{
+    private readonly IUserRepository _userRepository;
+    private readonly IDictionaryRepository _dictionaryRepository;
+    private readonly IExportImportService _exportImportService;
+
+    private bool _isLoading;
+    private string? _statusMessage;
+
+    private string _newTitle = string.Empty;
+    private string _newContent = string.Empty;
+    private string _newLanguage = "ru-RU";
+    private string _newDifficulty = "Beginner";
+
+    public AdminViewModel(
+        IUserRepository userRepository,
+        IDictionaryRepository dictionaryRepository,
+        IExportImportService exportImportService)
+    {
+        _userRepository = userRepository;
+        _dictionaryRepository = dictionaryRepository;
+        _exportImportService = exportImportService;
+
+        Users = new ObservableCollection<User>();
+        Dictionaries = new ObservableCollection<Dictionary>();
+
+        RefreshCommand = new AsyncRelayCommand(LoadAllDataAsync);
+        ToggleUserStatusCommand = new AsyncRelayCommand(ToggleUserStatusAsync);
+        AddDictionaryCommand = new AsyncRelayCommand(AddDictionaryAsync);
+        ExportJsonCommand = new AsyncRelayCommand(ExportJsonAsync);
+        ImportJsonCommand = new AsyncRelayCommand(ImportJsonAsync);
+    }
+
+    public ObservableCollection<User> Users { get; }
+    public ObservableCollection<Dictionary> Dictionaries { get; }
+
+    public bool IsLoading { get => _isLoading; set => SetProperty(ref _isLoading, value); }
+    public string? StatusMessage { get => _statusMessage; set => SetProperty(ref _statusMessage, value); }
+
+    public string NewTitle { get => _newTitle; set => SetProperty(ref _newTitle, value); }
+    public string NewContent { get => _newContent; set => SetProperty(ref _newContent, value); }
+    public string NewLanguage { get => _newLanguage; set => SetProperty(ref _newLanguage, value); }
+    public string NewDifficulty { get => _newDifficulty; set => SetProperty(ref _newDifficulty, value); }
+
+    public ICommand RefreshCommand { get; }
+    public ICommand ToggleUserStatusCommand { get; }
+    public ICommand AddDictionaryCommand { get; }
+    public ICommand ExportJsonCommand { get; }
+    public ICommand ImportJsonCommand { get; }
+
+    public async Task LoadAllDataAsync()
+    {
+        IsLoading = true;
+        StatusMessage = null;
+
+        try
+        {
+            var users = await _userRepository.GetAllUsersAsync();
+            Users.Clear();
+            foreach (var u in users) Users.Add(u);
+
+            var dicts = await _dictionaryRepository.GetAllDictionariesAdminAsync();
+            Dictionaries.Clear();
+            foreach (var d in dicts) Dictionaries.Add(d);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка при загрузке данных: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task ToggleUserStatusAsync(object? param)
+    {
+        if (param is User user)
+        {
+            try
+            {
+                var newStatus = !user.IsActive;
+                await _userRepository.SetUserActiveStatusAsync(user.UserId, newStatus);
+                user.IsActive = newStatus;
+                await LoadAllDataAsync();
+                StatusMessage = $"Статус пользователя '{user.Username}' обновлен.";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Ошибка: {ex.Message}";
+            }
+        }
+    }
+
+    private async Task AddDictionaryAsync()
+    {
+        if (string.IsNullOrWhiteSpace(NewTitle) || string.IsNullOrWhiteSpace(NewContent))
+        {
+            StatusMessage = "Укажите название и текст словаря.";
+            return;
+        }
+
+        try
+        {
+            var dict = new Dictionary
+            {
+                Title = NewTitle.Trim(),
+                TextContent = NewContent.Trim(),
+                LanguageCode = NewLanguage,
+                DifficultyLevel = NewDifficulty,
+                SymbolCount = NewContent.Trim().Length,
+                IsActive = true
+            };
+
+            await _dictionaryRepository.AddDictionaryAsync(dict);
+            NewTitle = string.Empty;
+            NewContent = string.Empty;
+            await LoadAllDataAsync();
+            StatusMessage = "Новый словарь успешно сохранён в базу данных!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка добавления словаря: {ex.Message}";
+        }
+    }
+
+    private async Task ExportJsonAsync()
+    {
+        var sfd = new SaveFileDialog
+        {
+            Filter = "JSON Файлы (*.json)|*.json",
+            FileName = $"Словари_Экспорт_{DateTime.Now:yyyyMMdd_HHmmss}.json"
+        };
+
+        if (sfd.ShowDialog() == true)
+        {
+            try
+            {
+                await _exportImportService.ExportDictionariesToJsonAsync(Dictionaries, sfd.FileName);
+                StatusMessage = $"Словари успешно экспортированы в {sfd.FileName}";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Ошибка экспорта: {ex.Message}";
+            }
+        }
+    }
+
+    private async Task ImportJsonAsync()
+    {
+        var ofd = new OpenFileDialog
+        {
+            Filter = "JSON Файлы (*.json)|*.json"
+        };
+
+        if (ofd.ShowDialog() == true)
+        {
+            try
+            {
+                var imported = await _exportImportService.ImportDictionariesFromJsonAsync(ofd.FileName);
+                int count = 0;
+                foreach (var dict in imported)
+                {
+                    await _dictionaryRepository.AddDictionaryAsync(dict);
+                    count++;
+                }
+
+                await LoadAllDataAsync();
+                StatusMessage = $"Успешно импортировано {count} словарей из JSON!";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Ошибка импорта: {ex.Message}";
+            }
+        }
+    }
+}
+

@@ -1,7 +1,4 @@
 ﻿-- ============================================================================
--- Скрипт 03: Заполнение базы данных начальными и демонстрационными данными
--- База данных: TypingTrainerDb
--- ============================================================================
 
 USE [TypingTrainerDb];
 GO
@@ -9,15 +6,12 @@ GO
 SET NOCOUNT ON;
 BEGIN TRANSACTION;
 
--- 1. Системные роли
 INSERT INTO dbo.Roles (RoleName, Description) VALUES
 (N'Administrator', N'Полный доступ к управлению словарями, пользователями и системным журналам.'),
 (N'User',          N'Стандартный зарегистрированный пользователь: тренировки, история, аналитика.'),
 (N'Guest',         N'Гостевой режим для быстрого тестирования без сохранения истории.');
 GO
 
--- 2. Пользователи
--- Хеши и соли сгенерированы в тестовом формате для демонстрации структуры
 DECLARE @DefaultSalt VARBINARY(16) = 0x0123456789ABCDEF0123456789ABCDEF;
 DECLARE @DefaultHash VARBINARY(64) = 0xBA3253876AEDDA6B39C4D3BB5F066FB75B3B50741FA6744BD2E8865C08AE6238;
 
@@ -27,7 +21,6 @@ INSERT INTO dbo.Users (Username, Email, PasswordHash, Salt, IsActive, LastLoginA
 (N'alexey_demo',  N'alexey.demo@bsuir.by',               @DefaultHash, @DefaultSalt, 1, DATEADD(DAY, -1, SYSDATETIME()));
 GO
 
--- 3. Назначение ролей пользователям
 INSERT INTO dbo.UserRoles (UserId, RoleId) VALUES
 (1, 1), -- admin -> Administrator
 (1, 2), -- admin -> User
@@ -35,14 +28,12 @@ INSERT INTO dbo.UserRoles (UserId, RoleId) VALUES
 (3, 2); -- alexey_demo -> User
 GO
 
--- 4. Персональные настройки пользователей
 INSERT INTO dbo.UserSettings (UserId, Theme, FontSize, SoundEnabled, ShowHands, ShowSpeedGraph) VALUES
 (1, N'Matrix', 24, 0, 0, 1),
 (2, N'Dark',   26, 1, 1, 1),
 (3, N'Nord',   22, 1, 1, 1);
 GO
 
--- 5. Каталог тренировочных текстов (Словари)
 INSERT INTO dbo.Dictionaries (Title, TextContent, LanguageCode, DifficultyLevel, SymbolCount, IsActive) VALUES
 (
     N'Основы слепого набора: опорный ряд',
@@ -76,7 +67,6 @@ INSERT INTO dbo.Dictionaries (Title, TextContent, LanguageCode, DifficultyLevel,
 );
 GO
 
--- 6. Демонстрационные результаты тренировок (TypingResults)
 INSERT INTO dbo.TypingResults (UserId, DictionaryId, GrossWpm, NetWpm, Cpm, Accuracy, ErrorCount, DurationSeconds, CreatedAt) VALUES
 (2, 1, 68.50, 65.20, 326.00, 98.48, 1, 12.15, DATEADD(DAY, -3, SYSDATETIME())),
 (2, 2, 74.20, 71.80, 359.00, 97.68, 7, 50.48, DATEADD(DAY, -2, SYSDATETIME())),
@@ -85,7 +75,6 @@ INSERT INTO dbo.TypingResults (UserId, DictionaryId, GrossWpm, NetWpm, Cpm, Accu
 (3, 1, 45.00, 41.50, 207.50, 93.93, 4, 19.07, DATEADD(DAY, -1, SYSDATETIME()));
 GO
 
--- 7. Поклавишная телеметрия для первой сессии пользователя kolesnik (фрагмент)
 DECLARE @FirstResultId BIGINT = (SELECT TOP 1 ResultId FROM dbo.TypingResults WHERE UserId = 2 ORDER BY ResultId ASC);
 
 INSERT INTO dbo.KeystrokeTelemetry (ResultId, CharIndex, ExpectedChar, ActualChar, IsCorrect, DwellTimeMs, FlightTimeMs, KeyCode, TimestampOffsetMs) VALUES
