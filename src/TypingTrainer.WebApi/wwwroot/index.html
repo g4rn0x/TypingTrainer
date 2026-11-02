@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypingTrainer - Клавиатурный тренажер</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="favicon.ico">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-left">
+            <button id="logoBtn" class="logo-btn" title="На главную">
+                <span class="logo-icon">⌨</span>
+                <span class="logo-text">TypingTrainer</span>
+            </button>
+            <nav class="nav-links">
+                <button class="nav-link active" data-view="typing">Тренировка</button>
+                <button class="nav-link" data-view="leaderboard">Таблица лидеров</button>
+                <button class="nav-link" data-view="profile">Профиль</button>
+                <button class="nav-link admin-only" data-view="admin" style="display:none;">Панель админа</button>
+            </nav>
+        </div>
+        <div class="nav-right">
+            <button id="themeToggleBtn" class="icon-btn" title="Переключить тему">☀️</button>
+            <div id="userBadge" class="user-badge">
+                <span id="userBadgeName">Гость</span>
+                <span id="userBadgeRole" class="badge-role">Гость</span>
+            </div>
+            <button id="authActionBtn" class="btn btn-secondary">Войти</button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section id="typingView" class="view-section active">
+            <div class="control-card">
+                <div class="pill-group">
+                    <button class="pill active" data-group="mode" data-value="Words">Слова</button>
+                    <button class="pill" data-group="mode" data-value="Text">Текст</button>
+                </div>
+                <div class="pill-divider"></div>
+                <div class="pill-group">
+                    <button class="pill active" data-group="lang" data-value="ru-RU">RU</button>
+                    <button class="pill" data-group="lang" data-value="en-US">EN</button>
+                </div>
+                <div class="pill-divider"></div>
+                <div class="pill-group">
+                    <button class="pill active" data-group="diff" data-value="Beginner">Начинающий</button>
+                    <button class="pill" data-group="diff" data-value="Intermediate">Средний</button>
+                    <button class="pill" data-group="diff" data-value="Advanced">Профессионал</button>
+                </div>
+                <button id="restartBtn" class="btn btn-secondary restart-btn">Сброс</button>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">WPM (Чистая)</div>
+                    <div id="metricNetWpm" class="metric-value accent">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">CPM (Знаков/мин)</div>
+                    <div id="metricCpm" class="metric-value primary">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Точность</div>
+                    <div id="metricAccuracy" class="metric-value success">100%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Опечатки</div>
+                    <div id="metricErrors" class="metric-value error">0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Время (сек)</div>
+                    <div id="metricTime" class="metric-value">0.0</div>
+                </div>
+            </div>
+
+            <div class="typing-container">
+                <div id="typingArea" class="typing-text-area" tabindex="0">
+                    <div id="wordsContainer" class="words-container"></div>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="typingProgressBar" class="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="leaderboardView" class="view-section">
+            <div class="view-header">
+                <h2>Таблица лидеров</h2>
+                <div class="header-filters">
+                    <div class="filter-item">
+                        <span>Режим:</span>
+                        <select id="leadFilterMode" class="form-select">
+                            <option value="Words" selected>Слова</option>
+                            <option value="Text">Текст</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <span>Сложность:</span>
+                        <select id="leadFilterDiff" class="form-select">
+                            <option value="Beginner" selected>Начинающий</option>
+                            <option value="Intermediate">Средний</option>
+                            <option value="Advanced">Профессионал</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <span>Язык:</span>
+                        <select id="leadFilterLang" class="form-select">
+                            <option value="ru-RU" selected>ru-RU</option>
+                            <option value="en-US">en-US</option>
+                        </select>
+                    </div>
+                    <button id="exportExcelBtn" class="btn btn-accent">Экспорт в Excel</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">Место</th>
+                            <th>Пользователь</th>
+                            <th>Режим</th>
+                            <th>Сложность</th>
+                            <th>Язык</th>
+                            <th>WPM (Чистая)</th>
+                            <th>CPM</th>
+                            <th>Точность</th>
+                            <th>Тестов</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="profileView" class="view-section">
+            <div class="profile-header-bar">
+                <button id="profileBackBtn" class="btn btn-secondary" style="display:none;">Назад</button>
+                <h2 id="profileTitle">Профиль</h2>
+                <button id="deleteAccountBtn" class="btn btn-danger-outline" style="display:none;">Удалить аккаунт</button>
+            </div>
+
+            <div class="filter-bar">
+                <div class="filter-item">
+                    <span>Режим:</span>
+                    <select id="profFilterMode" class="form-select">
+                        <option value="Words" selected>Слова</option>
+                        <option value="Text">Текст</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <span>Сложность:</span>
+                    <select id="profFilterDiff" class="form-select">
+                        <option value="Beginner" selected>Начинающий</option>
+                        <option value="Intermediate">Средний</option>
+                        <option value="Advanced">Профессионал</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <span>Язык:</span>
+                    <select id="profFilterLang" class="form-select">
+                        <option value="ru-RU" selected>ru-RU</option>
+                        <option value="en-US">en-US</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="profile-top-grid">
+                <div class="profile-user-card">
+                    <div class="user-main-line">
+                        <span id="profUsername" class="prof-name">Гость</span>
+                        <span id="profRoleBadge" class="badge-role">Гость</span>
+                    </div>
+                    <div id="profEmail" class="prof-sub">Почта: не указана</div>
+                    <div id="profRegDate" class="prof-sub">Дата регистрации: —</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Ср. скорость</div>
+                    <div id="profAvgWpm" class="metric-value accent">0 WPM</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Ср. точность</div>
+                    <div id="profAvgAcc" class="metric-value success">0%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Пройдено тестов</div>
+                    <div id="profTotalTests" class="metric-value primary">0</div>
+                </div>
+            </div>
+
+            <div id="profileChartsContainer" class="charts-card">
+                <h3>Графики</h3>
+                <div class="charts-grid">
+                    <div class="chart-box">
+                        <div class="chart-title">Скорость (WPM)</div>
+                        <svg id="speedChartSvg" class="trend-chart" viewBox="0 0 500 200"></svg>
+                    </div>
+                    <div class="chart-box">
+                        <div class="chart-title">Точность (%)</div>
+                        <svg id="accuracyChartSvg" class="trend-chart" viewBox="0 0 500 200"></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 style="margin-bottom: 12px;">История тестов</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Режим</th>
+                            <th>Сложность</th>
+                            <th>Язык</th>
+                            <th>WPM (Чистая)</th>
+                            <th>CPM</th>
+                            <th>Точность</th>
+                            <th>Ошибок</th>
+                            <th>Время (с)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profileHistoryBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="adminView" class="view-section">
+            <div class="view-header">
+                <h2>Панель администратора</h2>
+            </div>
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" data-tab="users">Пользователи</button>
+                <button class="admin-tab-btn" data-tab="dictionaries">Каталог словарей</button>
+            </div>
+
+            <div id="adminTabUsers" class="admin-tab-content active">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">ID</th>
+                                <th>Логин</th>
+                                <th>Email</th>
+                                <th>Роль</th>
+                                <th>Статус</th>
+                                <th>Регистрация</th>
+                                <th style="width: 280px;">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adminTabDictionaries" class="admin-tab-content">
+                <div class="card add-dict-card">
+                    <h3>Добавить новый словарь</h3>
+                    <div class="form-row">
+                        <input id="newDictTitle" type="text" class="form-input" placeholder="Название словаря" style="flex:2;">
+                        <select id="newDictCategory" class="form-select" style="flex:1;">
+                            <option value="Words">Слова (Words)</option>
+                            <option value="Text">Текст (Text)</option>
+                        </select>
+                        <select id="newDictLang" class="form-select" style="flex:1;">
+                            <option value="ru-RU">ru-RU</option>
+                            <option value="en-US">en-US</option>
+                        </select>
+                        <select id="newDictDiff" class="form-select" style="flex:1;">
+                            <option value="Beginner">Начинающий</option>
+                            <option value="Intermediate">Средний</option>
+                            <option value="Advanced">Профессионал</option>
+                        </select>
+                    </div>
+                    <textarea id="newDictContent" class="form-textarea" placeholder="Содержимое словаря (текст или список слов через пробел)" rows="3"></textarea>
+                    <button id="addDictBtn" class="btn btn-accent" style="margin-top: 10px;">Добавить словарь</button>
+                </div>
+
+                <div class="table-container" style="margin-top: 18px;">
+                    <h3>Существующие словари</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">ID</th>
+                                <th>Название</th>
+                                <th>Категория</th>
+                                <th>Язык</th>
+                                <th>Сложность</th>
+                                <th>Символов</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminDictsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="testCompleteModal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 class="modal-title">Тест завершен</h2>
+            <div class="modal-stats-grid">
+                <div class="modal-stat-row">
+                    <span>Чистая скорость:</span>
+                    <strong id="modalNetWpm" class="accent">0.0 WPM</strong>
+                </div>
+                <div class="modal-stat-row">
+                    <span>Точность:</span>
+                    <strong id="modalAccuracy" class="success">0.0%</strong>
+                </div>
+                <div class="modal-stat-row">
+                    <span>Стабильность ритма:</span>
+                    <strong id="modalConsistency" class="primary">0.0%</strong>
+                </div>
+            </div>
+            <p id="modalSaveStatus" class="save-status-msg"></p>
+            <button id="modalCloseBtn" class="btn btn-accent modal-close-btn">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-card auth-modal-card">
+            <div class="auth-tabs">
+                <button id="tabLoginBtn" class="auth-tab active">Вход</button>
+                <button id="tabRegisterBtn" class="auth-tab">Регистрация</button>
+            </div>
+
+            <div id="loginFormContainer" class="auth-form-container active">
+                <div class="form-group">
+                    <label>Логин или Email:</label>
+                    <input id="loginInput" type="text" class="form-input" placeholder="Логин или почта">
+                </div>
+                <div class="form-group">
+                    <label>Пароль:</label>
+                    <input id="loginPasswordInput" type="password" class="form-input" placeholder="Пароль">
+                </div>
+                <button id="submitLoginBtn" class="btn btn-accent full-width">Войти</button>
+                <button id="guestLoginBtn" class="btn btn-secondary full-width" style="margin-top: 10px;">Войти как Гость</button>
+            </div>
+
+            <div id="registerFormContainer" class="auth-form-container">
+                <div id="regStepInputs">
+                    <div class="form-group">
+                        <label>Имя пользователя (логин):</label>
+                        <input id="regUsernameInput" type="text" class="form-input" placeholder="Логин">
+                    </div>
+                    <div class="form-group">
+                        <label>Электронная почта (Email):</label>
+                        <input id="regEmailInput" type="email" class="form-input" placeholder="mail@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль:</label>
+                        <input id="regPasswordInput" type="password" class="form-input" placeholder="Минимум 6 символов">
+                    </div>
+                    <div class="form-group">
+                        <label>Повторите пароль:</label>
+                        <input id="regPasswordConfirmInput" type="password" class="form-input" placeholder="Повторите пароль">
+                    </div>
+                    <button id="requestEmailCodeBtn" class="btn btn-accent full-width">Получить код подтверждения</button>
+                </div>
+
+                <div id="regStepCode" style="display:none; margin-top: 14px;">
+                    <p class="code-info-text">Код отправлен на <strong id="codeTargetEmail"></strong>. Действителен 5 минут.</p>
+                    <div class="form-group">
+                        <label>Код из письма:</label>
+                        <input id="verificationCodeInput" type="text" maxlength="6" class="form-input code-input" placeholder="6 цифр">
+                    </div>
+                    <div class="timer-countdown">Осталось: <span id="codeTimerDisplay">05:00</span></div>
+                    <button id="confirmRegCodeBtn" class="btn btn-accent full-width" style="margin-top: 10px;">Завершить регистрацию</button>
+                    <button id="backToRegInputsBtn" class="btn btn-secondary full-width" style="margin-top: 8px;">Изменить данные</button>
+                </div>
+            </div>
+
+            <div id="authErrorMsg" class="auth-error-msg" style="display:none;"></div>
+            <button id="authModalCloseBtn" class="modal-x-close">&times;</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+

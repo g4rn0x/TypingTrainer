@@ -22,6 +22,7 @@ public class AdminViewModel : ViewModelBase
     private string _newContent = string.Empty;
     private string _newLanguage = "ru-RU";
     private string _newDifficulty = "Beginner";
+    private string _newCategory = "Words";
 
     public AdminViewModel(
         IUserRepository userRepository,
@@ -57,6 +58,7 @@ public class AdminViewModel : ViewModelBase
     public string NewContent { get => _newContent; set => SetProperty(ref _newContent, value); }
     public string NewLanguage { get => _newLanguage; set => SetProperty(ref _newLanguage, value); }
     public string NewDifficulty { get => _newDifficulty; set => SetProperty(ref _newDifficulty, value); }
+    public string NewCategory { get => _newCategory; set => SetProperty(ref _newCategory, value); }
 
     public ICommand RefreshCommand { get; }
     public ICommand ToggleUserStatusCommand { get; }
@@ -193,6 +195,7 @@ public class AdminViewModel : ViewModelBase
                 TextContent = NewContent.Trim(),
                 LanguageCode = NewLanguage,
                 DifficultyLevel = NewDifficulty,
+                Category = NewCategory,
                 SymbolCount = NewContent.Trim().Length,
                 IsActive = true
             };

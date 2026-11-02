@@ -78,15 +78,20 @@
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="120"/>
-                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="110"/>
+                                    <ColumnDefinition Width="110"/>
+                                    <ColumnDefinition Width="130"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBox Grid.Column="0" Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0"/>
-                                <ComboBox Grid.Column="1" SelectedValue="{Binding NewLanguage}" SelectedValuePath="Content" Margin="0,0,10,0">
+                                <ComboBox Grid.Column="1" SelectedValue="{Binding NewCategory}" SelectedValuePath="Content" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="Words" IsSelected="True"/>
+                                    <ComboBoxItem Content="Text"/>
+                                </ComboBox>
+                                <ComboBox Grid.Column="2" SelectedValue="{Binding NewLanguage}" SelectedValuePath="Content" Margin="0,0,10,0">
                                     <ComboBoxItem Content="ru-RU" IsSelected="True"/>
                                     <ComboBoxItem Content="en-US"/>
                                 </ComboBox>
-                                <ComboBox Grid.Column="2" SelectedValue="{Binding NewDifficulty}" SelectedValuePath="Content">
+                                <ComboBox Grid.Column="3" SelectedValue="{Binding NewDifficulty}" SelectedValuePath="Content">
                                     <ComboBoxItem Content="Beginner" IsSelected="True"/>
                                     <ComboBoxItem Content="Intermediate"/>
                                     <ComboBoxItem Content="Advanced"/>
