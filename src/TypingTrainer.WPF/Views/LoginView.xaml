@@ -6,10 +6,10 @@
              xmlns:common="clr-namespace:TypingTrainer.WPF.Common"
              xmlns:conv="clr-namespace:TypingTrainer.WPF.Converters"
              mc:Ignorable="d" 
-             d:DesignHeight="650" d:DesignWidth="800">
+             d:DesignHeight="700" d:DesignWidth="800">
     <UserControl.Resources>
-        <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVis"/>
     </UserControl.Resources>
 
     <Grid Background="{DynamicResource BgBrush}">
@@ -17,18 +17,19 @@
                 Background="{DynamicResource SurfaceBrush}"
                 CornerRadius="16"
                 Padding="36"
-                Width="420">
+                Width="440">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.25" Color="#000000"/>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.3" Color="#000000"/>
             </Border.Effect>
 
             <StackPanel>
-                <TextBlock Text="⌨️ TypingTrainer" FontSize="26" FontWeight="Bold"
+                <TextBlock Text="TypingTrainer" FontSize="26" FontWeight="Bold"
                            Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                <TextBlock Text="{DynamicResource LoginTitle}" FontSize="15"
-                           Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,24"/>
 
-                <StackPanel Visibility="{Binding IsRegisterMode, Converter={StaticResource InvBoolToVis}}">
+                <StackPanel Visibility="{Binding IsLoginMode, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Авторизация в системе" FontSize="15"
+                               Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,24"/>
+
                     <TextBlock Text="{DynamicResource LoginEmailOrUsername}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" FontSize="13"/>
                     <TextBox Text="{Binding UsernameOrEmail, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,16"/>
 
@@ -37,7 +38,7 @@
                                  common:PasswordBoxHelper.BoundPassword="{Binding LoginPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Margin="0,0,0,20"/>
 
-                    <Button Command="{Binding SubmitCommand}" Style="{DynamicResource AccentButtonStyle}" Height="42" Margin="0,0,0,10">
+                    <Button Command="{Binding LoginCommand}" Style="{DynamicResource AccentButtonStyle}" Height="42" Margin="0,0,0,10">
                         <TextBlock Text="{DynamicResource LoginButton}" FontWeight="Bold"/>
                     </Button>
 
@@ -45,20 +46,23 @@
                         <TextBlock Text="{DynamicResource GuestButton}"/>
                     </Button>
 
-                    <Button Command="{Binding ToggleModeCommand}" Background="Transparent" Foreground="{DynamicResource PrimaryBrush}"
+                    <Button Command="{Binding SwitchToRegisterCommand}" Background="Transparent" Foreground="{DynamicResource PrimaryBrush}"
                             BorderThickness="0" Cursor="Hand" HorizontalAlignment="Center">
                         <TextBlock Text="{DynamicResource SwitchToRegister}" TextDecorations="Underline"/>
                     </Button>
                 </StackPanel>
 
                 <StackPanel Visibility="{Binding IsRegisterMode, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Регистрация нового аккаунта" FontSize="15"
+                               Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,24"/>
+
                     <TextBlock Text="Имя пользователя (логин):" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" FontSize="13"/>
                     <TextBox Text="{Binding RegisterUsername, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
 
                     <TextBlock Text="Электронная почта (Email):" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" FontSize="13"/>
                     <TextBox Text="{Binding RegisterEmail, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
 
-                    <TextBlock Text="Пароль:" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" FontSize="13"/>
+                    <TextBlock Text="Пароль (минимум 6 символов):" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" FontSize="13"/>
                     <PasswordBox common:PasswordBoxHelper.BindPassword="True"
                                  common:PasswordBoxHelper.BoundPassword="{Binding RegisterPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Margin="0,0,0,12"/>
@@ -68,19 +72,57 @@
                                  common:PasswordBoxHelper.BoundPassword="{Binding RegisterConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Margin="0,0,0,20"/>
 
-                    <Button Command="{Binding SubmitCommand}" Style="{DynamicResource AccentButtonStyle}" Height="42" Margin="0,0,0,14">
+                    <Button Command="{Binding StartRegistrationCommand}" Style="{DynamicResource AccentButtonStyle}" Height="42" Margin="0,0,0,14">
                         <TextBlock Text="{DynamicResource RegisterButton}" FontWeight="Bold"/>
                     </Button>
 
-                    <Button Command="{Binding ToggleModeCommand}" Background="Transparent" Foreground="{DynamicResource PrimaryBrush}"
+                    <Button Command="{Binding SwitchToLoginCommand}" Background="Transparent" Foreground="{DynamicResource PrimaryBrush}"
                             BorderThickness="0" Cursor="Hand" HorizontalAlignment="Center">
                         <TextBlock Text="{DynamicResource SwitchToLogin}" TextDecorations="Underline"/>
                     </Button>
                 </StackPanel>
 
+                <StackPanel Visibility="{Binding IsVerificationMode, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Подтверждение адреса почты" FontSize="15"
+                               Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+
+                    <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="10" Padding="16" Margin="0,0,0,18">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="Письмо с проверочным кодом отправлено на:" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding RegisterEmail}" Foreground="{DynamicResource AccentBrush}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="Проверьте папку «Входящие» и «Спам»" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Text="Действителен: " Foreground="{DynamicResource TextMutedBrush}" FontSize="13"/>
+                                <TextBlock Text="{Binding TimerFormatted}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" FontSize="13"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Введите 6-значный проверочный код:" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6" FontSize="13"/>
+                    <TextBox Text="{Binding VerificationInputCode, UpdateSourceTrigger=PropertyChanged}"
+                             MaxLength="6" FontSize="18" TextAlignment="Center" FontWeight="SemiBold" Margin="0,0,0,18"/>
+
+                    <Button Command="{Binding ConfirmVerificationCommand}" Style="{DynamicResource AccentButtonStyle}" Height="42" Margin="0,0,0,10">
+                        <TextBlock Text="Подтвердить и войти" FontWeight="Bold"/>
+                    </Button>
+
+                    <Button Command="{Binding ResendCodeCommand}" Style="{DynamicResource SecondaryButtonStyle}" Height="38" Margin="0,0,0,14">
+                        <TextBlock Text="Отправить код повторно"/>
+                    </Button>
+
+                    <Button Command="{Binding BackToRegisterCommand}" Background="Transparent" Foreground="{DynamicResource PrimaryBrush}"
+                            BorderThickness="0" Cursor="Hand" HorizontalAlignment="Center">
+                        <TextBlock Text="Изменить данные регистрации" TextDecorations="Underline"/>
+                    </Button>
+                </StackPanel>
+
                 <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorBrush}"
                            TextWrapping="Wrap" Margin="0,14,0,0" TextAlignment="Center"
-                           Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}"/>
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVis}}"/>
+
+                <TextBlock Text="{Binding InfoMessage}" Foreground="{DynamicResource SuccessBrush}"
+                           TextWrapping="Wrap" Margin="0,10,0,0" TextAlignment="Center"
+                           Visibility="{Binding InfoMessage, Converter={StaticResource NullToVis}}"/>
             </StackPanel>
         </Border>
     </Grid>

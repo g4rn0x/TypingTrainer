@@ -17,6 +17,11 @@ public class LeaderboardViewModel : ViewModelBase
     private bool _isLoading;
     private string? _statusMessage;
 
+    private List<UserLeaderboardEntry> _allEntries = new();
+    private string _selectedModeFilter = "Слова";
+    private string _selectedDifficultyFilter = "Начинающий";
+    private string _selectedLanguageFilter = "ru-RU";
+
     public LeaderboardViewModel(
         ITypingResultRepository resultRepository,
         IExcelReportService excelReportService)
@@ -27,7 +32,10 @@ public class LeaderboardViewModel : ViewModelBase
         LeaderboardEntries = new ObservableCollection<UserLeaderboardEntry>();
         RefreshCommand = new AsyncRelayCommand(LoadLeaderboardAsync);
         ExportExcelCommand = new AsyncRelayCommand(ExportToExcelAsync, () => LeaderboardEntries.Count > 0);
+        ViewProfileCommand = new RelayCommand(ExecuteViewProfile);
     }
+
+    public event Action<int>? ViewUserProfileRequested;
 
     public ObservableCollection<UserLeaderboardEntry> LeaderboardEntries { get; }
 
@@ -57,8 +65,63 @@ public class LeaderboardViewModel : ViewModelBase
         set => SetProperty(ref _statusMessage, value);
     }
 
+    public List<string> ModeFilterOptions { get; } = new() { "Слова", "Текст" };
+    public List<string> DifficultyFilterOptions { get; } = new() { "Начинающий", "Средний", "Профессионал" };
+    public List<string> LanguageFilterOptions { get; } = new() { "ru-RU", "en-US" };
+
+    public string SelectedModeFilter
+    {
+        get => _selectedModeFilter;
+        set
+        {
+            if (SetProperty(ref _selectedModeFilter, value))
+            {
+                ApplyFilters();
+            }
+        }
+    }
+
+    public string SelectedDifficultyFilter
+    {
+        get => _selectedDifficultyFilter;
+        set
+        {
+            if (SetProperty(ref _selectedDifficultyFilter, value))
+            {
+                ApplyFilters();
+            }
+        }
+    }
+
+    public string SelectedLanguageFilter
+    {
+        get => _selectedLanguageFilter;
+        set
+        {
+            if (SetProperty(ref _selectedLanguageFilter, value))
+            {
+                ApplyFilters();
+            }
+        }
+    }
+
+    public bool HasEntries => LeaderboardEntries.Count > 0;
+
     public ICommand RefreshCommand { get; }
     public ICommand ExportExcelCommand { get; }
+    public ICommand ViewProfileCommand { get; }
+
+    private void ExecuteViewProfile(object? param)
+    {
+        if (param is UserLeaderboardEntry entry)
+        {
+            ViewUserProfileRequested?.Invoke(entry.UserId);
+        }
+        else if (param is int userId)
+        {
+            ViewUserProfileRequested?.Invoke(userId);
+        }
+    }
 
     public async Task LoadLeaderboardAsync()
     {
@@ -67,12 +130,8 @@ public class LeaderboardViewModel : ViewModelBase
 
         try
         {
-            var entries = await _resultRepository.GetLeaderboardAsync();
-            LeaderboardEntries.Clear();
-            foreach (var entry in entries)
-            {
-                LeaderboardEntries.Add(entry);
-            }
+            _allEntries = await _resultRepository.GetLeaderboardAsync();
+            ApplyFilters();
 
             if (CurrentUser.UserId == 0)
             {
@@ -87,6 +146,35 @@ public class LeaderboardViewModel : ViewModelBase
         {
             IsLoading = false;
         }
+    }
+
+    private void ApplyFilters()
+    {
+        var filtered = _allEntries.AsEnumerable();
+
+        var targetCategory = SelectedModeFilter == "Текст" ? "Text" : "Words";
+        filtered = filtered.Where(e => string.Equals(e.Category, targetCategory, StringComparison.OrdinalIgnoreCase));
+
+        var targetDiff = SelectedDifficultyFilter switch
+        {
+            "Начинающий" => "Beginner",
+            "Средний" => "Intermediate",
+            "Профессионал" => "Advanced",
+            _ => SelectedDifficultyFilter
+        };
+        filtered = filtered.Where(e => string.Equals(e.DifficultyLevel, targetDiff, StringComparison.OrdinalIgnoreCase));
+
+        filtered = filtered.Where(e => string.Equals(e.LanguageCode, SelectedLanguageFilter, StringComparison.OrdinalIgnoreCase));
+
+        LeaderboardEntries.Clear();
+        int rank = 1;
+        foreach (var entry in filtered.OrderByDescending(e => e.BestNetWpm).ThenByDescending(e => e.BestAccuracy))
+        {
+            entry.Rank = rank++;
+            LeaderboardEntries.Add(entry);
+        }
+
+        OnPropertyChanged(nameof(HasEntries));
     }
 
     private async Task ExportToExcelAsync()

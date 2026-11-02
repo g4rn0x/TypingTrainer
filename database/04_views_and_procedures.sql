@@ -12,6 +12,7 @@ AS
 SELECT 
     d.DictionaryId,
     d.Title AS DictionaryTitle,
+    d.Category,
     d.LanguageCode,
     d.DifficultyLevel,
     u.UserId,
@@ -23,7 +24,7 @@ SELECT
 FROM dbo.TypingResults r
 INNER JOIN dbo.Users u ON r.UserId = u.UserId
 INNER JOIN dbo.Dictionaries d ON r.DictionaryId = d.DictionaryId
-GROUP BY d.DictionaryId, d.Title, d.LanguageCode, d.DifficultyLevel, u.UserId, u.Username;
+GROUP BY d.DictionaryId, d.Title, d.Category, d.LanguageCode, d.DifficultyLevel, u.UserId, u.Username;
 GO
 
 IF OBJECT_ID(N'dbo.vw_UserMistakeMatrix', N'V') IS NOT NULL
@@ -111,6 +112,8 @@ BEGIN
     SELECT TOP (@TopCount)
         r.ResultId,
         d.Title AS DictionaryTitle,
+        d.Category,
+        d.LanguageCode,
         d.DifficultyLevel,
         r.NetWpm,
         r.GrossWpm,

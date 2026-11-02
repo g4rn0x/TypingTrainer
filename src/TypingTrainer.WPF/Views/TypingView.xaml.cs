@@ -99,6 +99,16 @@ public partial class TypingView : UserControl
     {
         if (_vm == null) return;
 
+        if (_vm.IsCompleted)
+        {
+            if (e.Key == Key.Enter || e.Key == Key.Escape)
+            {
+                _vm.RestartCommand.Execute(null);
+                e.Handled = true;
+            }
+            return;
+        }
+
         if (e.Key == Key.Back && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
         {
             _vm.HandleCtrlBackspace();

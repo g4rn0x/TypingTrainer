@@ -19,6 +19,7 @@ public class TypingSessionService : ITypingSessionService
     private CharState[] _charStates = Array.Empty<CharState>();
     private int _charIndex;
     private int _totalKeystrokes;
+    private int _correctedErrorsCount;
 
     public TypingSessionService(IMetricsCalculator metricsCalculator)
     {
@@ -31,14 +32,41 @@ public class TypingSessionService : ITypingSessionService
     public int TotalSymbols => _targetText.Length;
     public int CorrectCharsCount => _charStates.Take(_charIndex).Count(s => s == CharState.Correct);
     public int ErrorCount => _charStates.Take(_charIndex).Count(s => s == CharState.Error);
+    public int CorrectedErrorsCount => _correctedErrorsCount;
     public double ElapsedSeconds => _stopwatch.Elapsed.TotalSeconds;
 
     public void InitializeSession(Dictionary dictionary)
     {
         CurrentDictionary = dictionary;
-        _targetText = dictionary.TextContent ?? string.Empty;
+
+        if (string.Equals(dictionary.Category, "Words", StringComparison.OrdinalIgnoreCase))
+        {
+            _targetText = GenerateRandomWordSequence(dictionary.TextContent, 30);
+        }
+        else
+        {
+            _targetText = dictionary.TextContent ?? string.Empty;
+        }
+
         _charStates = new CharState[_targetText.Length];
         Reset();
+    }
+
+    private static string GenerateRandomWordSequence(string poolText, int count)
+    {
+        if (string.IsNullOrWhiteSpace(poolText)) return string.Empty;
+
+        var pool = poolText.Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        if (pool.Length == 0) return string.Empty;
+
+        var selected = new List<string>(count);
+        for (int i = 0; i < count; i++)
+        {
+            var idx = Random.Shared.Next(0, pool.Length);
+            selected.Add(pool[idx]);
+        }
+
+        return string.Join(" ", selected);
     }
 
     public void StartSession()
@@ -110,6 +138,10 @@ public class TypingSessionService : ITypingSessionService
             return false;
 
         _charIndex--;
+        if (_charStates[_charIndex] == CharState.Error)
+        {
+            _correctedErrorsCount++;
+        }
         _charStates[_charIndex] = CharState.Untyped;
         _totalKeystrokes++;
         return true;
@@ -123,12 +155,20 @@ public class TypingSessionService : ITypingSessionService
         while (_charIndex > 0 && _targetText[_charIndex - 1] == ' ')
         {
             _charIndex--;
+            if (_charStates[_charIndex] == CharState.Error)
+            {
+                _correctedErrorsCount++;
+            }
             _charStates[_charIndex] = CharState.Untyped;
         }
 
         while (_charIndex > 0 && _targetText[_charIndex - 1] != ' ')
         {
             _charIndex--;
+            if (_charStates[_charIndex] == CharState.Error)
+            {
+                _correctedErrorsCount++;
+            }
             _charStates[_charIndex] = CharState.Untyped;
         }
 
@@ -139,7 +179,8 @@ public class TypingSessionService : ITypingSessionService
     public TypingMetricsSnapshot GetCurrentMetrics()
     {
         var elapsed = _stopwatch.Elapsed.TotalSeconds;
-        var snapshot = _metricsCalculator.Calculate(_charIndex, CorrectCharsCount, ErrorCount, elapsed, _speedSamples);
+        var uncorrectedErrors = _charStates.Take(_charIndex).Count(s => s == CharState.Error);
+        var snapshot = _metricsCalculator.Calculate(CorrectCharsCount, _correctedErrorsCount, uncorrectedErrors, elapsed, _speedSamples);
 
         snapshot.ProgressPercent = TotalSymbols > 0
             ? Math.Round((double)_charIndex / TotalSymbols * 100.0, 1)
@@ -193,6 +234,7 @@ public class TypingSessionService : ITypingSessionService
         _speedSamples.Clear();
         _charIndex = 0;
         _totalKeystrokes = 0;
+        _correctedErrorsCount = 0;
         _lastKeystrokeTimestampMs = 0;
         if (_charStates.Length != _targetText.Length)
         {

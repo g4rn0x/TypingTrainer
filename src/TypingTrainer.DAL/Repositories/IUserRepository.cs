@@ -11,5 +11,7 @@ public interface IUserRepository
     Task<List<User>> GetAllUsersAsync(CancellationToken cancellationToken = default);
     Task UpdateLastLoginAsync(int userId, CancellationToken cancellationToken = default);
     Task SetUserActiveStatusAsync(int userId, bool isActive, CancellationToken cancellationToken = default);
+    Task DeleteUserAsync(int userId, CancellationToken cancellationToken = default);
+    Task ToggleUserAdminRoleAsync(int userId, CancellationToken cancellationToken = default);
 }
 

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using TypingTrainer.DAL.Repositories;
 using TypingTrainer.Domain.Entities;
 using TypingTrainer.WPF.Common;
 
@@ -11,9 +12,12 @@ public class MainViewModel : ViewModelBase
     private readonly TypingViewModel _typingViewModel;
     private readonly LeaderboardViewModel _leaderboardViewModel;
     private readonly HistoryViewModel _historyViewModel;
+    private readonly ProfileViewModel _profileViewModel;
     private readonly AdminViewModel _adminViewModel;
+    private readonly IUserRepository _userRepository;
 
     private ViewModelBase _currentViewModel;
+    private ViewModelBase? _previousViewModelBeforeProfile;
     private User _currentUser = new() { UserId = 0, Username = "Гость" };
     private string _currentLanguage = "ru";
     private string _currentTheme = "dark";
@@ -23,16 +27,38 @@ public class MainViewModel : ViewModelBase
         TypingViewModel typingViewModel,
         LeaderboardViewModel leaderboardViewModel,
         HistoryViewModel historyViewModel,
-        AdminViewModel adminViewModel)
+        ProfileViewModel profileViewModel,
+        AdminViewModel adminViewModel,
+        IUserRepository userRepository)
     {
         _loginViewModel = loginViewModel;
         _typingViewModel = typingViewModel;
         _leaderboardViewModel = leaderboardViewModel;
         _historyViewModel = historyViewModel;
+        _profileViewModel = profileViewModel;
         _adminViewModel = adminViewModel;
+        _userRepository = userRepository;
 
         _currentViewModel = _loginViewModel;
         _loginViewModel.LoginSuccessful += OnLoginSuccessful;
+        _profileViewModel.AccountDeleted += OnAccountDeleted;
+        _profileViewModel.GoBackRequested += OnProfileGoBack;
+        _adminViewModel.ViewUserProfileRequested += OnViewUserProfileFromAdmin;
+        _leaderboardViewModel.ViewUserProfileRequested += OnViewUserProfileFromLeaderboard;
+
+        NavigateHomeOrTitleCommand = new RelayCommand(async () =>
+        {
+            if (IsLoggedIn)
+            {
+                CurrentViewModel = _typingViewModel;
+                await _typingViewModel.InitializeAsync(_currentUser);
+            }
+            else
+            {
+                _loginViewModel.ResetToLogin();
+                CurrentViewModel = _loginViewModel;
+            }
+        });
 
         NavigateTrainCommand = new RelayCommand(async () =>
         {
@@ -45,6 +71,13 @@ public class MainViewModel : ViewModelBase
             CurrentViewModel = _leaderboardViewModel;
             _leaderboardViewModel.CurrentUser = _currentUser;
             await _leaderboardViewModel.LoadLeaderboardAsync();
+        });
+
+        NavigateProfileCommand = new AsyncRelayCommand(async () =>
+        {
+            _previousViewModelBeforeProfile = null;
+            CurrentViewModel = _profileViewModel;
+            await _profileViewModel.LoadUserProfileAsync(_currentUser, isViewingSelf: true);
         });
 
         NavigateHistoryCommand = new AsyncRelayCommand(async () =>
@@ -105,10 +138,12 @@ public class MainViewModel : ViewModelBase
         }
     }
 
-    public string ThemeButtonText => CurrentTheme == "dark" ? "☀️ Светлая" : "🌙 Тёмная";
+    public string ThemeButtonText => CurrentTheme == "dark" ? "Светлая тема" : "Тёмная тема";
 
+    public ICommand NavigateHomeOrTitleCommand { get; }
     public ICommand NavigateTrainCommand { get; }
     public ICommand NavigateLeaderboardCommand { get; }
+    public ICommand NavigateProfileCommand { get; }
     public ICommand NavigateHistoryCommand { get; }
     public ICommand NavigateAdminCommand { get; }
     public ICommand LogoutCommand { get; }
@@ -123,8 +158,46 @@ public class MainViewModel : ViewModelBase
         await _typingViewModel.InitializeAsync(user);
     }
 
+    private void OnAccountDeleted()
+    {
+        ExecuteLogout();
+        _loginViewModel.InfoMessage = "Ваш аккаунт был успешно удален.";
+    }
+
+    private async void OnViewUserProfileFromAdmin(User targetUser)
+    {
+        _previousViewModelBeforeProfile = _adminViewModel;
+        CurrentViewModel = _profileViewModel;
+        await _profileViewModel.LoadUserProfileAsync(targetUser, isViewingSelf: targetUser.UserId == CurrentUser.UserId);
+    }
+
+    private async void OnViewUserProfileFromLeaderboard(int userId)
+    {
+        _previousViewModelBeforeProfile = _leaderboardViewModel;
+        try
+        {
+            var targetUser = await _userRepository.GetByIdAsync(userId);
+            if (targetUser != null)
+            {
+                CurrentViewModel = _profileViewModel;
+                await _profileViewModel.LoadUserProfileAsync(targetUser, isViewingSelf: targetUser.UserId == CurrentUser.UserId);
+            }
+        }
+        catch (Exception ex)
+        {
+            _leaderboardViewModel.StatusMessage = $"Ошибка загрузки профиля: {ex.Message}";
+        }
+    }
+
+    private void OnProfileGoBack()
+    {
+        CurrentViewModel = _previousViewModelBeforeProfile ?? _leaderboardViewModel;
+    }
+
     private void ExecuteLogout()
     {
+        _previousViewModelBeforeProfile = null;
+        _loginViewModel.ResetToLogin();
         CurrentUser = new User { UserId = 0, Username = "Гость" };
         CurrentViewModel = _loginViewModel;
         OnPropertyChanged(nameof(IsLoggedIn));

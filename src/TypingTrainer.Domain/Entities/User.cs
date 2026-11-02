@@ -13,5 +13,8 @@ public class User
 
     public List<string> Roles { get; set; } = new();
 
-    public bool IsAdmin => Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase);
+    public bool IsAdmin => Roles.Contains("Admin", StringComparer.OrdinalIgnoreCase) || Roles.Contains("Administrator", StringComparer.OrdinalIgnoreCase);
+    public string RoleDisplayName => IsAdmin ? "Админ" : "Пользователь";
+    public string StatusDisplayName => IsActive ? "Активен" : "Заблокирован";
+    public string StatusActionDisplayName => IsActive ? "Блок" : "Разблок";
 }

@@ -278,6 +278,47 @@ public class UserRepository : IUserRepository
         }
     }
 
+    public async Task DeleteUserAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        const string sql = "DELETE FROM dbo.Users WHERE UserId = @UserId;";
+
+        try
+        {
+            await using var connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
+            await using var command = new SqlCommand(sql, connection);
+            command.Parameters.Add(new SqlParameter("@UserId", SqlDbType.Int) { Value = userId });
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        catch (SqlException ex)
+        {
+            throw new DatabaseAccessException("Ошибка при удалении пользователя из базы данных.", ex);
+        }
+    }
+
+    public async Task ToggleUserAdminRoleAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        const string checkSql = "SELECT COUNT(1) FROM dbo.UserRoles WHERE UserId = @UserId AND RoleId = 1;";
+        const string insertSql = "INSERT INTO dbo.UserRoles (UserId, RoleId) VALUES (@UserId, 1);";
+        const string deleteSql = "DELETE FROM dbo.UserRoles WHERE UserId = @UserId AND RoleId = 1;";
+
+        try
+        {
+            await using var connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
+            await using var checkCmd = new SqlCommand(checkSql, connection);
+            checkCmd.Parameters.Add(new SqlParameter("@UserId", SqlDbType.Int) { Value = userId });
+            var exists = Convert.ToInt32(await checkCmd.ExecuteScalarAsync(cancellationToken)) > 0;
+
+            var toggleSql = exists ? deleteSql : insertSql;
+            await using var toggleCmd = new SqlCommand(toggleSql, connection);
+            toggleCmd.Parameters.Add(new SqlParameter("@UserId", SqlDbType.Int) { Value = userId });
+            await toggleCmd.ExecuteNonQueryAsync(cancellationToken);
+        }
+        catch (SqlException ex)
+        {
+            throw new DatabaseAccessException("Ошибка при изменении прав администратора пользователя.", ex);
+        }
+    }
+
     private static User MapUserFromReader(SqlDataReader reader)
     {
         return new User

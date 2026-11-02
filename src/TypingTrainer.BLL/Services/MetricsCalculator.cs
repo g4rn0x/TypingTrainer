@@ -4,24 +4,26 @@ namespace TypingTrainer.BLL.Services;
 
 public interface IMetricsCalculator
 {
-    TypingMetricsSnapshot Calculate(int totalTyped, int correctCount, int errorCount, double elapsedSeconds, IReadOnlyList<double>? speedHistory = null);
+    TypingMetricsSnapshot Calculate(int correctCount, int correctedErrorsCount, int uncorrectedErrorsCount, double elapsedSeconds, IReadOnlyList<double>? speedHistory = null);
 }
 
 public class MetricsCalculator : IMetricsCalculator
 {
     private const double StandardCharsPerWord = 5.0;
 
-    public TypingMetricsSnapshot Calculate(int totalTyped, int correctCount, int errorCount, double elapsedSeconds, IReadOnlyList<double>? speedHistory = null)
+    public TypingMetricsSnapshot Calculate(int correctCount, int correctedErrorsCount, int uncorrectedErrorsCount, double elapsedSeconds, IReadOnlyList<double>? speedHistory = null)
     {
-        if (elapsedSeconds <= 0.3 || totalTyped <= 0)
+        var totalTyped = correctCount + uncorrectedErrorsCount;
+
+        if (elapsedSeconds <= 0.3 || (correctCount == 0 && correctedErrorsCount == 0 && uncorrectedErrorsCount == 0))
         {
             return new TypingMetricsSnapshot
             {
                 GrossWpm = 0,
                 NetWpm = 0,
                 Cpm = 0,
-                Accuracy = 100,
-                ErrorCount = errorCount,
+                Accuracy = (correctedErrorsCount > 0 || uncorrectedErrorsCount > 0) ? 0 : 100,
+                ErrorCount = uncorrectedErrorsCount + correctedErrorsCount,
                 CorrectCount = correctCount,
                 TotalTyped = totalTyped,
                 ElapsedSeconds = Math.Max(0, elapsedSeconds),
@@ -35,8 +37,12 @@ public class MetricsCalculator : IMetricsCalculator
         var netWpm = (decimal)((correctCount / StandardCharsPerWord) / minutes);
         var cpm = (decimal)(correctCount / minutes);
 
-        var accuracy = (decimal)((double)correctCount / totalTyped * 100.0);
-        accuracy = Math.Clamp(accuracy, 0m, 100m);
+        var penaltyUnits = (1.0 * correctedErrorsCount) + (3.0 * uncorrectedErrorsCount);
+        var effectiveDenominator = correctCount + penaltyUnits;
+
+        var accuracy = effectiveDenominator > 0
+            ? Math.Clamp((decimal)((double)correctCount / effectiveDenominator * 100.0), 0m, 100m)
+            : 0m;
 
         var consistency = CalculateConsistency(speedHistory);
 
@@ -46,7 +52,7 @@ public class MetricsCalculator : IMetricsCalculator
             NetWpm = Math.Round(netWpm, 2),
             Cpm = Math.Round(cpm, 2),
             Accuracy = Math.Round(accuracy, 2),
-            ErrorCount = errorCount,
+            ErrorCount = uncorrectedErrorsCount + correctedErrorsCount,
             CorrectCount = correctCount,
             TotalTyped = totalTyped,
             ElapsedSeconds = Math.Round(elapsedSeconds, 2),

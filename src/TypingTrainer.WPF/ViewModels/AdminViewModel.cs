@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using TypingTrainer.BLL.Services;
@@ -36,10 +37,15 @@ public class AdminViewModel : ViewModelBase
 
         RefreshCommand = new AsyncRelayCommand(LoadAllDataAsync);
         ToggleUserStatusCommand = new AsyncRelayCommand(ToggleUserStatusAsync);
+        ToggleAdminRoleCommand = new AsyncRelayCommand(ToggleAdminRoleAsync);
+        DeleteUserCommand = new AsyncRelayCommand(DeleteUserAsync);
+        ViewProfileCommand = new RelayCommand(ExecuteViewProfile);
         AddDictionaryCommand = new AsyncRelayCommand(AddDictionaryAsync);
         ExportJsonCommand = new AsyncRelayCommand(ExportJsonAsync);
         ImportJsonCommand = new AsyncRelayCommand(ImportJsonAsync);
     }
+
+    public event Action<User>? ViewUserProfileRequested;
 
     public ObservableCollection<User> Users { get; }
     public ObservableCollection<Dictionary> Dictionaries { get; }
@@ -54,6 +60,9 @@ public class AdminViewModel : ViewModelBase
 
     public ICommand RefreshCommand { get; }
     public ICommand ToggleUserStatusCommand { get; }
+    public ICommand ToggleAdminRoleCommand { get; }
+    public ICommand DeleteUserCommand { get; }
+    public ICommand ViewProfileCommand { get; }
     public ICommand AddDictionaryCommand { get; }
     public ICommand ExportJsonCommand { get; }
     public ICommand ImportJsonCommand { get; }
@@ -85,20 +94,86 @@ public class AdminViewModel : ViewModelBase
 
     private async Task ToggleUserStatusAsync(object? param)
     {
+        if (param is not User user) return;
+
+        if (string.Equals(user.Username, "admin", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Нельзя заблокировать главного системного администратора.", "Ограничение", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            var newStatus = !user.IsActive;
+            await _userRepository.SetUserActiveStatusAsync(user.UserId, newStatus);
+            user.IsActive = newStatus;
+            await LoadAllDataAsync();
+            var actionText = newStatus ? "разблокирован" : "заблокирован";
+            StatusMessage = $"Пользователь «{user.Username}» успешно {actionText}.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка смены статуса: {ex.Message}";
+        }
+    }
+
+    private async Task ToggleAdminRoleAsync(object? param)
+    {
+        if (param is not User user) return;
+
+        if (string.Equals(user.Username, "admin", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Нельзя снять права у главного системного администратора.", "Ограничение", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            await _userRepository.ToggleUserAdminRoleAsync(user.UserId);
+            await LoadAllDataAsync();
+            StatusMessage = $"Права администратора для пользователя «{user.Username}» успешно изменены.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка смены роли: {ex.Message}";
+        }
+    }
+
+    private void ExecuteViewProfile(object? param)
+    {
         if (param is User user)
         {
-            try
-            {
-                var newStatus = !user.IsActive;
-                await _userRepository.SetUserActiveStatusAsync(user.UserId, newStatus);
-                user.IsActive = newStatus;
-                await LoadAllDataAsync();
-                StatusMessage = $"Статус пользователя '{user.Username}' обновлен.";
-            }
-            catch (Exception ex)
-            {
-                StatusMessage = $"Ошибка: {ex.Message}";
-            }
+            ViewUserProfileRequested?.Invoke(user);
+        }
+    }
+
+    private async Task DeleteUserAsync(object? param)
+    {
+        if (param is not User user) return;
+
+        if (string.Equals(user.Username, "admin", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Нельзя удалить главную системную учётную запись администратора.", "Ограничение", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var confirm = MessageBox.Show(
+            $"Вы действительно хотите удалить пользователя «{user.Username}» ({user.Email})?\nВсе связанные результаты тестов и телеметрия будут безвозвратно удалены.",
+            "Подтверждение удаления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            await _userRepository.DeleteUserAsync(user.UserId);
+            await LoadAllDataAsync();
+            StatusMessage = $"Пользователь «{user.Username}» успешно удален.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Ошибка удаления пользователя: {ex.Message}";
         }
     }
 
@@ -185,4 +260,3 @@ public class AdminViewModel : ViewModelBase
         }
     }
 }
-

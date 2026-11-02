@@ -24,29 +24,38 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="18,12" Margin="0,0,0,20">
+            <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="16,10" Margin="0,0,0,20">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="Режим:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
-                        <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" DisplayMemberPath="DisplayName" Width="105" Margin="0,0,16,0"/>
+                        <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="8" Padding="3" Margin="0,0,16,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="ModeGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Слова" IsChecked="{Binding IsWordsMode, Mode=TwoWay}"/>
+                                <RadioButton GroupName="ModeGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Текст" IsChecked="{Binding IsTextMode, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
 
-                        <TextBlock Text="Язык:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
-                        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" Width="95" Margin="0,0,16,0"/>
+                        <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="8" Padding="3" Margin="0,0,16,0">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="LangGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="ru" IsChecked="{Binding IsRussianLanguage, Mode=TwoWay}"/>
+                                <RadioButton GroupName="LangGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="en" IsChecked="{Binding IsEnglishLanguage, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
 
-                        <TextBlock Text="Сложность:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
-                        <ComboBox ItemsSource="{Binding Difficulties}" SelectedItem="{Binding SelectedDifficulty}" DisplayMemberPath="DisplayName" Width="130" Margin="0,0,16,0"/>
-
-                        <TextBlock Text="Словарь:" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
-                        <ComboBox ItemsSource="{Binding Dictionaries}" SelectedItem="{Binding SelectedDictionary}" DisplayMemberPath="Title" Width="260"/>
+                        <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="8" Padding="3">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="DiffGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Начинающий" IsChecked="{Binding IsBeginnerDifficulty, Mode=TwoWay}"/>
+                                <RadioButton GroupName="DiffGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Средний" IsChecked="{Binding IsIntermediateDifficulty, Mode=TwoWay}"/>
+                                <RadioButton GroupName="DiffGroup" Style="{DynamicResource SegmentedRadioButtonStyle}" Content="Профессионал" IsChecked="{Binding IsAdvancedDifficulty, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
-                    <Button Grid.Column="2" Command="{Binding RestartCommand}" Style="{DynamicResource SecondaryButtonStyle}" Content="🔄 Сброс" Padding="12,6"/>
+                    <Button Grid.Column="1" Command="{Binding RestartCommand}" Style="{DynamicResource SecondaryButtonStyle}" Content="Сброс" Padding="16,6"/>
                 </Grid>
             </Border>
 
@@ -101,11 +110,7 @@
                 </ScrollViewer>
             </Border>
 
-            <Grid Grid.Row="3">
-                <ProgressBar Value="{Binding ProgressPercent}" Height="8" Background="{DynamicResource SurfaceLighterBrush}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
-                <TextBlock Text="Нажмите клавиши для старта (Backspace — возврат, Ctrl+Backspace — удалить слово)" Foreground="{DynamicResource TextMutedBrush}"
-                           FontSize="12" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-            </Grid>
+            <ProgressBar Grid.Row="3" Value="{Binding ProgressPercent}" Height="8" Background="{DynamicResource SurfaceLighterBrush}" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/>
         </Grid>
 
         <Grid Background="#CC000000" Visibility="{Binding IsCompleted, Converter={StaticResource BoolToVis}}">
@@ -114,7 +119,7 @@
                     <DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.5" Color="#000000"/>
                 </Border.Effect>
                 <StackPanel>
-                    <TextBlock Text="🎉 Заезд завершен!" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                    <TextBlock Text="Тест завершен" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
 
                     <Grid Margin="0,0,0,24">
                         <Grid.ColumnDefinitions>
@@ -137,19 +142,15 @@
                         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Consistency, StringFormat='{}{0:0.0}%'}" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold" FontSize="16" Margin="4"/>
                     </Grid>
 
-                    <TextBlock Text="{Binding SaveStatusMessage}" Foreground="{DynamicResource SuccessBrush}"
-                               TextWrapping="Wrap" Margin="0,0,0,14" TextAlignment="Center"
-                               Visibility="{Binding SaveStatusMessage, Converter={StaticResource NullToVisibilityConverter}}"/>
+                    <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,20"
+                            Visibility="{Binding SaveStatusMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                        <TextBlock Text="{Binding SaveStatusMessage}" Foreground="{DynamicResource SuccessBrush}"
+                                   FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"/>
+                    </Border>
 
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button Command="{Binding SaveResultCommand}" Style="{DynamicResource AccentButtonStyle}" Padding="20,10" Margin="6"
-                                Visibility="{Binding IsSaved, Converter={StaticResource InvBoolToVis}}">
-                            <TextBlock Text="💾 Сохранить в БД"/>
-                        </Button>
-                        <Button Command="{Binding RestartCommand}" Style="{DynamicResource SecondaryButtonStyle}" Padding="20,10" Margin="6">
-                            <TextBlock Text="🔄 Начать заново"/>
-                        </Button>
-                    </StackPanel>
+                    <Button Command="{Binding RestartCommand}" Style="{DynamicResource AccentButtonStyle}" Height="42" Padding="32,0" HorizontalAlignment="Center">
+                        <TextBlock Text="Закрыть" FontWeight="Bold" FontSize="14"/>
+                    </Button>
                 </StackPanel>
             </Border>
         </Grid>

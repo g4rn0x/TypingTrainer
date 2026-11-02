@@ -71,7 +71,7 @@ public class HistoryViewModel : ViewModelBase
 
             if (HistoryEntries.Count == 0)
             {
-                StatusMessage = "У вас пока нет сохраненных заездов. Пройдите тренировку!";
+                StatusMessage = "У вас пока нет сохраненных тестов. Пройдите тренировку!";
             }
         }
         catch (Exception ex)

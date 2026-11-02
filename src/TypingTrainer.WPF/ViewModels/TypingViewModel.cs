@@ -72,7 +72,7 @@ public class TypingViewModel : ViewModelBase
         {
             new() { Code = "Beginner", DisplayName = "Начинающий" },
             new() { Code = "Intermediate", DisplayName = "Средний" },
-            new() { Code = "Advanced", DisplayName = "Эксперт" }
+            new() { Code = "Advanced", DisplayName = "Профессионал" }
         };
         _selectedDifficulty = Difficulties[0];
 
@@ -110,7 +110,11 @@ public class TypingViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _selectedLanguage, value))
+            {
+                OnPropertyChanged(nameof(IsRussianLanguage));
+                OnPropertyChanged(nameof(IsEnglishLanguage));
                 _ = LoadDictionariesAsync();
+            }
         }
     }
 
@@ -120,7 +124,11 @@ public class TypingViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _selectedMode, value))
+            {
+                OnPropertyChanged(nameof(IsWordsMode));
+                OnPropertyChanged(nameof(IsTextMode));
                 _ = LoadDictionariesAsync();
+            }
         }
     }
 
@@ -130,7 +138,96 @@ public class TypingViewModel : ViewModelBase
         set
         {
             if (SetProperty(ref _selectedDifficulty, value))
+            {
+                OnPropertyChanged(nameof(IsBeginnerDifficulty));
+                OnPropertyChanged(nameof(IsIntermediateDifficulty));
+                OnPropertyChanged(nameof(IsAdvancedDifficulty));
                 _ = LoadDictionariesAsync();
+            }
+        }
+    }
+
+    public bool IsWordsMode
+    {
+        get => SelectedMode?.Code == "Words";
+        set
+        {
+            if (value)
+            {
+                SelectedMode = Modes.FirstOrDefault(m => m.Code == "Words") ?? Modes[0];
+            }
+        }
+    }
+
+    public bool IsTextMode
+    {
+        get => SelectedMode?.Code == "Text";
+        set
+        {
+            if (value)
+            {
+                SelectedMode = Modes.FirstOrDefault(m => m.Code == "Text") ?? Modes[1];
+            }
+        }
+    }
+
+    public bool IsRussianLanguage
+    {
+        get => SelectedLanguage == "ru-RU";
+        set
+        {
+            if (value)
+            {
+                SelectedLanguage = "ru-RU";
+            }
+        }
+    }
+
+    public bool IsEnglishLanguage
+    {
+        get => SelectedLanguage == "en-US";
+        set
+        {
+            if (value)
+            {
+                SelectedLanguage = "en-US";
+            }
+        }
+    }
+
+    public bool IsBeginnerDifficulty
+    {
+        get => SelectedDifficulty?.Code == "Beginner";
+        set
+        {
+            if (value)
+            {
+                SelectedDifficulty = Difficulties.FirstOrDefault(d => d.Code == "Beginner") ?? Difficulties[0];
+            }
+        }
+    }
+
+    public bool IsIntermediateDifficulty
+    {
+        get => SelectedDifficulty?.Code == "Intermediate";
+        set
+        {
+            if (value)
+            {
+                SelectedDifficulty = Difficulties.FirstOrDefault(d => d.Code == "Intermediate") ?? Difficulties[1];
+            }
+        }
+    }
+
+    public bool IsAdvancedDifficulty
+    {
+        get => SelectedDifficulty?.Code == "Advanced";
+        set
+        {
+            if (value)
+            {
+                SelectedDifficulty = Difficulties.FirstOrDefault(d => d.Code == "Advanced") ?? Difficulties[2];
+            }
         }
     }
 
@@ -231,6 +328,14 @@ public class TypingViewModel : ViewModelBase
         {
             _uiTimer.Stop();
             IsCompleted = true;
+            if (_currentUser.UserId > 0)
+            {
+                _ = SaveResultAsync();
+            }
+            else
+            {
+                SaveStatusMessage = "Гостевой сеанс: войдите в аккаунт для сохранения в статистике.";
+            }
             CommandManager.InvalidateRequerySuggested();
         }
     }
@@ -303,7 +408,7 @@ public class TypingViewModel : ViewModelBase
             }
 
             IsSaved = true;
-            SaveStatusMessage = "Результат и посимвольная телеметрия успешно зафиксированы в БД!";
+            SaveStatusMessage = "✓ Результат успешно зафиксирован в базе данных!";
         }
         catch (Exception ex)
         {

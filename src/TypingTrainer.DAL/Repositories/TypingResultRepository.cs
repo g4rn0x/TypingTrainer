@@ -48,7 +48,7 @@ public class TypingResultRepository : ITypingResultRepository
         }
         catch (SqlException ex)
         {
-            throw new DatabaseAccessException("Ошибка при сохранении результатов заезда в процедуре sp_SaveTypingSession.", ex);
+            throw new DatabaseAccessException("Ошибка при сохранении результатов теста в процедуре sp_SaveTypingSession.", ex);
         }
     }
 
@@ -114,7 +114,7 @@ public class TypingResultRepository : ITypingResultRepository
     public async Task<List<UserLeaderboardEntry>> GetLeaderboardAsync(int? dictionaryId = null, CancellationToken cancellationToken = default)
     {
         var sql = @"
-            SELECT DictionaryId, DictionaryTitle, LanguageCode, DifficultyLevel, UserId, Username,
+            SELECT DictionaryId, DictionaryTitle, Category, LanguageCode, DifficultyLevel, UserId, Username,
                    BestNetWpm, BestCpm, BestAccuracy, TotalSessionsCompleted
             FROM dbo.vw_UserLeaderboard";
 
@@ -140,6 +140,7 @@ public class TypingResultRepository : ITypingResultRepository
                 {
                     DictionaryId = reader.GetInt32(reader.GetOrdinal("DictionaryId")),
                     DictionaryTitle = reader.GetString(reader.GetOrdinal("DictionaryTitle")),
+                    Category = reader.GetString(reader.GetOrdinal("Category")),
                     LanguageCode = reader.GetString(reader.GetOrdinal("LanguageCode")),
                     DifficultyLevel = reader.GetString(reader.GetOrdinal("DifficultyLevel")),
                     UserId = reader.GetInt32(reader.GetOrdinal("UserId")),
@@ -182,6 +183,9 @@ public class TypingResultRepository : ITypingResultRepository
                     ResultId = reader.GetInt64(reader.GetOrdinal("ResultId")),
                     UserId = userId,
                     DictionaryTitle = reader.GetString(reader.GetOrdinal("DictionaryTitle")),
+                    Category = reader.GetString(reader.GetOrdinal("Category")),
+                    LanguageCode = reader.GetString(reader.GetOrdinal("LanguageCode")),
+                    DifficultyLevel = reader.GetString(reader.GetOrdinal("DifficultyLevel")),
                     NetWpm = reader.GetDecimal(reader.GetOrdinal("NetWpm")),
                     GrossWpm = reader.GetDecimal(reader.GetOrdinal("GrossWpm")),
                     Cpm = reader.GetDecimal(reader.GetOrdinal("Cpm")),

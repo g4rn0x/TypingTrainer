@@ -16,7 +16,7 @@ public class ExcelReportService : IExcelReportService
                 var worksheet = workbook.Worksheets.Add("Таблица лидеров");
 
                 worksheet.Cell(1, 1).Value = "СВОДНЫЙ ОТЧЁТ: ТАБЛИЦА ЛИДЕРОВ КЛАВИАТУРНОГО ТРЕНАЖЁРА";
-                worksheet.Range(1, 1, 1, 8).Merge();
+                worksheet.Range(1, 1, 1, 10).Merge();
                 worksheet.Cell(1, 1).Style.Font.Bold = true;
                 worksheet.Cell(1, 1).Style.Font.FontSize = 14;
                 worksheet.Cell(1, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -24,7 +24,7 @@ public class ExcelReportService : IExcelReportService
                 worksheet.Cell(1, 1).Style.Font.FontColor = XLColor.White;
 
                 worksheet.Cell(2, 1).Value = $"Дата выгрузки: {DateTime.Now:dd.MM.yyyy HH:mm:ss}";
-                worksheet.Range(2, 1, 2, 8).Merge();
+                worksheet.Range(2, 1, 2, 10).Merge();
                 worksheet.Cell(2, 1).Style.Font.Italic = true;
                 worksheet.Cell(2, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
@@ -32,13 +32,14 @@ public class ExcelReportService : IExcelReportService
                 {
                     "№",
                     "Пользователь",
+                    "Режим",
+                    "Сложность",
                     "Словарь",
                     "Язык",
-                    "Сложность",
                     "Чистая скорость (WPM)",
                     "Знаков/мин (CPM)",
                     "Точность (%)",
-                    "Пройдено сессий"
+                    "Пройдено тестов"
                 };
 
                 for (int col = 0; col < headers.Length; col++)
@@ -58,24 +59,26 @@ public class ExcelReportService : IExcelReportService
                 {
                     worksheet.Cell(row, 1).Value = rank++;
                     worksheet.Cell(row, 2).Value = entry.Username;
-                    worksheet.Cell(row, 3).Value = entry.DictionaryTitle;
-                    worksheet.Cell(row, 4).Value = entry.LanguageCode;
-                    worksheet.Cell(row, 5).Value = entry.DifficultyLevel;
-                    worksheet.Cell(row, 6).Value = entry.BestNetWpm;
-                    worksheet.Cell(row, 7).Value = entry.BestCpm;
-                    worksheet.Cell(row, 8).Value = entry.BestAccuracy;
-                    worksheet.Cell(row, 9).Value = entry.TotalSessionsCompleted;
+                    worksheet.Cell(row, 3).Value = entry.ModeDisplayName;
+                    worksheet.Cell(row, 4).Value = entry.DifficultyDisplayName;
+                    worksheet.Cell(row, 5).Value = entry.DictionaryTitle;
+                    worksheet.Cell(row, 6).Value = entry.LanguageCode;
+                    worksheet.Cell(row, 7).Value = entry.BestNetWpm;
+                    worksheet.Cell(row, 8).Value = entry.BestCpm;
+                    worksheet.Cell(row, 9).Value = entry.BestAccuracy;
+                    worksheet.Cell(row, 10).Value = entry.TotalSessionsCompleted;
 
-                    for (int c = 1; c <= 9; c++)
+                    for (int c = 1; c <= 10; c++)
                     {
                         worksheet.Cell(row, c).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                     }
                     worksheet.Cell(row, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    worksheet.Cell(row, 3).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     worksheet.Cell(row, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    worksheet.Cell(row, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    worksheet.Cell(row, 6).Style.NumberFormat.Format = "0.00";
+                    worksheet.Cell(row, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     worksheet.Cell(row, 7).Style.NumberFormat.Format = "0.00";
-                    worksheet.Cell(row, 8).Style.NumberFormat.Format = "0.00\\%";
+                    worksheet.Cell(row, 8).Style.NumberFormat.Format = "0.00";
+                    worksheet.Cell(row, 9).Style.NumberFormat.Format = "0.00\\%";
 
                     row++;
                 }

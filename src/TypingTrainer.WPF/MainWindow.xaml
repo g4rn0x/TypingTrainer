@@ -6,7 +6,7 @@
         xmlns:vm="clr-namespace:TypingTrainer.WPF.ViewModels"
         xmlns:views="clr-namespace:TypingTrainer.WPF.Views"
         mc:Ignorable="d"
-        Title="АИС «Клавиатурный тренажер»" Height="780" Width="1140"
+        Title="TypingTrainer" Height="780" Width="1140"
         Icon="app_icon.ico"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgBrush}">
@@ -23,6 +23,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
             <views:HistoryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
+            <views:ProfileView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:AdminViewModel}">
             <views:AdminView/>
@@ -43,10 +46,18 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,30,0">
-                    <Image Source="app_icon.png" Width="26" Height="26" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock Text="TypingTrainer" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
+                <Button Grid.Column="0" Command="{Binding NavigateHomeOrTitleCommand}"
+                        Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand" Margin="0,0,30,0" VerticalAlignment="Center">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter/>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="app_icon.png" Width="26" Height="26" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="TypingTrainer" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
                             Visibility="{Binding IsLoggedIn, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -56,8 +67,8 @@
                     <Button Command="{Binding NavigateLeaderboardCommand}" Style="{DynamicResource SecondaryButtonStyle}" Margin="0,0,6,0">
                         <TextBlock Text="{DynamicResource NavLeaderboard}"/>
                     </Button>
-                    <Button Command="{Binding NavigateHistoryCommand}" Style="{DynamicResource SecondaryButtonStyle}" Margin="0,0,6,0">
-                        <TextBlock Text="{DynamicResource NavHistory}"/>
+                    <Button Command="{Binding NavigateProfileCommand}" Style="{DynamicResource SecondaryButtonStyle}" Margin="0,0,6,0">
+                        <TextBlock Text="Профиль"/>
                     </Button>
                     <Button Command="{Binding NavigateAdminCommand}" Style="{DynamicResource SecondaryButtonStyle}" Margin="0,0,6,0"
                             Visibility="{Binding IsAdmin, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -77,13 +88,10 @@
                         <TextBlock Text="EN" FontWeight="Bold"/>
                     </Button>
 
-                    <Border Background="{DynamicResource SurfaceLighterBrush}" CornerRadius="12" Padding="12,6" Margin="0,0,10,0"
+                    <Button Command="{Binding NavigateProfileCommand}" Style="{DynamicResource SecondaryButtonStyle}" Padding="12,6" Margin="0,0,10,0" ToolTip="Открыть профиль"
                             Visibility="{Binding IsLoggedIn, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="👤 " VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding CurrentUser.Username}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
+                        <TextBlock Text="{Binding CurrentUser.Username}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </Button>
 
                     <Button Command="{Binding LogoutCommand}" Style="{DynamicResource SecondaryButtonStyle}" Padding="10,6"
                             Visibility="{Binding IsLoggedIn, Converter={StaticResource BooleanToVisibilityConverter}}">

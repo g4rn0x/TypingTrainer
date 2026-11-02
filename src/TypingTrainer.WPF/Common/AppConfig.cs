@@ -3,6 +3,16 @@ using System.Text.Json;
 
 namespace TypingTrainer.WPF.Common;
 
+public class EmailSettings
+{
+    public string SmtpHost { get; set; } = "smtp.mail.ru";
+    public int SmtpPort { get; set; } = 465;
+    public bool UseSsl { get; set; } = true;
+    public string SenderEmail { get; set; } = "";
+    public string SenderDisplayName { get; set; } = "TypingTrainer";
+    public string AppPassword { get; set; } = "";
+}
+
 public class AppConfig
 {
     public string Server { get; set; } = @".\SQLEXPRESS";
@@ -11,6 +21,7 @@ public class AppConfig
     public string UserId { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
     public string ApiBaseUrl { get; set; } = "http://localhost:5000";
+    public EmailSettings EmailSettings { get; set; } = new();
 
     public string BuildConnectionString()
     {
@@ -51,4 +62,3 @@ public class AppConfig
         return defaultConfig;
     }
 }
-

@@ -3,16 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:conv="clr-namespace:TypingTrainer.WPF.Converters"
              mc:Ignorable="d" 
              d:DesignHeight="700" d:DesignWidth="950">
-    <Grid Background="{StaticResource BgBrush}" Margin="40,24,40,24">
+    <UserControl.Resources>
+        <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource BgBrush}" Margin="40,24,40,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Шапка -->
         <Grid Grid.Row="0" Margin="0,0,0,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -20,35 +24,39 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0">
-                <TextBlock Text="⚙️ Панель администратора" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
-                <TextBlock Text="Управление учетными записями, словарями и импортом/экспортом данных" Foreground="{StaticResource TextMutedBrush}" FontSize="14" Margin="0,4,0,0"/>
+                <TextBlock Text="Панель администратора" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
             </StackPanel>
 
-            <Button Grid.Column="1" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButtonStyle}" Content="🔄 Обновить всё" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Command="{Binding RefreshCommand}" Style="{DynamicResource SecondaryButtonStyle}" Content="Обновить" VerticalAlignment="Center"/>
         </Grid>
 
-        <!-- Статус -->
-        <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Foreground="{StaticResource SuccessBrush}" Margin="0,0,0,12"
-                   Visibility="{Binding StatusMessage, Converter={StaticResource NullToVisibilityConverter}}"/>
+        <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,0,12"
+                   Visibility="{Binding StatusMessage, Converter={StaticResource NullToVis}}"/>
 
-        <!-- Вкладки управления -->
         <TabControl Grid.Row="2" Background="Transparent" BorderThickness="0">
-            <!-- Вкладка 1: Пользователи -->
-            <TabItem Header="👥 Пользователи" FontSize="14" FontWeight="SemiBold">
-                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="14" Margin="0,10,0,0">
+            <TabItem Header="Пользователи" FontSize="14" FontWeight="SemiBold">
+                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="14" Margin="0,10,0,0">
                     <DataGrid ItemsSource="{Binding Users}" IsReadOnly="True" HeadersVisibility="Column">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="ID" Binding="{Binding UserId}" Width="50"/>
-                            <DataGridTextColumn Header="Логин" Binding="{Binding Username}" Width="140"/>
-                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
-                            <DataGridTextColumn Header="Активен" Binding="{Binding IsActive}" Width="80"/>
-                            <DataGridTextColumn Header="Регистрация" Binding="{Binding CreatedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="140"/>
-                            <DataGridTextColumn Header="Последний вход" Binding="{Binding LastLoginAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="140"/>
-                            <DataGridTemplateColumn Header="Действие" Width="140">
+                            <DataGridTextColumn Header="ID" Binding="{Binding UserId}" Width="45"/>
+                            <DataGridTextColumn Header="Логин" Binding="{Binding Username}" Width="130"/>
+                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="190"/>
+                            <DataGridTextColumn Header="Роль" Binding="{Binding RoleDisplayName}" Width="95"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding StatusDisplayName}" Width="105"/>
+                            <DataGridTextColumn Header="Регистрация" Binding="{Binding CreatedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="130"/>
+                            <DataGridTemplateColumn Header="Действия" Width="280">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Content="Сменить статус" Command="{Binding DataContext.ToggleUserStatusCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}" Style="{StaticResource SecondaryButtonStyle}" Padding="6,2" FontSize="12"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Профиль" Command="{Binding DataContext.ViewProfileCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" Style="{DynamicResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="0,0,4,0"/>
+                                            <Button Content="Админ" Command="{Binding DataContext.ToggleAdminRoleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" Style="{DynamicResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="0,0,4,0"/>
+                                            <Button Content="{Binding StatusActionDisplayName}" Command="{Binding DataContext.ToggleUserStatusCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" Style="{DynamicResource SecondaryButtonStyle}" Padding="8,2" FontSize="11" Margin="0,0,4,0"/>
+                                            <Button Content="Удалить" Command="{Binding DataContext.DeleteUserCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" Style="{DynamicResource SecondaryButtonStyle}" Foreground="{DynamicResource ErrorBrush}" Padding="8,2" FontSize="11"/>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -57,18 +65,16 @@
                 </Border>
             </TabItem>
 
-            <!-- Вкладка 2: Словари -->
-            <TabItem Header="📚 Каталог словарей" FontSize="14" FontWeight="SemiBold">
+            <TabItem Header="Каталог словарей" FontSize="14" FontWeight="SemiBold">
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Панель добавления и импорта/экспорта -->
-                    <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,14">
+                    <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="16" Margin="0,0,0,14">
                         <StackPanel>
-                            <TextBlock Text="Добавить новый словарь или импортировать из JSON:" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBlock Text="Добавить новый словарь или импортировать из JSON:" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" Margin="0,0,0,10"/>
                             <Grid Margin="0,0,0,10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -88,15 +94,14 @@
                             </Grid>
                             <TextBox Text="{Binding NewContent, UpdateSourceTrigger=PropertyChanged}" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,10"/>
                             <StackPanel Orientation="Horizontal">
-                                <Button Command="{Binding AddDictionaryCommand}" Style="{StaticResource AccentButtonStyle}" Content="➕ Добавить словарь" Margin="0,0,10,0"/>
-                                <Button Command="{Binding ExportJsonCommand}" Style="{StaticResource SecondaryButtonStyle}" Content="📤 Экспорт словарей в JSON" Margin="0,0,10,0"/>
-                                <Button Command="{Binding ImportJsonCommand}" Style="{StaticResource SecondaryButtonStyle}" Content="📥 Импорт из JSON"/>
+                                <Button Command="{Binding AddDictionaryCommand}" Style="{DynamicResource AccentButtonStyle}" Content="Добавить словарь" Margin="0,0,10,0"/>
+                                <Button Command="{Binding ExportJsonCommand}" Style="{DynamicResource SecondaryButtonStyle}" Content="Экспорт в JSON" Margin="0,0,10,0"/>
+                                <Button Command="{Binding ImportJsonCommand}" Style="{DynamicResource SecondaryButtonStyle}" Content="Импорт из JSON"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
-                    <!-- Список существующих словарей -->
-                    <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="14">
+                    <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" CornerRadius="12" Padding="14">
                         <DataGrid ItemsSource="{Binding Dictionaries}" IsReadOnly="True" HeadersVisibility="Column">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="ID" Binding="{Binding DictionaryId}" Width="50"/>
@@ -113,4 +118,3 @@
         </TabControl>
     </Grid>
 </UserControl>
-

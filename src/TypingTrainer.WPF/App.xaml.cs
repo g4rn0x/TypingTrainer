@@ -44,11 +44,20 @@ public partial class App : Application
         services.AddTransient<ITypingSessionService, TypingSessionService>();
         services.AddSingleton<IExportImportService, JsonExportImportService>();
         services.AddSingleton<IExcelReportService, ExcelReportService>();
+        services.AddSingleton<IEmailSender>(_ => new SmtpEmailSender(
+            config.EmailSettings.SmtpHost,
+            config.EmailSettings.SmtpPort,
+            config.EmailSettings.UseSsl,
+            config.EmailSettings.SenderEmail,
+            config.EmailSettings.SenderDisplayName,
+            config.EmailSettings.AppPassword
+        ));
 
         services.AddSingleton<LoginViewModel>();
         services.AddSingleton<TypingViewModel>();
         services.AddSingleton<LeaderboardViewModel>();
         services.AddSingleton<HistoryViewModel>();
+        services.AddSingleton<ProfileViewModel>();
         services.AddSingleton<AdminViewModel>();
         services.AddSingleton<MainViewModel>();
 
