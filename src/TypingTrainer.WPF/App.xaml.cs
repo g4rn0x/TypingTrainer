@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using TypingTrainer.BLL.Security;
@@ -12,13 +13,19 @@ namespace TypingTrainer.WPF;
 public partial class App : Application
 {
     private ServiceProvider? _serviceProvider;
+    private string _sqlServiceName = "MSSQL$SQLEXPRESS";
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        var config = AppConfig.Load();
+        _sqlServiceName = GetSqlServiceName(config.Server);
+
+        StartSqlService(_sqlServiceName);
+
         base.OnStartup(e);
 
         var services = new ServiceCollection();
-        ConfigureServices(services);
+        ConfigureServices(services, config);
 
         _serviceProvider = services.BuildServiceProvider();
 
@@ -26,9 +33,8 @@ public partial class App : Application
         mainWindow.Show();
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    private static void ConfigureServices(IServiceCollection services, AppConfig config)
     {
-        var config = AppConfig.Load();
         var connectionString = config.BuildConnectionString();
 
         services.AddSingleton(config);
@@ -66,7 +72,70 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _serviceProvider?.Dispose();
+        try
+        {
+            _serviceProvider?.Dispose();
+        }
+        catch
+        {
+        }
+
+        StopSqlService(_sqlServiceName);
+
         base.OnExit(e);
+    }
+
+    private static string GetSqlServiceName(string server)
+    {
+        if (string.IsNullOrWhiteSpace(server))
+            return "MSSQL$SQLEXPRESS";
+
+        var parts = server.Split('\\');
+        if (parts.Length > 1 && !string.IsNullOrWhiteSpace(parts[1]))
+            return $"MSSQL${parts[1].Trim()}";
+
+        return "MSSQLSERVER";
+    }
+
+    private static void StartSqlService(string serviceName)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "net.exe",
+                Arguments = $"start \"{serviceName}\"",
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using var process = Process.Start(psi);
+            process?.WaitForExit(20000);
+        }
+        catch
+        {
+        }
+    }
+
+    private static void StopSqlService(string serviceName)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "net.exe",
+                Arguments = $"stop \"{serviceName}\" /y",
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using var process = Process.Start(psi);
+            process?.WaitForExit(15000);
+        }
+        catch
+        {
+        }
     }
 }
