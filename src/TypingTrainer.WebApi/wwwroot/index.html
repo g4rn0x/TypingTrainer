@@ -83,6 +83,14 @@
                     <div id="typingProgressBar" class="progress-bar-fill" style="width: 0%;"></div>
                 </div>
             </div>
+
+            <div class="trie-search-card">
+                <div class="trie-search-input-wrap">
+                    <span class="trie-icon">🔍</span>
+                    <input id="triePrefixInput" type="text" class="form-input trie-input" placeholder="Префиксный поиск слов по словарю (Prefix Tree / Trie)...">
+                </div>
+                <div id="trieResultsContainer" class="trie-results-list" style="display:none;"></div>
+            </div>
         </section>
 
         <section id="leaderboardView" class="view-section">
@@ -133,6 +141,32 @@
                     <tbody id="leaderboardBody">
                     </tbody>
                 </table>
+            </div>
+
+            <div class="card analytics-card" style="margin-top: 24px;">
+                <div class="analytics-header">
+                    <h3>Статистика распределения скорости (LINQ & Медиана)</h3>
+                    <span id="analyticsSessionsTotal" class="badge-role">Сессий: 0</span>
+                </div>
+                <div class="metrics-grid" style="margin-top: 14px;">
+                    <div class="metric-card">
+                        <div class="metric-label">Средняя (Mean)</div>
+                        <div id="statMeanWpm" class="metric-value accent">0.0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Медиана (Median)</div>
+                        <div id="statMedianWpm" class="metric-value primary">0.0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">90-й перцентиль (P90)</div>
+                        <div id="statP90Wpm" class="metric-value success">0.0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">95-й перцентиль (P95)</div>
+                        <div id="statP95Wpm" class="metric-value error">0.0</div>
+                    </div>
+                </div>
+                <div id="statDistributionBars" class="distribution-bars-container" style="margin-top: 16px;"></div>
             </div>
         </section>
 
@@ -318,6 +352,7 @@
                     <strong id="modalConsistency" class="primary">0.0%</strong>
                 </div>
             </div>
+            <div id="modalLevenshteinDiff" class="modal-levenshtein-card" style="display:none;"></div>
             <p id="modalSaveStatus" class="save-status-msg"></p>
             <button id="modalCloseBtn" class="btn btn-accent modal-close-btn">Закрыть</button>
         </div>

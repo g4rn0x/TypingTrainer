@@ -1,5 +1,12 @@
 const API_BASE = "";
 
+function unwrap(obj) {
+    if (obj && typeof obj === "object" && "data" in obj && obj.data !== undefined && "success" in obj) {
+        return obj.data;
+    }
+    return obj;
+}
+
 const state = {
     currentUser: { userId: 0, username: "Гость", roleDisplayName: "Гость", isAdmin: false },
     theme: localStorage.getItem("tt_theme") || "dark",
@@ -20,6 +27,8 @@ const state = {
     isCompleted: false,
     errorCount: 0,
     speedHistory: [],
+    telemetry: [],
+    typedHistory: [],
 
     regTimerInterval: null,
     regTimerSeconds: 300,
@@ -31,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initPillControls();
     initTypingEngine();
+    initTrieSearch();
     initLeaderboardControls();
     initProfileControls();
     initAdminControls();
@@ -149,7 +159,7 @@ async function loadDictionaryAndRestart() {
     try {
         const url = `${API_BASE}/api/dictionaries?language=${encodeURIComponent(state.selectedLang)}&difficulty=${encodeURIComponent(state.selectedDiff)}&category=${encodeURIComponent(state.selectedMode)}`;
         const res = await fetch(url);
-        const dicts = await res.json();
+        const dicts = unwrap(await res.json());
 
         if (dicts && dicts.length > 0) {
             state.currentDictionary = dicts[0];
@@ -191,6 +201,8 @@ function resetSession() {
     state.isCompleted = false;
     state.errorCount = 0;
     state.speedHistory = [];
+    state.telemetry = [];
+    state.typedHistory = [];
 
     document.getElementById("metricNetWpm").textContent = "0";
     document.getElementById("metricCpm").textContent = "0";
@@ -303,6 +315,13 @@ function handleCharacterInput(char) {
     const expected = state.targetText[state.currentIndex];
     const isCorrect = (char === expected);
 
+    state.typedHistory.push(char);
+    state.telemetry.push({
+        character: char,
+        timestampOffsetMs: Date.now() - state.startTime,
+        isCorrect: isCorrect
+    });
+
     if (isCorrect) {
         state.charStatuses[state.currentIndex] = "correct";
     } else {
@@ -326,6 +345,15 @@ function handleCharacterInput(char) {
 
 function handleBackspace() {
     if (state.currentIndex <= 0) return;
+
+    if (state.typedHistory.length > 0) {
+        state.typedHistory.pop();
+    }
+    state.telemetry.push({
+        character: "\b",
+        timestampOffsetMs: state.startTime ? (Date.now() - state.startTime) : 0,
+        isCorrect: true
+    });
 
     state.currentIndex--;
     state.charStatuses[state.currentIndex] = "pending";
@@ -415,6 +443,11 @@ async function finishSession() {
     document.getElementById("modalConsistency").textContent = consistency.toFixed(1) + "%";
 
     const modalSaveMsg = document.getElementById("modalSaveStatus");
+    const diffEl = document.getElementById("modalLevenshteinDiff");
+    if (diffEl) {
+        diffEl.style.display = "none";
+        diffEl.innerHTML = "";
+    }
 
     if (state.currentUser.userId > 0 && state.currentDictionary) {
         modalSaveMsg.textContent = "Сохранение результата...";
@@ -435,7 +468,21 @@ async function finishSession() {
                 body: JSON.stringify(body)
             });
             if (res.ok) {
+                const sessionJson = await res.json();
+                const sessionData = unwrap(sessionJson);
                 modalSaveMsg.textContent = "Результат успешно сохранен в базе данных.";
+
+                const resultId = sessionData?.resultId || sessionData?.ResultId;
+                if (resultId && state.telemetry.length > 0) {
+                    fetch(`${API_BASE}/api/sessions/telemetry`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            resultId: resultId,
+                            telemetry: state.telemetry
+                        })
+                    }).catch(() => {});
+                }
             } else {
                 modalSaveMsg.textContent = "Ошибка сохранения в БД.";
             }
@@ -445,6 +492,25 @@ async function finishSession() {
     } else {
         modalSaveMsg.textContent = "Гостевой сеанс: результат не сохранен в профиль.";
     }
+
+    try {
+        const cmpRes = await fetch(`${API_BASE}/api/analytics/compare-text`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                targetText: state.targetText,
+                typedText: state.typedHistory.join("")
+            })
+        });
+        if (cmpRes.ok) {
+            const cmpJson = await cmpRes.json();
+            const diff = unwrap(cmpJson);
+            if (diff && diffEl) {
+                diffEl.innerHTML = `<strong>Анализ расстояния Левенштейна:</strong> ${diff.distance} операций (Сходство: ${diff.similarityPercentage}%)<br><span style="color:var(--text-muted); font-size:12px;">Замен: ${diff.substitutions} &bull; Вставок: ${diff.insertions} &bull; Удалений: ${diff.deletions}</span>`;
+                diffEl.style.display = "block";
+            }
+        }
+    } catch {}
 
     document.getElementById("testCompleteModal").classList.add("active");
 }
@@ -484,11 +550,12 @@ async function loadLeaderboard() {
     try {
         const url = `${API_BASE}/api/leaderboard?category=${encodeURIComponent(mode)}&difficulty=${encodeURIComponent(diff)}&language=${encodeURIComponent(lang)}`;
         const res = await fetch(url);
-        const list = await res.json();
+        const list = unwrap(await res.json());
 
         tbody.innerHTML = "";
         if (!list || list.length === 0) {
             tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">Нет данных для выбранных фильтров.</td></tr>`;
+            loadSpeedDistribution();
             return;
         }
 
@@ -515,9 +582,56 @@ async function loadLeaderboard() {
 
             tbody.appendChild(tr);
         });
+
+        loadSpeedDistribution();
     } catch {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--error);">Ошибка загрузки таблицы лидеров.</td></tr>`;
     }
+}
+
+async function loadSpeedDistribution() {
+    try {
+        const res = await fetch(`${API_BASE}/api/analytics/speed-distribution`);
+        if (!res.ok) return;
+        const resJson = await res.json();
+        const stats = unwrap(resJson);
+        if (!stats) return;
+
+        const totalEl = document.getElementById("analyticsSessionsTotal");
+        if (totalEl) totalEl.textContent = `Сессий: ${stats.totalSessions}`;
+        const meanEl = document.getElementById("statMeanWpm");
+        if (meanEl) meanEl.textContent = `${stats.mean} WPM`;
+        const medEl = document.getElementById("statMedianWpm");
+        if (medEl) medEl.textContent = `${stats.median} WPM`;
+        const p90El = document.getElementById("statP90Wpm");
+        if (p90El) p90El.textContent = `${stats.p90} WPM`;
+        const p95El = document.getElementById("statP95Wpm");
+        if (p95El) p95El.textContent = `${stats.p95} WPM`;
+
+        const container = document.getElementById("statDistributionBars");
+        if (!container) return;
+        container.innerHTML = "";
+
+        if (!stats.distribution || stats.distribution.length === 0) {
+            container.innerHTML = `<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:10px;">Нет накопленных данных для гистограммы.</div>`;
+            return;
+        }
+
+        const maxCount = Math.max(...stats.distribution.map(d => d.count), 1);
+        stats.distribution.forEach(item => {
+            const pct = Math.round((item.count / maxCount) * 100);
+            const row = document.createElement("div");
+            row.className = "dist-bar-row";
+            row.innerHTML = `
+                <div class="dist-bar-label">${item.range}</div>
+                <div class="dist-bar-track">
+                    <div class="dist-bar-fill" style="width: ${pct}%;"></div>
+                </div>
+                <div class="dist-bar-count">${item.count}</div>
+            `;
+            container.appendChild(row);
+        });
+    } catch {}
 }
 
 function initProfileControls() {
@@ -534,6 +648,10 @@ function initProfileControls() {
     });
 
     document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+        if (state.currentUser.isAdmin || state.currentUser.username === "admin") {
+            alert("Удаление учетной записи администратора запрещено правилами безопасности системы.");
+            return;
+        }
         if (!confirm("Вы уверены, что хотите безвозвратно удалить свой аккаунт и всю статистику?")) return;
         try {
             const res = await fetch(`${API_BASE}/api/users/${state.currentUser.userId}`, { method: "DELETE" });
@@ -560,7 +678,7 @@ async function loadUserProfile(userId, knownUsername) {
     const titleEl = document.getElementById("profileTitle");
 
     backBtn.style.display = isSelf ? "none" : "inline-block";
-    deleteBtn.style.display = (isSelf && userId > 0) ? "inline-block" : "none";
+    deleteBtn.style.display = (isSelf && userId > 0 && !state.currentUser.isAdmin && state.currentUser.username !== "admin") ? "inline-block" : "none";
     titleEl.textContent = isSelf ? "Профиль" : `Профиль: ${knownUsername || ""}`;
 
     if (userId <= 0) {
@@ -576,7 +694,7 @@ async function loadUserProfile(userId, knownUsername) {
     try {
         const uRes = await fetch(`${API_BASE}/api/users/${userId}`);
         if (uRes.ok) {
-            const uData = await uRes.json();
+            const uData = unwrap(await uRes.json());
             document.getElementById("profUsername").textContent = uData.username;
             document.getElementById("profRoleBadge").textContent = uData.roleDisplayName || (uData.isAdmin ? "Админ" : "Пользователь");
             document.getElementById("profEmail").textContent = `Почта: ${uData.email}`;
@@ -588,7 +706,7 @@ async function loadUserProfile(userId, knownUsername) {
         }
 
         const hRes = await fetch(`${API_BASE}/api/users/${userId}/history?limit=100`);
-        profileHistoryRaw = hRes.ok ? await hRes.json() : [];
+        profileHistoryRaw = hRes.ok ? unwrap(await hRes.json()) : [];
         filterAndRenderProfile();
     } catch {
         alert("Ошибка загрузки данных профиля.");
@@ -765,7 +883,7 @@ function initAdminControls() {
 async function loadAdminData() {
     try {
         const uRes = await fetch(`${API_BASE}/api/users`);
-        const users = await uRes.json();
+        const users = unwrap(await uRes.json());
         const uBody = document.getElementById("adminUsersBody");
         uBody.innerHTML = "";
 
@@ -774,6 +892,8 @@ async function loadAdminData() {
             const regDate = new Date(u.createdAt).toLocaleDateString("ru-RU");
             const statusText = u.isActive ? "Активен" : "Заблокирован";
             const blockActionText = u.isActive ? "Блок" : "Разблок";
+            const isTargetAdmin = u.isAdmin || u.username === "admin";
+            const delBtnHtml = isTargetAdmin ? "" : `<button class="btn btn-danger-outline btn-sm del-btn">Удалить</button>`;
 
             tr.innerHTML = `
                 <td>${u.userId}</td>
@@ -786,7 +906,7 @@ async function loadAdminData() {
                     <button class="btn btn-secondary btn-sm prof-btn" style="margin-right:4px;">Профиль</button>
                     <button class="btn btn-secondary btn-sm admin-btn" style="margin-right:4px;">Админ</button>
                     <button class="btn btn-secondary btn-sm status-btn" style="margin-right:4px;">${blockActionText}</button>
-                    <button class="btn btn-danger-outline btn-sm del-btn">Удалить</button>
+                    ${delBtnHtml}
                 </td>
             `;
 
@@ -806,18 +926,21 @@ async function loadAdminData() {
                 else alert("Ошибка изменения статуса блокировки.");
             });
 
-            tr.querySelector(".del-btn").addEventListener("click", async () => {
-                if (!confirm(`Удалить пользователя «${u.username}» и все его тесты?`)) return;
-                const res = await fetch(`${API_BASE}/api/users/${u.userId}`, { method: "DELETE" });
-                if (res.ok) loadAdminData();
-                else alert("Ошибка удаления пользователя.");
-            });
+            const delBtn = tr.querySelector(".del-btn");
+            if (delBtn) {
+                delBtn.addEventListener("click", async () => {
+                    if (!confirm(`Удалить пользователя «${u.username}» и все его тесты?`)) return;
+                    const res = await fetch(`${API_BASE}/api/users/${u.userId}`, { method: "DELETE" });
+                    if (res.ok) loadAdminData();
+                    else alert("Ошибка удаления пользователя.");
+                });
+            }
 
             uBody.appendChild(tr);
         });
 
         const dRes = await fetch(`${API_BASE}/api/dictionaries/admin`);
-        const dicts = await dRes.json();
+        const dicts = unwrap(await dRes.json());
         const dBody = document.getElementById("adminDictsBody");
         dBody.innerHTML = "";
 
@@ -892,7 +1015,7 @@ function initAuthModal() {
             });
 
             if (res.ok) {
-                const u = await res.json();
+                const u = unwrap(await res.json());
                 state.currentUser = u;
                 localStorage.setItem("tt_user", JSON.stringify(u));
                 updateUserBadge();
@@ -990,7 +1113,7 @@ function initAuthModal() {
             });
 
             if (regRes.ok) {
-                const newUser = await regRes.json();
+                const newUser = unwrap(await regRes.json());
                 state.currentUser = newUser;
                 localStorage.setItem("tt_user", JSON.stringify(newUser));
                 updateUserBadge();
@@ -1053,5 +1176,50 @@ function escapeHtml(text) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+function initTrieSearch() {
+    const input = document.getElementById("triePrefixInput");
+    const container = document.getElementById("trieResultsContainer");
+    if (!input || !container) return;
+
+    let debounceTimer = null;
+    input.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        const prefix = input.value.trim();
+        if (prefix.length === 0) {
+            container.style.display = "none";
+            container.innerHTML = "";
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`${API_BASE}/api/dictionaries/search-prefix?prefix=${encodeURIComponent(prefix)}&limit=12`);
+                if (res.ok) {
+                    const resJson = await res.json();
+                    const words = unwrap(resJson);
+                    container.innerHTML = "";
+                    if (words && words.length > 0) {
+                        words.forEach(word => {
+                            const tag = document.createElement("span");
+                            tag.className = "trie-word-tag";
+                            tag.textContent = word;
+                            tag.title = "Выбрать для тренировки";
+                            tag.addEventListener("click", () => {
+                                state.targetText = word;
+                                resetSession();
+                            });
+                            container.appendChild(tag);
+                        });
+                        container.style.display = "flex";
+                    } else {
+                        container.innerHTML = `<span style="color:var(--text-muted); font-size:12px;">Слов с префиксом «${escapeHtml(prefix)}» не найдено в префиксном дереве</span>`;
+                        container.style.display = "block";
+                    }
+                }
+            } catch {}
+        }, 180);
+    });
 }
 

@@ -153,9 +153,9 @@ public class AdminViewModel : ViewModelBase
     {
         if (param is not User user) return;
 
-        if (string.Equals(user.Username, "admin", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(user.Username, "admin", StringComparison.OrdinalIgnoreCase) || user.IsAdmin)
         {
-            MessageBox.Show("Нельзя удалить главную системную учётную запись администратора.", "Ограничение", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Нельзя удалить учетную запись администратора.", "Ограничение", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 

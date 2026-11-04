@@ -109,7 +109,7 @@ public class ProfileViewModel : ViewModelBase
     public string Email => string.IsNullOrWhiteSpace(CurrentUser.Email) ? "Не указан" : CurrentUser.Email;
     public string RoleDisplayName => _roleDisplayName;
     public string RegistrationDate => _registrationDate;
-    public bool CanDeleteAccount => IsViewingSelf && CurrentUser != null && CurrentUser.UserId > 0;
+    public bool CanDeleteAccount => IsViewingSelf && CurrentUser != null && CurrentUser.UserId > 0 && !CurrentUser.IsAdmin && !string.Equals(CurrentUser.Username, "admin", StringComparison.OrdinalIgnoreCase);
 
     public List<string> ModeFilterOptions { get; } = new() { "Слова", "Текст" };
     public List<string> DifficultyFilterOptions { get; } = new() { "Начинающий", "Средний", "Профессионал" };
@@ -299,6 +299,12 @@ public class ProfileViewModel : ViewModelBase
     private async Task DeleteAccountAsync()
     {
         if (CurrentUser.UserId <= 0) return;
+
+        if (CurrentUser.IsAdmin || string.Equals(CurrentUser.Username, "admin", StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Удаление учетной записи администратора запрещено правилами безопасности системы.", "Отказ в доступе", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
 
         var confirm = MessageBox.Show(
             "Вы уверены, что хотите удалить свой аккаунт?\nВсе результаты ваших тестов, статистика и настройки будут безвозвратно удалены.",

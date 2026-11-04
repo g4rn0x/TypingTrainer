@@ -280,7 +280,18 @@ public class UserRepository : IUserRepository
 
     public async Task DeleteUserAsync(int userId, CancellationToken cancellationToken = default)
     {
-        const string sql = "DELETE FROM dbo.Users WHERE UserId = @UserId;";
+        const string sql = @"
+            IF EXISTS (
+                SELECT 1 FROM dbo.Users u
+                LEFT JOIN dbo.UserRoles ur ON u.UserId = ur.UserId
+                WHERE u.UserId = @UserId AND (u.Username = 'admin' OR ur.RoleId = 1)
+            )
+            BEGIN
+                RAISERROR(N'Удаление учетной записи администратора запрещено.', 16, 1);
+                RETURN;
+            END;
+
+            DELETE FROM dbo.Users WHERE UserId = @UserId;";
 
         try
         {
