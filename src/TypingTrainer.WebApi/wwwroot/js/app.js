@@ -69,7 +69,7 @@ function initTheme() {
         localStorage.setItem("tt_theme", state.theme);
         themeBtn.textContent = state.theme === "dark" ? "☀️" : "🌙";
         if (state.currentView === "profile") {
-            renderProfileCharts();
+            filterAndRenderProfile();
         }
     });
 }
@@ -670,45 +670,64 @@ function initProfileControls() {
 let profileHistoryRaw = [];
 
 async function loadUserProfile(userId, knownUsername) {
-    switchView("profile");
+    state.currentView = "profile";
+    document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.toggle("active", link.getAttribute("data-view") === "profile");
+    });
+    const targetSection = document.getElementById("profileView");
+    if (targetSection) targetSection.classList.add("active");
 
-    const isSelf = (userId === state.currentUser.userId);
+    const uid = parseInt(userId, 10);
+    const isSelf = (!uid || isNaN(uid) || uid === state.currentUser?.userId);
     const backBtn = document.getElementById("profileBackBtn");
     const deleteBtn = document.getElementById("deleteAccountBtn");
     const titleEl = document.getElementById("profileTitle");
 
-    backBtn.style.display = isSelf ? "none" : "inline-block";
-    deleteBtn.style.display = (isSelf && userId > 0 && !state.currentUser.isAdmin && state.currentUser.username !== "admin") ? "inline-block" : "none";
-    titleEl.textContent = isSelf ? "Профиль" : `Профиль: ${knownUsername || ""}`;
+    if (backBtn) backBtn.style.display = isSelf ? "none" : "inline-block";
+    if (deleteBtn) deleteBtn.style.display = (isSelf && uid > 0 && !state.currentUser?.isAdmin && state.currentUser?.username !== "admin") ? "inline-block" : "none";
+    if (titleEl) titleEl.textContent = isSelf ? "Профиль" : `Профиль: ${knownUsername || ""}`;
 
-    if (userId <= 0) {
-        document.getElementById("profUsername").textContent = "Гость";
-        document.getElementById("profRoleBadge").textContent = "Гость";
-        document.getElementById("profEmail").textContent = "Почта: не указана";
-        document.getElementById("profRegDate").textContent = "Текущий сеанс";
+    if (!uid || isNaN(uid) || uid <= 0) {
+        const uName = document.getElementById("profUsername");
+        const uRole = document.getElementById("profRoleBadge");
+        const uEmail = document.getElementById("profEmail");
+        const uReg = document.getElementById("profRegDate");
+        if (uName) uName.textContent = state.currentUser?.username || "Гость";
+        if (uRole) uRole.textContent = state.currentUser?.roleDisplayName || "Гость";
+        if (uEmail) uEmail.textContent = state.currentUser?.email ? `Почта: ${state.currentUser.email}` : "Почта: не указана";
+        if (uReg) uReg.textContent = "Текущий сеанс";
         profileHistoryRaw = [];
         filterAndRenderProfile();
         return;
     }
 
     try {
-        const uRes = await fetch(`${API_BASE}/api/users/${userId}`);
+        const uRes = await fetch(`${API_BASE}/api/users/${uid}`);
         if (uRes.ok) {
             const uData = unwrap(await uRes.json());
-            document.getElementById("profUsername").textContent = uData.username;
-            document.getElementById("profRoleBadge").textContent = uData.roleDisplayName || (uData.isAdmin ? "Админ" : "Пользователь");
-            document.getElementById("profEmail").textContent = `Почта: ${uData.email}`;
-            const regDate = new Date(uData.createdAt).toLocaleDateString("ru-RU");
-            document.getElementById("profRegDate").textContent = `Дата регистрации: ${regDate}`;
-            if (!isSelf) {
-                titleEl.textContent = `Профиль: ${uData.username}`;
+            if (uData) {
+                const uName = document.getElementById("profUsername");
+                const uRole = document.getElementById("profRoleBadge");
+                const uEmail = document.getElementById("profEmail");
+                const uReg = document.getElementById("profRegDate");
+                if (uName) uName.textContent = uData.username || "";
+                if (uRole) uRole.textContent = uData.roleDisplayName || (uData.isAdmin ? "Админ" : "Пользователь");
+                if (uEmail) uEmail.textContent = uData.email ? `Почта: ${uData.email}` : "Почта: не указана";
+                const regDate = uData.createdAt ? new Date(uData.createdAt).toLocaleDateString("ru-RU") : "—";
+                if (uReg) uReg.textContent = `Дата регистрации: ${regDate}`;
+                if (!isSelf && titleEl) {
+                    titleEl.textContent = `Профиль: ${uData.username}`;
+                }
             }
         }
 
-        const hRes = await fetch(`${API_BASE}/api/users/${userId}/history?limit=100`);
-        profileHistoryRaw = hRes.ok ? unwrap(await hRes.json()) : [];
+        const hRes = await fetch(`${API_BASE}/api/users/${uid}/history?limit=100`);
+        const hJson = hRes.ok ? await hRes.json() : [];
+        profileHistoryRaw = Array.isArray(hJson) ? hJson : (unwrap(hJson) || []);
         filterAndRenderProfile();
-    } catch {
+    } catch (err) {
+        console.error("Profile load error:", err);
         alert("Ошибка загрузки данных профиля.");
     }
 }

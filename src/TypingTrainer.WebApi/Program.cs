@@ -8,9 +8,42 @@ using TypingTrainer.WebApi.Endpoints;
 using TypingTrainer.WebApi.Middlewares;
 using TypingTrainer.WebApi.Services;
 
+var currentProcess = Process.GetCurrentProcess();
+var existingProcesses = Process.GetProcessesByName(currentProcess.ProcessName)
+    .Where(p => p.Id != currentProcess.Id)
+    .ToList();
+
+foreach (var p in existingProcesses)
+{
+    try
+    {
+        p.Kill();
+        p.WaitForExit(3000);
+    }
+    catch
+    {
+    }
+}
+
 StartSqlService("MSSQL$SQLEXPRESS");
 
-var builder = WebApplication.CreateBuilder(args);
+var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+var wwwRootDir = Path.Combine(baseDir, "wwwroot");
+if (!Directory.Exists(wwwRootDir))
+{
+    var devWwwRoot = Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\wwwroot"));
+    if (Directory.Exists(devWwwRoot))
+    {
+        wwwRootDir = devWwwRoot;
+    }
+}
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = baseDir,
+    WebRootPath = wwwRootDir
+});
 
 builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
@@ -66,14 +99,25 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
 app.MapAuthEndpoints();
 app.MapDictionaryEndpoints();
 app.MapSessionEndpoints();
 app.MapLeaderboardEndpoints();
 app.MapUserEndpoints();
 app.MapAnalyticsEndpoints();
+
+app.MapFallback(async context =>
+{
+    if (context.Request.Path.StartsWithSegments("/api"))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        context.Response.ContentType = "application/json; charset=utf-8";
+        await context.Response.WriteAsJsonAsync(new { success = false, message = "Эндпоинт API не найден." });
+        return;
+    }
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.SendFileAsync(Path.Combine(app.Environment.WebRootPath, "index.html"));
+});
 
 app.Lifetime.ApplicationStarted.Register(() =>
 {
@@ -96,7 +140,28 @@ app.Lifetime.ApplicationStopping.Register(() =>
     StopSqlService("MSSQL$SQLEXPRESS");
 });
 
-app.Run();
+try
+{
+    app.Run();
+}
+catch (Exception ex)
+{
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine($"\n[КРИТИЧЕСКАЯ ОШИБКА]: {ex.Message}");
+    if (ex.InnerException != null)
+    {
+        Console.WriteLine($"[ДЕТАЛИ]: {ex.InnerException.Message}");
+    }
+    Console.ResetColor();
+    Console.WriteLine("\nНажмите любую клавишу для выхода...");
+    try
+    {
+        Console.ReadKey();
+    }
+    catch
+    {
+    }
+}
 
 static void StartSqlService(string serviceName)
 {
