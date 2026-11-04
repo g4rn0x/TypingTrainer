@@ -125,6 +125,60 @@ button {
     font-weight: 600;
 }
 
+.user-badge.clickable-badge {
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+
+.user-badge.clickable-badge:hover {
+    background-color: var(--border);
+    color: var(--accent);
+}
+
+.theme-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+
+.theme-toggle-btn:hover {
+    color: var(--accent);
+}
+
+.theme-svg-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.ui-lang-switch {
+    display: flex;
+    background-color: var(--surface-lighter);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.ui-lang-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.ui-lang-btn:hover {
+    color: var(--text);
+}
+
+.ui-lang-btn.active {
+    background-color: var(--primary);
+    color: var(--bg);
+}
+
 .badge-role {
     font-size: 10px;
     padding: 2px 6px;
@@ -286,7 +340,13 @@ button {
 .words-container {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    row-gap: 10px;
+    column-gap: 4px;
+}
+
+.char-space {
+    display: inline-block;
+    min-width: 6px;
 }
 
 .char {
@@ -675,10 +735,45 @@ button {
 }
 
 .code-input {
-    letter-spacing: 8px;
+    letter-spacing: 4px;
     text-align: center;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
+}
+
+.toast-notification {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.toast-notification.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.toast-notification.error {
+    border-color: var(--error);
+    color: var(--error);
+}
+
+.toast-notification.success {
+    border-color: var(--success);
+    color: var(--success);
 }
 
 .timer-countdown {

@@ -9,7 +9,9 @@ function unwrap(obj) {
 
 const state = {
     currentUser: { userId: 0, username: "Гость", roleDisplayName: "Гость", isAdmin: false },
+    loadedProfileUser: null,
     theme: localStorage.getItem("tt_theme") || "dark",
+    uiLang: localStorage.getItem("tt_ui_lang") || "ru",
     currentView: "typing",
     viewingOtherUser: null,
 
@@ -35,12 +37,359 @@ const state = {
     regPendingData: null
 };
 
+const I18N = {
+    ru: {
+        navTyping: "Тренировка",
+        navLeaderboard: "Таблица лидеров",
+        navAdmin: "Панель админа",
+        modeWords: "Слова",
+        modeText: "Текст",
+        diffBeginner: "Начинающий",
+        diffIntermediate: "Средний",
+        diffAdvanced: "Профессионал",
+        restart: "Сброс",
+        metricNetWpm: "WPM (Чистая)",
+        metricCpm: "CPM (Знаков/мин)",
+        metricAccuracy: "Точность",
+        metricErrors: "Опечатки",
+        metricTime: "Время (сек)",
+        metricConsistency: "Ритм (Consistency)",
+        leadTitle: "Таблица лидеров",
+        filterMode: "Режим:",
+        filterDiff: "Сложность:",
+        filterLang: "Язык:",
+        exportExcel: "Экспорт в Excel",
+        colRank: "Место",
+        colUser: "Пользователь",
+        colMode: "Режим",
+        colDiff: "Сложность",
+        colLang: "Язык",
+        colWpm: "WPM (Чистая)",
+        colCpm: "CPM",
+        colAccuracy: "Точность",
+        colTests: "Тестов",
+        colDate: "Дата и время",
+        colErrors: "Ошибок",
+        colTime: "Время (с)",
+        guestRole: "Гость",
+        userRole: "Пользователь",
+        adminRole: "Админ",
+        loginBtn: "Войти",
+        logoutBtn: "Выйти",
+        guestLoginBtn: "Войти как Гость",
+        requestCodeBtn: "Получить код подтверждения",
+        completeRegBtn: "Завершить регистрацию",
+        changeDataBtn: "Изменить данные",
+        authTabLogin: "Вход",
+        authTabRegister: "Регистрация",
+        profAvgSpeed: "Ср. скорость",
+        profAvgAcc: "Ср. точность",
+        profTests: "Пройдено тестов",
+        profDeleteAccount: "Удалить аккаунт",
+        profChartsTitle: "Графики",
+        profChartSpeed: "Скорость (WPM)",
+        profChartAcc: "Точность (%)",
+        profHistoryTitle: "История тестов",
+        backBtn: "Назад",
+        adminTitle: "Панель администратора",
+        adminUsersTab: "Пользователи",
+        adminDictTab: "Каталог словарей",
+        adminJsonExport: "Экспорт в JSON",
+        adminJsonImport: "Импорт из JSON",
+        adminAddDictTitle: "Добавить новый словарь",
+        adminAddDictBtn: "Добавить словарь",
+        adminExistingDicts: "Существующие словари",
+        dictTitlePlaceholder: "Название словаря",
+        dictContentPlaceholder: "Содержимое словаря (текст или список слов через пробел)",
+        colId: "ID",
+        colUsername: "Логин",
+        colEmail: "Email",
+        colRole: "Роль",
+        colStatus: "Статус",
+        colRegDate: "Регистрация",
+        colActions: "Действия",
+        colTitle: "Название",
+        colCategory: "Категория",
+        colSymbols: "Символов",
+        actionProfile: "Профиль",
+        actionAdmin: "Админ",
+        actionBlock: "Блок",
+        actionUnblock: "Разблок",
+        actionDelete: "Удалить",
+        statusActive: "Активен",
+        statusBlocked: "Заблокирован",
+        testCompleteTitle: "Тест завершен",
+        modalNetWpmLabel: "Чистая скорость:",
+        modalAccuracyLabel: "Точность:",
+        modalConsistencyLabel: "Стабильность ритма:",
+        tryAgainBtn: "Пройти снова",
+        guestSaveNotice: "Гостевой сеанс: результат не сохранен в профиль.",
+        resultSavedSuccess: "Результат успешно сохранен в базе данных.",
+        resultSaveError: "Ошибка сохранения в БД.",
+        levenshteinTitle: "Анализ расстояния Левенштейна",
+        operationsCount: "операций",
+        similarity: "Сходство",
+        substitutions: "Замен",
+        insertions: "Вставок",
+        deletions: "Удалений",
+        chartNoData: "Недостаточно данных для графика",
+        profNoHistory: "Нет результатов для выбранного режима.",
+        leaderboardNoData: "Нет данных для выбранных фильтров.",
+        leaderboardLoading: "Загрузка...",
+        adminDeleteForbidden: "Удаление учетной записи администратора запрещено правилами безопасности системы.",
+        confirmDeleteSelf: "Вы уверены, что хотите безвозвратно удалить свой аккаунт и всю статистику?",
+        accountDeletedSuccess: "Аккаунт успешно удален.",
+        accountDeleteError: "Ошибка удаления аккаунта.",
+        networkError: "Сетевая ошибка при выполнении операции.",
+        profileLoadError: "Ошибка загрузки данных профиля.",
+        dictFillFields: "Заполните название и текст словаря.",
+        dictAddedSuccess: "Словарь успешно добавлен!",
+        dictSaveError: "Ошибка сохранения словаря.",
+        adminRightsError: "Ошибка изменения прав администратора.",
+        statusChangeError: "Ошибка изменения статуса блокировки.",
+        confirmDeleteUser: "Удалить пользователя «{0}» и все его тесты?",
+        userDeleteError: "Ошибка удаления пользователя.",
+        adminLoadError: "Ошибка загрузки данных админ-панели.",
+        regSuccess: "Регистрация успешно завершена! Добро пожаловать.",
+        dictNotFound: "Текст не найден для выбранного режима.",
+        dictConnError: "Ошибка соединения с сервером.",
+        authRequiredFields: "Заполните все обязательные поля.",
+        authMinPass: "Пароль должен содержать минимум 6 символов.",
+        authPassMismatch: "Введенные пароли не совпадают.",
+        authEnterCode: "Введите 6-значный проверочный код.",
+        authFillLoginPass: "Заполните логин и пароль.",
+        authLoginLabel: "Логин или Email:",
+        authLoginPlaceholder: "Логин или почта",
+        authPassLabel: "Пароль:",
+        authPassPlaceholder: "Пароль",
+        regUsernameLabel: "Имя пользователя (логин):",
+        regUsernamePlaceholder: "Логин",
+        regEmailLabel: "Электронная почта (Email):",
+        regEmailPlaceholder: "mail@example.com",
+        regPassLabel: "Пароль:",
+        regPassPlaceholder: "Минимум 6 символов",
+        regConfirmPassLabel: "Повторите пароль:",
+        regConfirmPassPlaceholder: "Повторите пароль",
+        codeSentTo: "Код отправлен на {0}. Действителен 5 минут.",
+        codeFromEmailLabel: "Код из письма:",
+        remainingTimePrefix: "Осталось:",
+        emailLabel: "Почта:",
+        regDateLabel: "Дата регистрации:",
+        emailNotSpecified: "не указана",
+        confirmTitle: "Подтверждение",
+        confirmOkBtn: "Подтвердить",
+        btnCancel: "Отмена"
+    },
+    en: {
+        navTyping: "Practice",
+        navLeaderboard: "Leaderboard",
+        navAdmin: "Admin Panel",
+        modeWords: "Words",
+        modeText: "Text",
+        diffBeginner: "Beginner",
+        diffIntermediate: "Intermediate",
+        diffAdvanced: "Advanced",
+        restart: "Restart",
+        metricNetWpm: "Net WPM",
+        metricCpm: "CPM",
+        metricAccuracy: "Accuracy",
+        metricErrors: "Errors",
+        metricTime: "Time (s)",
+        metricConsistency: "Consistency",
+        leadTitle: "Leaderboard",
+        filterMode: "Mode:",
+        filterDiff: "Difficulty:",
+        filterLang: "Language:",
+        exportExcel: "Export to Excel",
+        colRank: "Rank",
+        colUser: "User",
+        colMode: "Mode",
+        colDiff: "Difficulty",
+        colLang: "Language",
+        colWpm: "Net WPM",
+        colCpm: "CPM",
+        colAccuracy: "Accuracy",
+        colTests: "Tests",
+        colDate: "Date & Time",
+        colErrors: "Errors",
+        colTime: "Time (s)",
+        guestRole: "Guest",
+        userRole: "User",
+        adminRole: "Admin",
+        loginBtn: "Log In",
+        logoutBtn: "Log Out",
+        guestLoginBtn: "Continue as Guest",
+        requestCodeBtn: "Get Verification Code",
+        completeRegBtn: "Complete Registration",
+        changeDataBtn: "Change Details",
+        authTabLogin: "Sign In",
+        authTabRegister: "Sign Up",
+        profAvgSpeed: "Avg Speed",
+        profAvgAcc: "Avg Accuracy",
+        profTests: "Tests Completed",
+        profDeleteAccount: "Delete Account",
+        profChartsTitle: "Charts",
+        profChartSpeed: "Speed (WPM)",
+        profChartAcc: "Accuracy (%)",
+        profHistoryTitle: "Test History",
+        backBtn: "Back",
+        adminTitle: "Admin Panel",
+        adminUsersTab: "Users",
+        adminDictTab: "Dictionaries",
+        adminJsonExport: "Export to JSON",
+        adminJsonImport: "Import from JSON",
+        adminAddDictTitle: "Add New Dictionary",
+        adminAddDictBtn: "Add Dictionary",
+        adminExistingDicts: "Existing Dictionaries",
+        dictTitlePlaceholder: "Dictionary title",
+        dictContentPlaceholder: "Dictionary text (words or passage separated by space)",
+        colId: "ID",
+        colUsername: "Username",
+        colEmail: "Email",
+        colRole: "Role",
+        colStatus: "Status",
+        colRegDate: "Registration",
+        colActions: "Actions",
+        colTitle: "Title",
+        colCategory: "Category",
+        colSymbols: "Symbols",
+        actionProfile: "Profile",
+        actionAdmin: "Admin",
+        actionBlock: "Block",
+        actionUnblock: "Unblock",
+        actionDelete: "Delete",
+        statusActive: "Active",
+        statusBlocked: "Blocked",
+        testCompleteTitle: "Test Completed",
+        modalNetWpmLabel: "Net Speed:",
+        modalAccuracyLabel: "Accuracy:",
+        modalConsistencyLabel: "Consistency:",
+        tryAgainBtn: "Try Again",
+        guestSaveNotice: "Guest session: result not saved to profile.",
+        resultSavedSuccess: "Result successfully saved to database.",
+        resultSaveError: "Error saving result to database.",
+        levenshteinTitle: "Levenshtein Distance Analysis",
+        operationsCount: "operations",
+        similarity: "Similarity",
+        substitutions: "Substitutions",
+        insertions: "Insertions",
+        deletions: "Deletions",
+        chartNoData: "Insufficient data for chart",
+        profNoHistory: "No results for selected mode.",
+        leaderboardNoData: "No data for selected filters.",
+        leaderboardLoading: "Loading...",
+        adminDeleteForbidden: "Deletion of administrator account is forbidden by system security policy.",
+        confirmDeleteSelf: "Are you sure you want to permanently delete your account and all statistics?",
+        accountDeletedSuccess: "Account successfully deleted.",
+        accountDeleteError: "Failed to delete account.",
+        networkError: "Network error occurred.",
+        profileLoadError: "Error loading profile data.",
+        dictFillFields: "Please fill in dictionary title and text content.",
+        dictAddedSuccess: "Dictionary added successfully!",
+        dictSaveError: "Error saving dictionary.",
+        adminRightsError: "Error updating administrator privileges.",
+        statusChangeError: "Error updating account status.",
+        confirmDeleteUser: "Delete user \"{0}\" and all related tests?",
+        userDeleteError: "Error deleting user.",
+        adminLoadError: "Error loading admin panel data.",
+        regSuccess: "Registration completed successfully! Welcome.",
+        dictNotFound: "No text found for selected mode.",
+        dictConnError: "Connection error with server.",
+        authRequiredFields: "Please fill in all required fields.",
+        authMinPass: "Password must be at least 6 characters.",
+        authPassMismatch: "Passwords do not match.",
+        authEnterCode: "Please enter the 6-digit verification code.",
+        authFillLoginPass: "Please enter username and password.",
+        authLoginLabel: "Username or Email:",
+        authLoginPlaceholder: "Enter username or email",
+        authPassLabel: "Password:",
+        authPassPlaceholder: "Enter password",
+        regUsernameLabel: "Username:",
+        regUsernamePlaceholder: "Username",
+        regEmailLabel: "Email (for code):",
+        regEmailPlaceholder: "mail@example.com",
+        regPassLabel: "Password:",
+        regPassPlaceholder: "At least 6 characters",
+        regConfirmPassLabel: "Confirm Password:",
+        regConfirmPassPlaceholder: "Confirm password",
+        codeSentTo: "Verification code sent to {0}. Valid for 5 minutes.",
+        codeFromEmailLabel: "Code from email:",
+        remainingTimePrefix: "Remaining:",
+        emailLabel: "Email:",
+        regDateLabel: "Registration Date:",
+        emailNotSpecified: "not specified",
+        confirmTitle: "Confirmation",
+        confirmOkBtn: "Confirm",
+        btnCancel: "Cancel"
+    }
+};
+
+function formatLanguageCode(code) {
+    if (code === "ru-RU") return "RU";
+    if (code === "en-US") return "EN";
+    return code || "";
+}
+
+function showToast(message, type = "info") {
+    let toast = document.getElementById("toastNotification");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toastNotification";
+        toast.className = "toast-notification";
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.className = `toast-notification ${type} active`;
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => {
+        toast.classList.remove("active");
+    }, 3500);
+}
+
+function showConfirm(message, confirmText = null, cancelText = null) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        if (!modal) {
+            resolve(false);
+            return;
+        }
+        const msgEl = document.getElementById("confirmModalText");
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+        const titleEl = document.getElementById("confirmModalTitle");
+        const t = I18N[state.uiLang || "ru"] || I18N.ru;
+
+        if (titleEl) titleEl.textContent = t.confirmTitle;
+        if (msgEl) msgEl.textContent = message;
+        if (okBtn) okBtn.textContent = confirmText || t.confirmOkBtn;
+        if (cancelBtn) cancelBtn.textContent = cancelText || t.btnCancel;
+
+        const cleanup = () => {
+            modal.classList.remove("active");
+            okBtn.removeEventListener("click", onOk);
+            cancelBtn.removeEventListener("click", onCancel);
+        };
+        const onOk = () => {
+            cleanup();
+            resolve(true);
+        };
+        const onCancel = () => {
+            cleanup();
+            resolve(false);
+        };
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+        modal.classList.add("active");
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     initTheme();
+    initUiLanguage();
     initNavigation();
     initPillControls();
     initTypingEngine();
-    initTrieSearch();
     initLeaderboardControls();
     initProfileControls();
     initAdminControls();
@@ -61,17 +410,308 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function initTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
+    updateThemeIcon();
     const themeBtn = document.getElementById("themeToggleBtn");
-    themeBtn.textContent = state.theme === "dark" ? "☀️" : "🌙";
-    themeBtn.addEventListener("click", () => {
+    themeBtn?.addEventListener("click", () => {
         state.theme = state.theme === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", state.theme);
         localStorage.setItem("tt_theme", state.theme);
-        themeBtn.textContent = state.theme === "dark" ? "☀️" : "🌙";
+        updateThemeIcon();
         if (state.currentView === "profile") {
             filterAndRenderProfile();
         }
     });
+}
+
+function updateThemeIcon() {
+    const sun = document.getElementById("themeIconSun");
+    const moon = document.getElementById("themeIconMoon");
+    if (!sun || !moon) return;
+    if (state.theme === "dark") {
+        sun.style.display = "block";
+        moon.style.display = "none";
+    } else {
+        sun.style.display = "none";
+        moon.style.display = "block";
+    }
+}
+
+function initUiLanguage() {
+    state.uiLang = localStorage.getItem("tt_ui_lang") || "ru";
+    applyUiLanguage(state.uiLang);
+
+    document.getElementById("uiLangRuBtn")?.addEventListener("click", () => {
+        applyUiLanguage("ru");
+    });
+    document.getElementById("uiLangEnBtn")?.addEventListener("click", () => {
+        applyUiLanguage("en");
+    });
+}
+
+function applyUiLanguage(lang) {
+    state.uiLang = lang;
+    localStorage.setItem("tt_ui_lang", lang);
+
+    document.getElementById("uiLangRuBtn")?.classList.toggle("active", lang === "ru");
+    document.getElementById("uiLangEnBtn")?.classList.toggle("active", lang === "en");
+
+    const t = I18N[lang] || I18N.ru;
+
+    const navTyping = document.getElementById("navTypingBtn");
+    if (navTyping) navTyping.textContent = t.navTyping;
+
+    const navLeaderboard = document.getElementById("navLeaderboardBtn");
+    if (navLeaderboard) navLeaderboard.textContent = t.navLeaderboard;
+
+    const navAdmin = document.getElementById("navAdminBtn");
+    if (navAdmin) navAdmin.textContent = t.navAdmin;
+
+    document.querySelectorAll('.pill[data-group="mode"]').forEach(p => {
+        const val = p.getAttribute("data-value");
+        if (val === "Words") p.textContent = t.modeWords;
+        else if (val === "Text") p.textContent = t.modeText;
+    });
+
+    document.querySelectorAll('.pill[data-group="diff"]').forEach(p => {
+        const val = p.getAttribute("data-value");
+        if (val === "Beginner") p.textContent = t.diffBeginner;
+        else if (val === "Intermediate") p.textContent = t.diffIntermediate;
+        else if (val === "Advanced") p.textContent = t.diffAdvanced;
+    });
+
+    const restartBtn = document.getElementById("restartBtn");
+    if (restartBtn) restartBtn.textContent = t.restart;
+
+    const metricLabels = document.querySelectorAll("#typingView .metrics-grid .metric-card .metric-label");
+    if (metricLabels.length >= 5) {
+        metricLabels[0].textContent = t.metricNetWpm;
+        metricLabels[1].textContent = t.metricCpm;
+        metricLabels[2].textContent = t.metricAccuracy;
+        metricLabels[3].textContent = t.metricErrors;
+        metricLabels[4].textContent = t.metricTime;
+    }
+
+    const leadH2 = document.querySelector("#leaderboardView .view-header h2");
+    if (leadH2) leadH2.textContent = t.leadTitle;
+
+    const leadFilterSpans = document.querySelectorAll("#leaderboardView .header-filters .filter-item span");
+    if (leadFilterSpans.length >= 3) {
+        leadFilterSpans[0].textContent = t.filterMode;
+        leadFilterSpans[1].textContent = t.filterDiff;
+        leadFilterSpans[2].textContent = t.filterLang;
+    }
+
+    const exportBtn = document.getElementById("exportExcelBtn");
+    if (exportBtn) exportBtn.textContent = t.exportExcel;
+
+    const leadHeaders = document.querySelectorAll("#leaderboardView .data-table th");
+    if (leadHeaders.length >= 9) {
+        leadHeaders[0].textContent = t.colRank;
+        leadHeaders[1].textContent = t.colUser;
+        leadHeaders[2].textContent = t.colMode;
+        leadHeaders[3].textContent = t.colDiff;
+        leadHeaders[4].textContent = t.colLang;
+        leadHeaders[5].textContent = t.colWpm;
+        leadHeaders[6].textContent = t.colCpm;
+        leadHeaders[7].textContent = t.colAccuracy;
+        leadHeaders[8].textContent = t.colTests;
+    }
+
+    const profBackBtn = document.getElementById("profileBackBtn");
+    if (profBackBtn) profBackBtn.textContent = t.backBtn;
+
+    const delAccountBtn = document.getElementById("deleteAccountBtn");
+    if (delAccountBtn) delAccountBtn.textContent = t.profDeleteAccount;
+
+    const profFilterSpans = document.querySelectorAll("#profileView .filter-bar .filter-item span");
+    if (profFilterSpans.length >= 3) {
+        profFilterSpans[0].textContent = t.filterMode;
+        profFilterSpans[1].textContent = t.filterDiff;
+        profFilterSpans[2].textContent = t.filterLang;
+    }
+
+    const profMetricLabels = document.querySelectorAll("#profileView .profile-top-grid .metric-card .metric-label");
+    if (profMetricLabels.length >= 3) {
+        profMetricLabels[0].textContent = t.profAvgSpeed;
+        profMetricLabels[1].textContent = t.profAvgAcc;
+        profMetricLabels[2].textContent = t.profTests;
+    }
+
+    const profChartsTitle = document.getElementById("profChartsTitle");
+    if (profChartsTitle) profChartsTitle.textContent = t.profChartsTitle;
+
+    const profSpeedChartTitle = document.getElementById("profSpeedChartTitle");
+    if (profSpeedChartTitle) profSpeedChartTitle.textContent = t.profChartSpeed;
+
+    const profAccChartTitle = document.getElementById("profAccChartTitle");
+    if (profAccChartTitle) profAccChartTitle.textContent = t.profChartAcc;
+
+    const profHistTitle = document.getElementById("profHistTitle");
+    if (profHistTitle) profHistTitle.textContent = t.profHistoryTitle;
+
+    const profHistHeaders = document.querySelectorAll("#profileHistoryTable th");
+    if (profHistHeaders.length >= 9) {
+        profHistHeaders[0].textContent = t.colDate;
+        profHistHeaders[1].textContent = t.colMode;
+        profHistHeaders[2].textContent = t.colDiff;
+        profHistHeaders[3].textContent = t.colLang;
+        profHistHeaders[4].textContent = t.colWpm;
+        profHistHeaders[5].textContent = t.colCpm;
+        profHistHeaders[6].textContent = t.colAccuracy;
+        profHistHeaders[7].textContent = t.colErrors;
+        profHistHeaders[8].textContent = t.colTime;
+    }
+
+    renderProfileUserCard();
+
+    const adminH2 = document.querySelector("#adminView .view-header h2");
+    if (adminH2) adminH2.textContent = t.adminTitle;
+
+    const adminTabUsers = document.querySelector('.admin-tab-btn[data-tab="users"]');
+    if (adminTabUsers) adminTabUsers.textContent = t.adminUsersTab;
+
+    const adminTabDicts = document.querySelector('.admin-tab-btn[data-tab="dictionaries"]');
+    if (adminTabDicts) adminTabDicts.textContent = t.adminDictTab;
+
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    if (exportJsonBtn) exportJsonBtn.textContent = t.adminJsonExport;
+
+    const importJsonBtn = document.getElementById("importJsonBtn");
+    if (importJsonBtn) importJsonBtn.textContent = t.adminJsonImport;
+
+    const addDictH3 = document.getElementById("addDictFormTitle");
+    if (addDictH3) addDictH3.textContent = t.adminAddDictTitle;
+
+    const newDictTitleInput = document.getElementById("newDictTitle");
+    if (newDictTitleInput) newDictTitleInput.placeholder = t.dictTitlePlaceholder;
+
+    const newDictContentInput = document.getElementById("newDictContent");
+    if (newDictContentInput) newDictContentInput.placeholder = t.dictContentPlaceholder;
+
+    const addDictBtn = document.getElementById("addDictBtn");
+    if (addDictBtn) addDictBtn.textContent = t.adminAddDictBtn;
+
+    const dictTableH3 = document.getElementById("adminDictsTitle");
+    if (dictTableH3) dictTableH3.textContent = t.adminExistingDicts;
+
+    const adminUsersHeaders = document.querySelectorAll("#adminUsersTable th");
+    if (adminUsersHeaders.length >= 7) {
+        adminUsersHeaders[0].textContent = t.colId;
+        adminUsersHeaders[1].textContent = t.colUsername;
+        adminUsersHeaders[2].textContent = t.colEmail;
+        adminUsersHeaders[3].textContent = t.colRole;
+        adminUsersHeaders[4].textContent = t.colStatus;
+        adminUsersHeaders[5].textContent = t.colRegDate;
+        adminUsersHeaders[6].textContent = t.colActions;
+    }
+
+    const adminDictHeaders = document.querySelectorAll("#adminDictsTable th");
+    if (adminDictHeaders.length >= 7) {
+        adminDictHeaders[0].textContent = t.colId;
+        adminDictHeaders[1].textContent = t.colTitle;
+        adminDictHeaders[2].textContent = t.colCategory;
+        adminDictHeaders[3].textContent = t.colLang;
+        adminDictHeaders[4].textContent = t.colDiff;
+        adminDictHeaders[5].textContent = t.colSymbols;
+        adminDictHeaders[6].textContent = t.colStatus;
+    }
+
+    const modeOptions = document.querySelectorAll("#leadFilterMode option, #profFilterMode option, #newDictCategory option");
+    modeOptions.forEach(opt => {
+        if (opt.value === "Words") opt.textContent = t.modeWords;
+        if (opt.value === "Text") opt.textContent = t.modeText;
+    });
+
+    const diffOptions = document.querySelectorAll("#leadFilterDiff option, #profFilterDiff option, #newDictDiff option");
+    diffOptions.forEach(opt => {
+        if (opt.value === "Beginner") opt.textContent = t.diffBeginner;
+        if (opt.value === "Intermediate") opt.textContent = t.diffIntermediate;
+        if (opt.value === "Advanced") opt.textContent = t.diffAdvanced;
+    });
+
+    const testCompleteTitle = document.getElementById("modalTestCompleteTitle");
+    if (testCompleteTitle) testCompleteTitle.textContent = t.testCompleteTitle;
+
+    const modalNetWpmLabel = document.getElementById("modalNetWpmLabel");
+    if (modalNetWpmLabel) modalNetWpmLabel.textContent = t.modalNetWpmLabel;
+
+    const modalAccuracyLabel = document.getElementById("modalAccuracyLabel");
+    if (modalAccuracyLabel) modalAccuracyLabel.textContent = t.modalAccuracyLabel;
+
+    const modalConsistencyLabel = document.getElementById("modalConsistencyLabel");
+    if (modalConsistencyLabel) modalConsistencyLabel.textContent = t.modalConsistencyLabel;
+
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    if (modalCloseBtn) modalCloseBtn.textContent = t.tryAgainBtn;
+
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    if (tabLoginBtn) tabLoginBtn.textContent = t.authTabLogin;
+
+    const tabRegBtn = document.getElementById("tabRegisterBtn");
+    if (tabRegBtn) tabRegBtn.textContent = t.authTabRegister;
+
+    const labelLoginOrEmail = document.getElementById("labelLoginOrEmail");
+    if (labelLoginOrEmail) labelLoginOrEmail.textContent = t.authLoginLabel;
+
+    const loginInput = document.getElementById("loginInput");
+    if (loginInput) loginInput.placeholder = t.authLoginPlaceholder;
+
+    const labelLoginPassword = document.getElementById("labelLoginPassword");
+    if (labelLoginPassword) labelLoginPassword.textContent = t.authPassLabel;
+
+    const loginPasswordInput = document.getElementById("loginPasswordInput");
+    if (loginPasswordInput) loginPasswordInput.placeholder = t.authPassPlaceholder;
+
+    const submitLoginBtn = document.getElementById("submitLoginBtn");
+    if (submitLoginBtn) submitLoginBtn.textContent = t.loginBtn;
+
+    const guestLoginBtn = document.getElementById("guestLoginBtn");
+    if (guestLoginBtn) guestLoginBtn.textContent = t.guestLoginBtn;
+
+    const labelRegUsername = document.getElementById("labelRegUsername");
+    if (labelRegUsername) labelRegUsername.textContent = t.regUsernameLabel;
+
+    const regUsernameInput = document.getElementById("regUsernameInput");
+    if (regUsernameInput) regUsernameInput.placeholder = t.regUsernamePlaceholder;
+
+    const labelRegEmail = document.getElementById("labelRegEmail");
+    if (labelRegEmail) labelRegEmail.textContent = t.regEmailLabel;
+
+    const regEmailInput = document.getElementById("regEmailInput");
+    if (regEmailInput) regEmailInput.placeholder = t.regEmailPlaceholder;
+
+    const labelRegPassword = document.getElementById("labelRegPassword");
+    if (labelRegPassword) labelRegPassword.textContent = t.regPassLabel;
+
+    const regPasswordInput = document.getElementById("regPasswordInput");
+    if (regPasswordInput) regPasswordInput.placeholder = t.regPassPlaceholder;
+
+    const labelRegPasswordConfirm = document.getElementById("labelRegPasswordConfirm");
+    if (labelRegPasswordConfirm) labelRegPasswordConfirm.textContent = t.regConfirmPassLabel;
+
+    const regPasswordConfirmInput = document.getElementById("regPasswordConfirmInput");
+    if (regPasswordConfirmInput) regPasswordConfirmInput.placeholder = t.regConfirmPassPlaceholder;
+
+    const reqEmailCodeBtn = document.getElementById("requestEmailCodeBtn");
+    if (reqEmailCodeBtn) reqEmailCodeBtn.textContent = t.requestCodeBtn;
+
+    const labelVerificationCode = document.getElementById("labelVerificationCode");
+    if (labelVerificationCode) labelVerificationCode.textContent = t.codeFromEmailLabel;
+
+    const timerCountdownPrefix = document.getElementById("timerCountdownPrefix");
+    if (timerCountdownPrefix) timerCountdownPrefix.textContent = t.remainingTimePrefix;
+
+    const confirmRegCodeBtn = document.getElementById("confirmRegCodeBtn");
+    if (confirmRegCodeBtn) confirmRegCodeBtn.textContent = t.completeRegBtn;
+
+    const backToRegBtn = document.getElementById("backToRegInputsBtn");
+    if (backToRegBtn) backToRegBtn.textContent = t.changeDataBtn;
+
+    updateUserBadge();
+
+    if (state.currentView === "leaderboard") loadLeaderboard();
+    if (state.currentView === "profile") filterAndRenderProfile();
+    if (state.currentView === "admin") loadAdminData();
 }
 
 function initNavigation() {
@@ -83,8 +723,17 @@ function initNavigation() {
         });
     });
 
-    document.getElementById("logoBtn").addEventListener("click", () => {
+    document.getElementById("logoBtn")?.addEventListener("click", () => {
         switchView("typing");
+    });
+
+    document.getElementById("userBadge")?.addEventListener("click", () => {
+        if (state.currentUser && state.currentUser.userId > 0) {
+            switchView("profile");
+        } else {
+            const modal = document.getElementById("authModal");
+            if (modal) modal.classList.add("active");
+        }
     });
 }
 
@@ -111,25 +760,21 @@ function switchView(viewName) {
 }
 
 function updateUserBadge() {
+    const userBadge = document.getElementById("userBadge");
     const badgeName = document.getElementById("userBadgeName");
-    const badgeRole = document.getElementById("userBadgeRole");
     const authBtn = document.getElementById("authActionBtn");
     const adminLink = document.querySelector(".nav-link.admin-only");
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
-    badgeName.textContent = state.currentUser.username;
-    badgeRole.textContent = state.currentUser.roleDisplayName || (state.currentUser.isAdmin ? "Админ" : "Пользователь");
-
-    if (state.currentUser.userId > 0) {
-        authBtn.textContent = "Выйти";
-        if (state.currentUser.isAdmin) {
-            adminLink.style.display = "inline-block";
-        } else {
-            adminLink.style.display = "none";
-        }
+    if (state.currentUser && state.currentUser.userId > 0) {
+        if (userBadge) userBadge.style.display = "flex";
+        if (badgeName) badgeName.textContent = state.currentUser.username;
+        if (authBtn) authBtn.textContent = t.logoutBtn;
+        if (adminLink) adminLink.style.display = state.currentUser.isAdmin ? "inline-block" : "none";
     } else {
-        authBtn.textContent = "Войти";
-        badgeRole.textContent = "Гость";
-        adminLink.style.display = "none";
+        if (userBadge) userBadge.style.display = "none";
+        if (authBtn) authBtn.textContent = t.loginBtn;
+        if (adminLink) adminLink.style.display = "none";
     }
 }
 
@@ -150,12 +795,13 @@ function initPillControls() {
         });
     });
 
-    document.getElementById("restartBtn").addEventListener("click", () => {
+    document.getElementById("restartBtn")?.addEventListener("click", () => {
         loadDictionaryAndRestart();
     });
 }
 
 async function loadDictionaryAndRestart() {
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
     try {
         const url = `${API_BASE}/api/dictionaries?language=${encodeURIComponent(state.selectedLang)}&difficulty=${encodeURIComponent(state.selectedDiff)}&category=${encodeURIComponent(state.selectedMode)}`;
         const res = await fetch(url);
@@ -165,12 +811,12 @@ async function loadDictionaryAndRestart() {
             state.currentDictionary = dicts[0];
             generateSessionText(dicts[0]);
         } else {
-            state.targetText = "Текст не найден для выбранного режима.";
+            state.targetText = t.dictNotFound;
             state.currentDictionary = null;
             renderTypingArea();
         }
     } catch {
-        state.targetText = "Ошибка соединения с сервером.";
+        state.targetText = t.dictConnError;
         renderTypingArea();
     }
 }
@@ -270,10 +916,20 @@ function renderTypingArea() {
 function initTypingEngine() {
     const area = document.getElementById("typingArea");
 
-    area.addEventListener("click", () => area.focus());
+    area?.addEventListener("click", () => area.focus());
 
     window.addEventListener("keydown", (e) => {
         if (state.currentView !== "typing") return;
+
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+
+        const authModal = document.getElementById("authModal");
+        if (authModal && authModal.classList.contains("active")) return;
+
+        const completeModal = document.getElementById("testCompleteModal");
+        if (completeModal && completeModal.classList.contains("active")) return;
+
         if (state.isCompleted || !state.targetText) return;
 
         if (e.key === "Backspace" && e.ctrlKey) {
@@ -300,7 +956,7 @@ function initTypingEngine() {
         }
     });
 
-    document.getElementById("modalCloseBtn").addEventListener("click", () => {
+    document.getElementById("modalCloseBtn")?.addEventListener("click", () => {
         document.getElementById("testCompleteModal").classList.remove("active");
         loadDictionaryAndRestart();
     });
@@ -346,15 +1002,6 @@ function handleCharacterInput(char) {
 function handleBackspace() {
     if (state.currentIndex <= 0) return;
 
-    if (state.typedHistory.length > 0) {
-        state.typedHistory.pop();
-    }
-    state.telemetry.push({
-        character: "\b",
-        timestampOffsetMs: state.startTime ? (Date.now() - state.startTime) : 0,
-        isCorrect: true
-    });
-
     state.currentIndex--;
     state.charStatuses[state.currentIndex] = "pending";
     updateCharDisplay(state.currentIndex);
@@ -368,7 +1015,7 @@ function handleBackspace() {
 function handleCtrlBackspace() {
     if (state.currentIndex <= 0) return;
 
-    let target = state.currentIndex - 1;
+    let target = state.currentIndex;
     while (target > 0 && state.targetText[target] === " ") {
         target--;
     }
@@ -437,6 +1084,7 @@ async function finishSession() {
 
     const metrics = updateLiveMetrics();
     const consistency = computeConsistency(state.speedHistory);
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
     document.getElementById("modalNetWpm").textContent = metrics.netWpm.toFixed(1) + " WPM";
     document.getElementById("modalAccuracy").textContent = metrics.accuracy.toFixed(1) + "%";
@@ -450,7 +1098,7 @@ async function finishSession() {
     }
 
     if (state.currentUser.userId > 0 && state.currentDictionary) {
-        modalSaveMsg.textContent = "Сохранение результата...";
+        modalSaveMsg.textContent = "...";
         try {
             const body = {
                 userId: state.currentUser.userId,
@@ -470,7 +1118,7 @@ async function finishSession() {
             if (res.ok) {
                 const sessionJson = await res.json();
                 const sessionData = unwrap(sessionJson);
-                modalSaveMsg.textContent = "Результат успешно сохранен в базе данных.";
+                modalSaveMsg.textContent = t.resultSavedSuccess;
 
                 const resultId = sessionData?.resultId || sessionData?.ResultId;
                 if (resultId && state.telemetry.length > 0) {
@@ -484,13 +1132,13 @@ async function finishSession() {
                     }).catch(() => {});
                 }
             } else {
-                modalSaveMsg.textContent = "Ошибка сохранения в БД.";
+                modalSaveMsg.textContent = t.resultSaveError;
             }
         } catch {
-            modalSaveMsg.textContent = "Сетевая ошибка при сохранении.";
+            modalSaveMsg.textContent = t.networkError;
         }
     } else {
-        modalSaveMsg.textContent = "Гостевой сеанс: результат не сохранен в профиль.";
+        modalSaveMsg.textContent = t.guestSaveNotice;
     }
 
     try {
@@ -506,7 +1154,12 @@ async function finishSession() {
             const cmpJson = await cmpRes.json();
             const diff = unwrap(cmpJson);
             if (diff && diffEl) {
-                diffEl.innerHTML = `<strong>Анализ расстояния Левенштейна:</strong> ${diff.distance} операций (Сходство: ${diff.similarityPercentage}%)<br><span style="color:var(--text-muted); font-size:12px;">Замен: ${diff.substitutions} &bull; Вставок: ${diff.insertions} &bull; Удалений: ${diff.deletions}</span>`;
+                const dist = diff.levenshteinDistance !== undefined ? diff.levenshteinDistance : (diff.distance !== undefined ? diff.distance : 0);
+                const sim = diff.similarityPercentage !== undefined ? diff.similarityPercentage : 0;
+                const subs = diff.substitutions !== undefined ? diff.substitutions : 0;
+                const ins = diff.insertions !== undefined ? diff.insertions : 0;
+                const dels = diff.deletions !== undefined ? diff.deletions : 0;
+                diffEl.innerHTML = `<strong>${t.levenshteinTitle}:</strong> ${dist} ${t.operationsCount} (${t.similarity}: ${sim}%)<br><span style="color:var(--text-muted); font-size:12px;">${t.substitutions}: ${subs} &bull; ${t.insertions}: ${ins} &bull; ${t.deletions}: ${dels}</span>`;
                 diffEl.style.display = "block";
             }
         }
@@ -531,21 +1184,30 @@ function initLeaderboardControls() {
     const fLang = document.getElementById("leadFilterLang");
 
     [fMode, fDiff, fLang].forEach(el => {
-        el.addEventListener("change", () => loadLeaderboard());
+        el?.addEventListener("change", () => loadLeaderboard());
     });
 
-    document.getElementById("exportExcelBtn").addEventListener("click", () => {
-        window.location.href = `${API_BASE}/api/reports/leaderboard.xlsx`;
+    document.getElementById("exportExcelBtn")?.addEventListener("click", () => {
+        const mode = document.getElementById("leadFilterMode")?.value || "";
+        const diff = document.getElementById("leadFilterDiff")?.value || "";
+        const lang = document.getElementById("leadFilterLang")?.value || "";
+        const params = new URLSearchParams();
+        if (mode) params.append("category", mode);
+        if (diff) params.append("difficulty", diff);
+        if (lang) params.append("language", lang);
+        window.location.href = `${API_BASE}/api/reports/leaderboard.xlsx?${params.toString()}`;
     });
 }
 
 async function loadLeaderboard() {
-    const mode = document.getElementById("leadFilterMode").value;
-    const diff = document.getElementById("leadFilterDiff").value;
-    const lang = document.getElementById("leadFilterLang").value;
+    const mode = document.getElementById("leadFilterMode")?.value || "";
+    const diff = document.getElementById("leadFilterDiff")?.value || "";
+    const lang = document.getElementById("leadFilterLang")?.value || "";
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
     const tbody = document.getElementById("leaderboardBody");
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px;">Загрузка...</td></tr>`;
+    if (!tbody) return;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px;">${t.leaderboardLoading}</td></tr>`;
 
     try {
         const url = `${API_BASE}/api/leaderboard?category=${encodeURIComponent(mode)}&difficulty=${encodeURIComponent(diff)}&language=${encodeURIComponent(lang)}`;
@@ -554,8 +1216,7 @@ async function loadLeaderboard() {
 
         tbody.innerHTML = "";
         if (!list || list.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">Нет данных для выбранных фильтров.</td></tr>`;
-            loadSpeedDistribution();
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">${t.leaderboardNoData}</td></tr>`;
             return;
         }
 
@@ -564,12 +1225,15 @@ async function loadLeaderboard() {
             const rankClass = rank === 1 ? "rank-1" : (rank === 2 ? "rank-2" : (rank === 3 ? "rank-3" : "rank-other"));
             const tr = document.createElement("tr");
 
+            const modeText = entry.category === "Words" ? t.modeWords : (entry.category === "Text" ? t.modeText : entry.category);
+            const diffText = entry.difficultyLevel === "Beginner" ? t.diffBeginner : (entry.difficultyLevel === "Intermediate" ? t.diffIntermediate : (entry.difficultyLevel === "Advanced" ? t.diffAdvanced : entry.difficultyLevel));
+
             tr.innerHTML = `
                 <td><span class="rank-badge ${rankClass}">#${rank}</span></td>
                 <td><a class="user-link" data-userid="${entry.userId}">${escapeHtml(entry.username)}</a></td>
-                <td>${escapeHtml(entry.modeDisplayName || entry.category || "")}</td>
-                <td>${escapeHtml(entry.difficultyDisplayName || entry.difficultyLevel || "")}</td>
-                <td>${escapeHtml(entry.languageCode || "")}</td>
+                <td>${escapeHtml(modeText || "")}</td>
+                <td>${escapeHtml(diffText || "")}</td>
+                <td>${escapeHtml(formatLanguageCode(entry.languageCode))}</td>
                 <td><strong style="color:var(--accent);">${entry.bestNetWpm.toFixed(1)}</strong></td>
                 <td>${Math.round(entry.bestCpm)}</td>
                 <td style="color:var(--success); font-weight:600;">${entry.bestAccuracy.toFixed(2)}%</td>
@@ -582,56 +1246,9 @@ async function loadLeaderboard() {
 
             tbody.appendChild(tr);
         });
-
-        loadSpeedDistribution();
     } catch {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--error);">Ошибка загрузки таблицы лидеров.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--error);">${t.networkError}</td></tr>`;
     }
-}
-
-async function loadSpeedDistribution() {
-    try {
-        const res = await fetch(`${API_BASE}/api/analytics/speed-distribution`);
-        if (!res.ok) return;
-        const resJson = await res.json();
-        const stats = unwrap(resJson);
-        if (!stats) return;
-
-        const totalEl = document.getElementById("analyticsSessionsTotal");
-        if (totalEl) totalEl.textContent = `Сессий: ${stats.totalSessions}`;
-        const meanEl = document.getElementById("statMeanWpm");
-        if (meanEl) meanEl.textContent = `${stats.mean} WPM`;
-        const medEl = document.getElementById("statMedianWpm");
-        if (medEl) medEl.textContent = `${stats.median} WPM`;
-        const p90El = document.getElementById("statP90Wpm");
-        if (p90El) p90El.textContent = `${stats.p90} WPM`;
-        const p95El = document.getElementById("statP95Wpm");
-        if (p95El) p95El.textContent = `${stats.p95} WPM`;
-
-        const container = document.getElementById("statDistributionBars");
-        if (!container) return;
-        container.innerHTML = "";
-
-        if (!stats.distribution || stats.distribution.length === 0) {
-            container.innerHTML = `<div style="color:var(--text-muted); font-size:13px; text-align:center; padding:10px;">Нет накопленных данных для гистограммы.</div>`;
-            return;
-        }
-
-        const maxCount = Math.max(...stats.distribution.map(d => d.count), 1);
-        stats.distribution.forEach(item => {
-            const pct = Math.round((item.count / maxCount) * 100);
-            const row = document.createElement("div");
-            row.className = "dist-bar-row";
-            row.innerHTML = `
-                <div class="dist-bar-label">${item.range}</div>
-                <div class="dist-bar-track">
-                    <div class="dist-bar-fill" style="width: ${pct}%;"></div>
-                </div>
-                <div class="dist-bar-count">${item.count}</div>
-            `;
-            container.appendChild(row);
-        });
-    } catch {}
 }
 
 function initProfileControls() {
@@ -640,29 +1257,31 @@ function initProfileControls() {
     const fLang = document.getElementById("profFilterLang");
 
     [fMode, fDiff, fLang].forEach(el => {
-        el.addEventListener("change", () => filterAndRenderProfile());
+        el?.addEventListener("change", () => filterAndRenderProfile());
     });
 
-    document.getElementById("profileBackBtn").addEventListener("click", () => {
+    document.getElementById("profileBackBtn")?.addEventListener("click", () => {
         switchView("leaderboard");
     });
 
-    document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+    document.getElementById("deleteAccountBtn")?.addEventListener("click", async () => {
+        const t = I18N[state.uiLang || "ru"] || I18N.ru;
         if (state.currentUser.isAdmin || state.currentUser.username === "admin") {
-            alert("Удаление учетной записи администратора запрещено правилами безопасности системы.");
+            showToast(t.adminDeleteForbidden, "error");
             return;
         }
-        if (!confirm("Вы уверены, что хотите безвозвратно удалить свой аккаунт и всю статистику?")) return;
+        const confirmed = await showConfirm(t.confirmDeleteSelf, t.actionDelete, t.btnCancel);
+        if (!confirmed) return;
         try {
             const res = await fetch(`${API_BASE}/api/users/${state.currentUser.userId}`, { method: "DELETE" });
             if (res.ok) {
-                alert("Аккаунт успешно удален.");
+                showToast(t.accountDeletedSuccess, "success");
                 logout();
             } else {
-                alert("Ошибка удаления аккаунта.");
+                showToast(t.accountDeleteError, "error");
             }
         } catch {
-            alert("Сетевая ошибка при удалении.");
+            showToast(t.networkError, "error");
         }
     });
 }
@@ -672,31 +1291,22 @@ let profileHistoryRaw = [];
 async function loadUserProfile(userId, knownUsername) {
     state.currentView = "profile";
     document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
-    document.querySelectorAll(".nav-link").forEach(link => {
-        link.classList.toggle("active", link.getAttribute("data-view") === "profile");
-    });
-    const targetSection = document.getElementById("profileView");
-    if (targetSection) targetSection.classList.add("active");
+    const pView = document.getElementById("profileView");
+    if (pView) pView.classList.add("active");
+    document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
 
     const uid = parseInt(userId, 10);
     const isSelf = (!uid || isNaN(uid) || uid === state.currentUser?.userId);
     const backBtn = document.getElementById("profileBackBtn");
     const deleteBtn = document.getElementById("deleteAccountBtn");
-    const titleEl = document.getElementById("profileTitle");
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
     if (backBtn) backBtn.style.display = isSelf ? "none" : "inline-block";
     if (deleteBtn) deleteBtn.style.display = (isSelf && uid > 0 && !state.currentUser?.isAdmin && state.currentUser?.username !== "admin") ? "inline-block" : "none";
-    if (titleEl) titleEl.textContent = isSelf ? "Профиль" : `Профиль: ${knownUsername || ""}`;
 
     if (!uid || isNaN(uid) || uid <= 0) {
-        const uName = document.getElementById("profUsername");
-        const uRole = document.getElementById("profRoleBadge");
-        const uEmail = document.getElementById("profEmail");
-        const uReg = document.getElementById("profRegDate");
-        if (uName) uName.textContent = state.currentUser?.username || "Гость";
-        if (uRole) uRole.textContent = state.currentUser?.roleDisplayName || "Гость";
-        if (uEmail) uEmail.textContent = state.currentUser?.email ? `Почта: ${state.currentUser.email}` : "Почта: не указана";
-        if (uReg) uReg.textContent = "Текущий сеанс";
+        state.loadedProfileUser = null;
+        renderProfileUserCard();
         profileHistoryRaw = [];
         filterAndRenderProfile();
         return;
@@ -706,20 +1316,8 @@ async function loadUserProfile(userId, knownUsername) {
         const uRes = await fetch(`${API_BASE}/api/users/${uid}`);
         if (uRes.ok) {
             const uData = unwrap(await uRes.json());
-            if (uData) {
-                const uName = document.getElementById("profUsername");
-                const uRole = document.getElementById("profRoleBadge");
-                const uEmail = document.getElementById("profEmail");
-                const uReg = document.getElementById("profRegDate");
-                if (uName) uName.textContent = uData.username || "";
-                if (uRole) uRole.textContent = uData.roleDisplayName || (uData.isAdmin ? "Админ" : "Пользователь");
-                if (uEmail) uEmail.textContent = uData.email ? `Почта: ${uData.email}` : "Почта: не указана";
-                const regDate = uData.createdAt ? new Date(uData.createdAt).toLocaleDateString("ru-RU") : "—";
-                if (uReg) uReg.textContent = `Дата регистрации: ${regDate}`;
-                if (!isSelf && titleEl) {
-                    titleEl.textContent = `Профиль: ${uData.username}`;
-                }
-            }
+            state.loadedProfileUser = uData;
+            renderProfileUserCard();
         }
 
         const hRes = await fetch(`${API_BASE}/api/users/${uid}/history?limit=100`);
@@ -728,7 +1326,31 @@ async function loadUserProfile(userId, knownUsername) {
         filterAndRenderProfile();
     } catch (err) {
         console.error("Profile load error:", err);
-        alert("Ошибка загрузки данных профиля.");
+        showToast(t.profileLoadError, "error");
+    }
+}
+
+function renderProfileUserCard() {
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
+    const uName = document.getElementById("profUsername");
+    const uRole = document.getElementById("profRoleBadge");
+    const uEmail = document.getElementById("profEmail");
+    const uReg = document.getElementById("profRegDate");
+
+    const u = state.loadedProfileUser;
+    if (!u || !u.userId || u.userId <= 0) {
+        if (uName) uName.textContent = state.currentUser?.username || t.guestRole;
+        if (uRole) uRole.textContent = t.guestRole;
+        if (uEmail) uEmail.textContent = `${t.emailLabel} ${t.emailNotSpecified}`;
+        if (uReg) uReg.textContent = `${t.regDateLabel} —`;
+    } else {
+        if (uName) uName.textContent = u.username;
+        if (uRole) uRole.textContent = u.isAdmin ? t.adminRole : t.userRole;
+        if (uEmail) uEmail.textContent = `${t.emailLabel} ${u.email || t.emailNotSpecified}`;
+        if (uReg) {
+            const dt = new Date(u.createdAt).toLocaleDateString(state.uiLang === "en" ? "en-US" : "ru-RU");
+            uReg.textContent = `${t.regDateLabel} ${dt}`;
+        }
     }
 }
 
@@ -736,6 +1358,7 @@ function filterAndRenderProfile() {
     const fMode = document.getElementById("profFilterMode").value;
     const fDiff = document.getElementById("profFilterDiff").value;
     const fLang = document.getElementById("profFilterLang").value;
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
     const filtered = profileHistoryRaw.filter(r => {
         const matchMode = (r.modeDisplayName === (fMode === "Words" ? "Слова" : "Текст")) || (r.category === fMode);
@@ -751,7 +1374,7 @@ function filterAndRenderProfile() {
         document.getElementById("profAvgWpm").textContent = "0 WPM";
         document.getElementById("profAvgAcc").textContent = "0%";
         document.getElementById("profTotalTests").textContent = "0";
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">Нет результатов для выбранного режима.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--text-muted);">${t.profNoHistory}</td></tr>`;
         renderEmptyCharts();
         return;
     }
@@ -765,12 +1388,15 @@ function filterAndRenderProfile() {
 
     filtered.forEach(r => {
         const tr = document.createElement("tr");
-        const dt = new Date(r.createdAt).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const dt = new Date(r.createdAt).toLocaleString(state.uiLang === "en" ? "en-US" : "ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const modeText = r.category === "Words" ? t.modeWords : (r.category === "Text" ? t.modeText : r.category);
+        const diffText = r.difficultyLevel === "Beginner" ? t.diffBeginner : (r.difficultyLevel === "Intermediate" ? t.diffIntermediate : (r.difficultyLevel === "Advanced" ? t.diffAdvanced : r.difficultyLevel));
+
         tr.innerHTML = `
             <td>${dt}</td>
-            <td>${escapeHtml(r.modeDisplayName || r.category || "")}</td>
-            <td>${escapeHtml(r.difficultyDisplayName || r.difficultyLevel || "")}</td>
-            <td>${escapeHtml(r.languageCode || "")}</td>
+            <td>${escapeHtml(modeText || "")}</td>
+            <td>${escapeHtml(diffText || "")}</td>
+            <td>${escapeHtml(formatLanguageCode(r.languageCode))}</td>
             <td><strong style="color:var(--accent);">${r.netWpm.toFixed(1)}</strong></td>
             <td>${Math.round(r.cpm)}</td>
             <td style="color:var(--success); font-weight:600;">${r.accuracy.toFixed(2)}%</td>
@@ -784,8 +1410,9 @@ function filterAndRenderProfile() {
 }
 
 function renderEmptyCharts() {
-    document.getElementById("speedChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="12">Недостаточно данных для графика</text>`;
-    document.getElementById("accuracyChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="12">Недостаточно данных для графика</text>`;
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
+    document.getElementById("speedChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="12">${t.chartNoData}</text>`;
+    document.getElementById("accuracyChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="12">${t.chartNoData}</text>`;
 }
 
 function renderSvgTrendCharts(results) {
@@ -801,45 +1428,46 @@ function renderSvgTrendCharts(results) {
 
 function drawSvgChart(svgId, values, color, unit, customMin = null, customMax = null) {
     const svg = document.getElementById(svgId);
-    const w = 500, h = 200, padL = 40, padR = 20, padT = 20, padB = 30;
-    const plotW = w - padL - padR;
-    const plotH = h - padT - padB;
+    if (!svg || values.length === 0) return;
 
-    let min = customMin !== null ? customMin : Math.min(...values);
-    let max = customMax !== null ? customMax : Math.max(...values);
-    if (min === max) { min = 0; max = max * 1.2 || 100; }
+    const w = 500;
+    const h = 200;
+    const pad = 35;
+
+    const minVal = customMin !== null ? customMin : Math.max(0, Math.floor(Math.min(...values) * 0.9));
+    const maxVal = customMax !== null ? customMax : Math.ceil(Math.max(...values) * 1.1);
+    const range = (maxVal - minVal) || 1;
 
     const points = values.map((val, idx) => {
-        const x = padL + (idx * plotW / (values.length - 1));
-        const normY = (val - min) / (max - min);
-        const y = (h - padB) - (normY * plotH);
+        const x = pad + (idx / (values.length - 1)) * (w - pad * 2);
+        const y = (h - pad) - ((val - minVal) / range) * (h - pad * 2);
         return { x, y, val };
     });
 
     const ptsStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-    const areaStr = `${padL},${h - padB} ${ptsStr} ${padL + plotW},${h - padB}`;
+    const areaStr = `${points[0].x},${h - pad} ${ptsStr} ${points[points.length - 1].x},${h - pad}`;
 
     let svgHtml = `
         <defs>
-            <linearGradient id="grad-${svgId}" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="grad-${svgId}" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stop-color="${color}" stop-opacity="0.35"/>
                 <stop offset="100%" stop-color="${color}" stop-opacity="0.0"/>
             </linearGradient>
         </defs>
-        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="var(--border)" stroke-dasharray="3 3"/>
-        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border)"/>
-        <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(max)}${unit}</text>
-        <text x="${padL - 6}" y="${h - padB}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(min)}${unit}</text>
+        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="var(--border)" stroke-dasharray="3,3"/>
+        <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="var(--border)" stroke-dasharray="3,3"/>
+        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="var(--border)"/>
+        <text x="${pad - 8}" y="${pad + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(maxVal)}</text>
+        <text x="${pad - 8}" y="${h - pad}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(minVal)}</text>
         <polygon points="${areaStr}" fill="url(#grad-${svgId})"/>
-        <polyline points="${ptsStr}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="${ptsStr}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     `;
 
-    points.forEach((p, idx) => {
+    points.forEach(p => {
         svgHtml += `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${color}">
-                <title>Тест #${idx + 1}: ${p.val.toFixed(1)} ${unit}</title>
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${color}" stroke="var(--surface)" stroke-width="1.5">
+                <title>${p.val.toFixed(1)} ${unit}</title>
             </circle>
-            <text x="${p.x.toFixed(1)}" y="${(p.y - 8).toFixed(1)}" text-anchor="middle" fill="${color}" font-size="10" font-weight="700">${Math.round(p.val)}</text>
         `;
     });
 
@@ -858,15 +1486,16 @@ function initAdminControls() {
         });
     });
 
-    document.getElementById("addDictBtn").addEventListener("click", async () => {
+    document.getElementById("addDictBtn")?.addEventListener("click", async () => {
         const title = document.getElementById("newDictTitle").value.trim();
         const category = document.getElementById("newDictCategory").value;
         const language = document.getElementById("newDictLang").value;
         const difficulty = document.getElementById("newDictDiff").value;
         const content = document.getElementById("newDictContent").value.trim();
+        const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
         if (!title || !content) {
-            alert("Заполните название и текст словаря.");
+            showToast(t.dictFillFields, "error");
             return;
         }
 
@@ -886,44 +1515,46 @@ function initAdminControls() {
             });
 
             if (res.ok) {
-                alert("Словарь успешно добавлен!");
+                showToast(t.dictAddedSuccess, "success");
                 document.getElementById("newDictTitle").value = "";
                 document.getElementById("newDictContent").value = "";
                 loadAdminData();
             } else {
-                alert("Ошибка сохранения словаря.");
+                showToast(t.dictSaveError, "error");
             }
         } catch {
-            alert("Сетевая ошибка при добавлении словаря.");
+            showToast(t.networkError, "error");
         }
     });
 }
 
 async function loadAdminData() {
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
     try {
         const uRes = await fetch(`${API_BASE}/api/users`);
         const users = unwrap(await uRes.json());
         const uBody = document.getElementById("adminUsersBody");
+        if (!uBody) return;
         uBody.innerHTML = "";
 
         users.forEach(u => {
             const tr = document.createElement("tr");
-            const regDate = new Date(u.createdAt).toLocaleDateString("ru-RU");
-            const statusText = u.isActive ? "Активен" : "Заблокирован";
-            const blockActionText = u.isActive ? "Блок" : "Разблок";
+            const regDate = new Date(u.createdAt).toLocaleDateString(state.uiLang === "en" ? "en-US" : "ru-RU");
+            const statusText = u.isActive ? t.statusActive : t.statusBlocked;
+            const blockActionText = u.isActive ? t.actionBlock : t.actionUnblock;
             const isTargetAdmin = u.isAdmin || u.username === "admin";
-            const delBtnHtml = isTargetAdmin ? "" : `<button class="btn btn-danger-outline btn-sm del-btn">Удалить</button>`;
+            const delBtnHtml = isTargetAdmin ? "" : `<button class="btn btn-danger-outline btn-sm del-btn">${t.actionDelete}</button>`;
 
             tr.innerHTML = `
                 <td>${u.userId}</td>
                 <td><strong>${escapeHtml(u.username)}</strong></td>
                 <td>${escapeHtml(u.email)}</td>
-                <td><span class="badge-role">${escapeHtml(u.roleDisplayName || (u.isAdmin ? "Админ" : "Пользователь"))}</span></td>
+                <td><span class="badge-role">${escapeHtml(u.isAdmin ? t.adminRole : t.userRole)}</span></td>
                 <td>${statusText}</td>
                 <td>${regDate}</td>
                 <td>
-                    <button class="btn btn-secondary btn-sm prof-btn" style="margin-right:4px;">Профиль</button>
-                    <button class="btn btn-secondary btn-sm admin-btn" style="margin-right:4px;">Админ</button>
+                    <button class="btn btn-secondary btn-sm prof-btn" style="margin-right:4px;">${t.actionProfile}</button>
+                    <button class="btn btn-secondary btn-sm admin-btn" style="margin-right:4px;">${t.actionAdmin}</button>
                     <button class="btn btn-secondary btn-sm status-btn" style="margin-right:4px;">${blockActionText}</button>
                     ${delBtnHtml}
                 </td>
@@ -936,22 +1567,24 @@ async function loadAdminData() {
             tr.querySelector(".admin-btn").addEventListener("click", async () => {
                 const res = await fetch(`${API_BASE}/api/users/${u.userId}/toggle-admin`, { method: "PUT" });
                 if (res.ok) loadAdminData();
-                else alert("Ошибка изменения прав администратора.");
+                else showToast(t.adminRightsError, "error");
             });
 
             tr.querySelector(".status-btn").addEventListener("click", async () => {
                 const res = await fetch(`${API_BASE}/api/users/${u.userId}/toggle-status`, { method: "PUT" });
                 if (res.ok) loadAdminData();
-                else alert("Ошибка изменения статуса блокировки.");
+                else showToast(t.statusChangeError, "error");
             });
 
             const delBtn = tr.querySelector(".del-btn");
             if (delBtn) {
                 delBtn.addEventListener("click", async () => {
-                    if (!confirm(`Удалить пользователя «${u.username}» и все его тесты?`)) return;
+                    const confirmMsg = t.confirmDeleteUser.replace("{0}", u.username);
+                    const confirmed = await showConfirm(confirmMsg, t.actionDelete, t.btnCancel);
+                    if (!confirmed) return;
                     const res = await fetch(`${API_BASE}/api/users/${u.userId}`, { method: "DELETE" });
                     if (res.ok) loadAdminData();
-                    else alert("Ошибка удаления пользователя.");
+                    else showToast(t.userDeleteError, "error");
                 });
             }
 
@@ -961,23 +1594,27 @@ async function loadAdminData() {
         const dRes = await fetch(`${API_BASE}/api/dictionaries/admin`);
         const dicts = unwrap(await dRes.json());
         const dBody = document.getElementById("adminDictsBody");
+        if (!dBody) return;
         dBody.innerHTML = "";
 
         dicts.forEach(d => {
             const tr = document.createElement("tr");
+            const modeText = d.category === "Words" ? t.modeWords : (d.category === "Text" ? t.modeText : d.category);
+            const diffText = d.difficultyLevel === "Beginner" ? t.diffBeginner : (d.difficultyLevel === "Intermediate" ? t.diffIntermediate : (d.difficultyLevel === "Advanced" ? t.diffAdvanced : d.difficultyLevel));
+
             tr.innerHTML = `
                 <td>${d.dictionaryId}</td>
                 <td>${escapeHtml(d.title)}</td>
-                <td>${escapeHtml(d.category || "Words")}</td>
-                <td>${escapeHtml(d.languageCode)}</td>
-                <td>${escapeHtml(d.difficultyLevel)}</td>
+                <td>${escapeHtml(modeText || "Words")}</td>
+                <td>${escapeHtml(formatLanguageCode(d.languageCode))}</td>
+                <td>${escapeHtml(diffText)}</td>
                 <td>${d.symbolCount}</td>
-                <td>${d.isActive ? "Активен" : "Отключен"}</td>
+                <td>${d.isActive ? t.statusActive : t.statusBlocked}</td>
             `;
             dBody.appendChild(tr);
         });
     } catch {
-        alert("Ошибка загрузки данных админ-панели.");
+        showToast(t.adminLoadError, "error");
     }
 }
 
@@ -990,9 +1627,10 @@ function initAuthModal() {
     const formLogin = document.getElementById("loginFormContainer");
     const formRegister = document.getElementById("registerFormContainer");
     const errEl = document.getElementById("authErrorMsg");
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
-    authBtn.addEventListener("click", () => {
-        if (state.currentUser.userId > 0) {
+    authBtn?.addEventListener("click", () => {
+        if (state.currentUser && state.currentUser.userId > 0) {
             logout();
         } else {
             modal.classList.add("active");
@@ -1000,9 +1638,9 @@ function initAuthModal() {
         }
     });
 
-    closeBtn.addEventListener("click", () => modal.classList.remove("active"));
+    closeBtn?.addEventListener("click", () => modal.classList.remove("active"));
 
-    tabLogin.addEventListener("click", () => {
+    tabLogin?.addEventListener("click", () => {
         tabLogin.classList.add("active");
         tabRegister.classList.remove("active");
         formLogin.classList.add("active");
@@ -1010,7 +1648,7 @@ function initAuthModal() {
         errEl.style.display = "none";
     });
 
-    tabRegister.addEventListener("click", () => {
+    tabRegister?.addEventListener("click", () => {
         tabRegister.classList.add("active");
         tabLogin.classList.remove("active");
         formRegister.classList.add("active");
@@ -1018,11 +1656,12 @@ function initAuthModal() {
         errEl.style.display = "none";
     });
 
-    document.getElementById("submitLoginBtn").addEventListener("click", async () => {
+    document.getElementById("submitLoginBtn")?.addEventListener("click", async () => {
+        const curT = I18N[state.uiLang || "ru"] || I18N.ru;
         const login = document.getElementById("loginInput").value.trim();
         const pass = document.getElementById("loginPasswordInput").value;
         if (!login || !pass) {
-            showAuthError("Заполните логин и пароль.");
+            showAuthError(curT.authFillLoginPass);
             return;
         }
 
@@ -1039,40 +1678,43 @@ function initAuthModal() {
                 localStorage.setItem("tt_user", JSON.stringify(u));
                 updateUserBadge();
                 modal.classList.remove("active");
+                switchView("typing");
                 loadDictionaryAndRestart();
             } else {
                 const err = await res.json();
-                showAuthError(err.message || "Неверный логин или пароль.");
+                showAuthError(err.message || curT.authFillLoginPass);
             }
         } catch {
-            showAuthError("Ошибка сервера при авторизации.");
+            showAuthError(curT.networkError);
         }
     });
 
-    document.getElementById("guestLoginBtn").addEventListener("click", () => {
+    document.getElementById("guestLoginBtn")?.addEventListener("click", () => {
         state.currentUser = { userId: 0, username: "Гость", roleDisplayName: "Гость", isAdmin: false };
         localStorage.removeItem("tt_user");
         updateUserBadge();
         modal.classList.remove("active");
+        switchView("typing");
         loadDictionaryAndRestart();
     });
 
-    document.getElementById("requestEmailCodeBtn").addEventListener("click", async () => {
+    document.getElementById("requestEmailCodeBtn")?.addEventListener("click", async () => {
+        const curT = I18N[state.uiLang || "ru"] || I18N.ru;
         const username = document.getElementById("regUsernameInput").value.trim();
         const email = document.getElementById("regEmailInput").value.trim();
         const pass = document.getElementById("regPasswordInput").value;
         const pass2 = document.getElementById("regPasswordConfirmInput").value;
 
         if (!username || !email || !pass) {
-            showAuthError("Заполните все обязательные поля.");
+            showAuthError(curT.authRequiredFields);
             return;
         }
         if (pass.length < 6) {
-            showAuthError("Пароль должен содержать минимум 6 символов.");
+            showAuthError(curT.authMinPass);
             return;
         }
         if (pass !== pass2) {
-            showAuthError("Введенные пароли не совпадают.");
+            showAuthError(curT.authPassMismatch);
             return;
         }
 
@@ -1086,29 +1728,35 @@ function initAuthModal() {
 
             if (res.ok) {
                 state.regPendingData = { username, email, password: pass };
-                document.getElementById("codeTargetEmail").textContent = email;
+                const notice = document.getElementById("codeSentNotice");
+                if (notice) {
+                    notice.innerHTML = curT.codeSentTo.replace("{0}", `<strong id="codeTargetEmail">${escapeHtml(email)}</strong>`);
+                } else {
+                    document.getElementById("codeTargetEmail").textContent = email;
+                }
                 document.getElementById("regStepInputs").style.display = "none";
                 document.getElementById("regStepCode").style.display = "block";
                 startRegTimer(300);
             } else {
                 const err = await res.json();
-                showAuthError(err.message || "Ошибка отправки кода.");
+                showAuthError(err.message || curT.networkError);
             }
         } catch {
-            showAuthError("Сетевая ошибка при отправке кода подтверждения.");
+            showAuthError(curT.networkError);
         }
     });
 
-    document.getElementById("backToRegInputsBtn").addEventListener("click", () => {
+    document.getElementById("backToRegInputsBtn")?.addEventListener("click", () => {
         clearInterval(state.regTimerInterval);
         document.getElementById("regStepInputs").style.display = "block";
         document.getElementById("regStepCode").style.display = "none";
     });
 
-    document.getElementById("confirmRegCodeBtn").addEventListener("click", async () => {
+    document.getElementById("confirmRegCodeBtn")?.addEventListener("click", async () => {
+        const curT = I18N[state.uiLang || "ru"] || I18N.ru;
         const code = document.getElementById("verificationCodeInput").value.trim();
         if (!code || code.length !== 6) {
-            showAuthError("Введите 6-значный проверочный код.");
+            showAuthError(curT.authEnterCode);
             return;
         }
 
@@ -1121,7 +1769,7 @@ function initAuthModal() {
 
             if (!vRes.ok) {
                 const vErr = await vRes.json();
-                showAuthError(vErr.message || "Неверный проверочный код.");
+                showAuthError(vErr.message || curT.authEnterCode);
                 return;
             }
 
@@ -1138,14 +1786,15 @@ function initAuthModal() {
                 updateUserBadge();
                 clearInterval(state.regTimerInterval);
                 modal.classList.remove("active");
-                alert("Регистрация успешно завершена! Добро пожаловать.");
+                showToast(curT.regSuccess, "success");
+                switchView("typing");
                 loadDictionaryAndRestart();
             } else {
                 const regErr = await regRes.json();
-                showAuthError(regErr.message || "Ошибка завершения регистрации.");
+                showAuthError(regErr.message || curT.networkError);
             }
         } catch {
-            showAuthError("Сетевая ошибка при регистрации.");
+            showAuthError(curT.networkError);
         }
     });
 }
@@ -1159,8 +1808,8 @@ function startRegTimer(seconds) {
         state.regTimerSeconds--;
         if (state.regTimerSeconds <= 0) {
             clearInterval(state.regTimerInterval);
-            document.getElementById("codeTimerDisplay").textContent = "Истек";
-            showAuthError("Срок действия кода истек. Запросите новый код.");
+            document.getElementById("codeTimerDisplay").textContent = "00:00";
+            showAuthError(I18N[state.uiLang || "ru"]?.networkError || "Code expired");
         } else {
             updateTimerDisplay();
         }
@@ -1175,6 +1824,7 @@ function updateTimerDisplay() {
 
 function showAuthError(msg) {
     const errEl = document.getElementById("authErrorMsg");
+    if (!errEl) return;
     errEl.textContent = msg;
     errEl.style.display = "block";
 }
@@ -1196,49 +1846,3 @@ function escapeHtml(text) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
 }
-
-function initTrieSearch() {
-    const input = document.getElementById("triePrefixInput");
-    const container = document.getElementById("trieResultsContainer");
-    if (!input || !container) return;
-
-    let debounceTimer = null;
-    input.addEventListener("input", () => {
-        clearTimeout(debounceTimer);
-        const prefix = input.value.trim();
-        if (prefix.length === 0) {
-            container.style.display = "none";
-            container.innerHTML = "";
-            return;
-        }
-
-        debounceTimer = setTimeout(async () => {
-            try {
-                const res = await fetch(`${API_BASE}/api/dictionaries/search-prefix?prefix=${encodeURIComponent(prefix)}&limit=12`);
-                if (res.ok) {
-                    const resJson = await res.json();
-                    const words = unwrap(resJson);
-                    container.innerHTML = "";
-                    if (words && words.length > 0) {
-                        words.forEach(word => {
-                            const tag = document.createElement("span");
-                            tag.className = "trie-word-tag";
-                            tag.textContent = word;
-                            tag.title = "Выбрать для тренировки";
-                            tag.addEventListener("click", () => {
-                                state.targetText = word;
-                                resetSession();
-                            });
-                            container.appendChild(tag);
-                        });
-                        container.style.display = "flex";
-                    } else {
-                        container.innerHTML = `<span style="color:var(--text-muted); font-size:12px;">Слов с префиксом «${escapeHtml(prefix)}» не найдено в префиксном дереве</span>`;
-                        container.style.display = "block";
-                    }
-                }
-            } catch {}
-        }, 180);
-    });
-}
-

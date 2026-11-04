@@ -135,11 +135,6 @@ app.Lifetime.ApplicationStarted.Register(() =>
     }
 });
 
-app.Lifetime.ApplicationStopping.Register(() =>
-{
-    StopSqlService("MSSQL$SQLEXPRESS");
-});
-
 try
 {
     app.Run();
@@ -178,27 +173,6 @@ static void StartSqlService(string serviceName)
         };
         using var process = Process.Start(psi);
         process?.WaitForExit(20000);
-    }
-    catch
-    {
-    }
-}
-
-static void StopSqlService(string serviceName)
-{
-    try
-    {
-        var psi = new ProcessStartInfo
-        {
-            FileName = "net.exe",
-            Arguments = $"stop \"{serviceName}\" /y",
-            CreateNoWindow = true,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-        using var process = Process.Start(psi);
-        process?.WaitForExit(15000);
     }
     catch
     {

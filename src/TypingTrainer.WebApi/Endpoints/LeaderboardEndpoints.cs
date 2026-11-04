@@ -79,17 +79,48 @@ public static class LeaderboardEndpoints
         });
 
         group.MapGet("/reports/leaderboard.xlsx", async (
+            [FromQuery] string? category,
+            [FromQuery] string? difficulty,
+            [FromQuery] string? language,
             ITypingResultRepository resultRepo,
             IExcelReportService excelReportService,
+            IAlgorithmService algorithmService,
             CancellationToken ct) =>
         {
             await ExcelExportSemaphore.WaitAsync(ct);
             try
             {
-                var entries = await resultRepo.GetLeaderboardAsync(null, ct);
+                var all = await resultRepo.GetLeaderboardAsync(null, ct);
+                var filtered = all.AsEnumerable();
+
+                if (!string.IsNullOrWhiteSpace(category))
+                {
+                    filtered = filtered.Where(e => string.Equals(e.ModeDisplayName, category, StringComparison.OrdinalIgnoreCase) ||
+                                                   string.Equals(e.Category, category, StringComparison.OrdinalIgnoreCase));
+                }
+
+                if (!string.IsNullOrWhiteSpace(difficulty))
+                {
+                    filtered = filtered.Where(e => string.Equals(e.DifficultyDisplayName, difficulty, StringComparison.OrdinalIgnoreCase) ||
+                                                   string.Equals(e.DifficultyLevel, difficulty, StringComparison.OrdinalIgnoreCase));
+                }
+
+                if (!string.IsNullOrWhiteSpace(language))
+                {
+                    filtered = filtered.Where(e => string.Equals(e.LanguageCode, language, StringComparison.OrdinalIgnoreCase));
+                }
+
+                var list = filtered.ToList();
+                algorithmService.QuickSort(list, new LeaderboardComparer());
+
+                for (var i = 0; i < list.Count; i++)
+                {
+                    list[i].Rank = i + 1;
+                }
+
                 var tempPath = Path.Combine(Path.GetTempPath(), $"Leaderboard_{Guid.NewGuid():N}.xlsx");
 
-                await excelReportService.ExportLeaderboardToExcelAsync(entries, tempPath);
+                await excelReportService.ExportLeaderboardToExcelAsync(list, tempPath);
                 var bytes = await File.ReadAllBytesAsync(tempPath, ct);
 
                 try

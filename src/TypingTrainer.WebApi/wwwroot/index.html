@@ -15,17 +15,34 @@
                 <span class="logo-text">TypingTrainer</span>
             </button>
             <nav class="nav-links">
-                <button class="nav-link active" data-view="typing">Тренировка</button>
-                <button class="nav-link" data-view="leaderboard">Таблица лидеров</button>
-                <button class="nav-link" data-view="profile">Профиль</button>
-                <button class="nav-link admin-only" data-view="admin" style="display:none;">Панель админа</button>
+                <button id="navTypingBtn" class="nav-link active" data-view="typing">Тренировка</button>
+                <button id="navLeaderboardBtn" class="nav-link" data-view="leaderboard">Таблица лидеров</button>
+                <button id="navAdminBtn" class="nav-link admin-only" data-view="admin" style="display:none;">Панель админа</button>
             </nav>
         </div>
         <div class="nav-right">
-            <button id="themeToggleBtn" class="icon-btn" title="Переключить тему">☀️</button>
-            <div id="userBadge" class="user-badge">
-                <span id="userBadgeName">Гость</span>
-                <span id="userBadgeRole" class="badge-role">Гость</span>
+            <button id="themeToggleBtn" class="icon-btn theme-toggle-btn" title="Переключить тему" aria-label="Переключить тему">
+                <svg id="themeIconSun" class="theme-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg id="themeIconMoon" class="theme-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            <div class="ui-lang-switch">
+                <button id="uiLangRuBtn" class="ui-lang-btn active" title="Русский интерфейс">RU</button>
+                <button id="uiLangEnBtn" class="ui-lang-btn" title="English interface">EN</button>
+            </div>
+            <div id="userBadge" class="user-badge clickable-badge" title="Открыть профиль" tabindex="0" style="display:none;">
+                <span id="userBadgeName"></span>
             </div>
             <button id="authActionBtn" class="btn btn-secondary">Войти</button>
         </div>
@@ -83,14 +100,6 @@
                     <div id="typingProgressBar" class="progress-bar-fill" style="width: 0%;"></div>
                 </div>
             </div>
-
-            <div class="trie-search-card">
-                <div class="trie-search-input-wrap">
-                    <span class="trie-icon">🔍</span>
-                    <input id="triePrefixInput" type="text" class="form-input trie-input" placeholder="Префиксный поиск слов по словарю (Prefix Tree / Trie)...">
-                </div>
-                <div id="trieResultsContainer" class="trie-results-list" style="display:none;"></div>
-            </div>
         </section>
 
         <section id="leaderboardView" class="view-section">
@@ -115,8 +124,8 @@
                     <div class="filter-item">
                         <span>Язык:</span>
                         <select id="leadFilterLang" class="form-select">
-                            <option value="ru-RU" selected>ru-RU</option>
-                            <option value="en-US">en-US</option>
+                            <option value="ru-RU" selected>RU</option>
+                            <option value="en-US">EN</option>
                         </select>
                     </div>
                     <button id="exportExcelBtn" class="btn btn-accent">Экспорт в Excel</button>
@@ -142,38 +151,12 @@
                     </tbody>
                 </table>
             </div>
-
-            <div class="card analytics-card" style="margin-top: 24px;">
-                <div class="analytics-header">
-                    <h3>Статистика распределения скорости (LINQ & Медиана)</h3>
-                    <span id="analyticsSessionsTotal" class="badge-role">Сессий: 0</span>
-                </div>
-                <div class="metrics-grid" style="margin-top: 14px;">
-                    <div class="metric-card">
-                        <div class="metric-label">Средняя (Mean)</div>
-                        <div id="statMeanWpm" class="metric-value accent">0.0</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-label">Медиана (Median)</div>
-                        <div id="statMedianWpm" class="metric-value primary">0.0</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-label">90-й перцентиль (P90)</div>
-                        <div id="statP90Wpm" class="metric-value success">0.0</div>
-                    </div>
-                    <div class="metric-card">
-                        <div class="metric-label">95-й перцентиль (P95)</div>
-                        <div id="statP95Wpm" class="metric-value error">0.0</div>
-                    </div>
-                </div>
-                <div id="statDistributionBars" class="distribution-bars-container" style="margin-top: 16px;"></div>
-            </div>
         </section>
 
         <section id="profileView" class="view-section">
             <div class="profile-header-bar">
                 <button id="profileBackBtn" class="btn btn-secondary" style="display:none;">Назад</button>
-                <h2 id="profileTitle">Профиль</h2>
+                <span id="profileTitle" style="display:none;"></span>
                 <button id="deleteAccountBtn" class="btn btn-danger-outline" style="display:none;">Удалить аккаунт</button>
             </div>
 
@@ -196,8 +179,8 @@
                 <div class="filter-item">
                     <span>Язык:</span>
                     <select id="profFilterLang" class="form-select">
-                        <option value="ru-RU" selected>ru-RU</option>
-                        <option value="en-US">en-US</option>
+                        <option value="ru-RU" selected>RU</option>
+                        <option value="en-US">EN</option>
                     </select>
                 </div>
             </div>
@@ -226,22 +209,22 @@
             </div>
 
             <div id="profileChartsContainer" class="charts-card">
-                <h3>Графики</h3>
+                <h3 id="profChartsTitle">Графики</h3>
                 <div class="charts-grid">
                     <div class="chart-box">
-                        <div class="chart-title">Скорость (WPM)</div>
+                        <div id="profSpeedChartTitle" class="chart-title">Скорость (WPM)</div>
                         <svg id="speedChartSvg" class="trend-chart" viewBox="0 0 500 200"></svg>
                     </div>
                     <div class="chart-box">
-                        <div class="chart-title">Точность (%)</div>
+                        <div id="profAccChartTitle" class="chart-title">Точность (%)</div>
                         <svg id="accuracyChartSvg" class="trend-chart" viewBox="0 0 500 200"></svg>
                     </div>
                 </div>
             </div>
 
             <div class="table-container">
-                <h3 style="margin-bottom: 12px;">История тестов</h3>
-                <table class="data-table">
+                <h3 id="profHistTitle" style="margin-bottom: 12px;">История тестов</h3>
+                <table id="profileHistoryTable" class="data-table">
                     <thead>
                         <tr>
                             <th>Дата и время</th>
@@ -272,7 +255,7 @@
 
             <div id="adminTabUsers" class="admin-tab-content active">
                 <div class="table-container">
-                    <table class="data-table">
+                    <table id="adminUsersTable" class="data-table">
                         <thead>
                             <tr>
                                 <th style="width: 50px;">ID</th>
@@ -292,16 +275,16 @@
 
             <div id="adminTabDictionaries" class="admin-tab-content">
                 <div class="card add-dict-card">
-                    <h3>Добавить новый словарь</h3>
+                    <h3 id="addDictFormTitle">Добавить новый словарь</h3>
                     <div class="form-row">
                         <input id="newDictTitle" type="text" class="form-input" placeholder="Название словаря" style="flex:2;">
                         <select id="newDictCategory" class="form-select" style="flex:1;">
-                            <option value="Words">Слова (Words)</option>
-                            <option value="Text">Текст (Text)</option>
+                            <option value="Words">Слова</option>
+                            <option value="Text">Текст</option>
                         </select>
                         <select id="newDictLang" class="form-select" style="flex:1;">
-                            <option value="ru-RU">ru-RU</option>
-                            <option value="en-US">en-US</option>
+                            <option value="ru-RU">RU</option>
+                            <option value="en-US">EN</option>
                         </select>
                         <select id="newDictDiff" class="form-select" style="flex:1;">
                             <option value="Beginner">Начинающий</option>
@@ -314,8 +297,8 @@
                 </div>
 
                 <div class="table-container" style="margin-top: 18px;">
-                    <h3>Существующие словари</h3>
-                    <table class="data-table">
+                    <h3 id="adminDictsTitle">Существующие словари</h3>
+                    <table id="adminDictsTable" class="data-table">
                         <thead>
                             <tr>
                                 <th style="width: 50px;">ID</th>
@@ -337,18 +320,18 @@
 
     <div id="testCompleteModal" class="modal-overlay">
         <div class="modal-card">
-            <h2 class="modal-title">Тест завершен</h2>
+            <h2 id="modalTestCompleteTitle" class="modal-title">Тест завершен</h2>
             <div class="modal-stats-grid">
                 <div class="modal-stat-row">
-                    <span>Чистая скорость:</span>
+                    <span id="modalNetWpmLabel">Чистая скорость:</span>
                     <strong id="modalNetWpm" class="accent">0.0 WPM</strong>
                 </div>
                 <div class="modal-stat-row">
-                    <span>Точность:</span>
+                    <span id="modalAccuracyLabel">Точность:</span>
                     <strong id="modalAccuracy" class="success">0.0%</strong>
                 </div>
                 <div class="modal-stat-row">
-                    <span>Стабильность ритма:</span>
+                    <span id="modalConsistencyLabel">Стабильность ритма:</span>
                     <strong id="modalConsistency" class="primary">0.0%</strong>
                 </div>
             </div>
@@ -367,11 +350,11 @@
 
             <div id="loginFormContainer" class="auth-form-container active">
                 <div class="form-group">
-                    <label>Логин или Email:</label>
+                    <label id="labelLoginOrEmail">Логин или Email:</label>
                     <input id="loginInput" type="text" class="form-input" placeholder="Логин или почта">
                 </div>
                 <div class="form-group">
-                    <label>Пароль:</label>
+                    <label id="labelLoginPassword">Пароль:</label>
                     <input id="loginPasswordInput" type="password" class="form-input" placeholder="Пароль">
                 </div>
                 <button id="submitLoginBtn" class="btn btn-accent full-width">Войти</button>
@@ -381,31 +364,31 @@
             <div id="registerFormContainer" class="auth-form-container">
                 <div id="regStepInputs">
                     <div class="form-group">
-                        <label>Имя пользователя (логин):</label>
+                        <label id="labelRegUsername">Имя пользователя (логин):</label>
                         <input id="regUsernameInput" type="text" class="form-input" placeholder="Логин">
                     </div>
                     <div class="form-group">
-                        <label>Электронная почта (Email):</label>
+                        <label id="labelRegEmail">Электронная почта (Email):</label>
                         <input id="regEmailInput" type="email" class="form-input" placeholder="mail@example.com">
                     </div>
                     <div class="form-group">
-                        <label>Пароль:</label>
+                        <label id="labelRegPassword">Пароль:</label>
                         <input id="regPasswordInput" type="password" class="form-input" placeholder="Минимум 6 символов">
                     </div>
                     <div class="form-group">
-                        <label>Повторите пароль:</label>
+                        <label id="labelRegPasswordConfirm">Повторите пароль:</label>
                         <input id="regPasswordConfirmInput" type="password" class="form-input" placeholder="Повторите пароль">
                     </div>
                     <button id="requestEmailCodeBtn" class="btn btn-accent full-width">Получить код подтверждения</button>
                 </div>
 
                 <div id="regStepCode" style="display:none; margin-top: 14px;">
-                    <p class="code-info-text">Код отправлен на <strong id="codeTargetEmail"></strong>. Действителен 5 минут.</p>
+                    <p id="codeSentNotice" class="code-info-text">Код отправлен на <strong id="codeTargetEmail"></strong>. Действителен 5 минут.</p>
                     <div class="form-group">
-                        <label>Код из письма:</label>
-                        <input id="verificationCodeInput" type="text" maxlength="6" class="form-input code-input" placeholder="6 цифр">
+                        <label id="labelVerificationCode">Код из письма:</label>
+                        <input id="verificationCodeInput" type="text" maxlength="6" class="form-input code-input">
                     </div>
-                    <div class="timer-countdown">Осталось: <span id="codeTimerDisplay">05:00</span></div>
+                    <div class="timer-countdown"><span id="timerCountdownPrefix">Осталось:</span> <span id="codeTimerDisplay">05:00</span></div>
                     <button id="confirmRegCodeBtn" class="btn btn-accent full-width" style="margin-top: 10px;">Завершить регистрацию</button>
                     <button id="backToRegInputsBtn" class="btn btn-secondary full-width" style="margin-top: 8px;">Изменить данные</button>
                 </div>
@@ -416,7 +399,20 @@
         </div>
     </div>
 
-    <script src="js/app.js?v=2"></script>
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 440px; text-align: center;">
+            <h3 id="confirmModalTitle" style="margin-bottom: 12px; font-size: 18px;">Подтверждение</h3>
+            <p id="confirmModalText" style="color: var(--text-muted); margin-bottom: 24px; font-size: 14px; line-height: 1.5;"></p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button id="confirmCancelBtn" class="btn btn-secondary" style="flex: 1;">Отмена</button>
+                <button id="confirmOkBtn" class="btn btn-danger-outline" style="flex: 1;">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastNotification" class="toast-notification"></div>
+
+    <script src="js/app.js?v=3"></script>
 </body>
 </html>
 
