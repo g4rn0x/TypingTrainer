@@ -66,6 +66,7 @@ builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<IMetricsCalculator, MetricsCalculator>();
 builder.Services.AddSingleton<IExcelReportService, ExcelReportService>();
+builder.Services.AddSingleton<IExportImportService, JsonExportImportService>();
 
 builder.Services.AddSingleton<IAlgorithmService, AlgorithmService>();
 builder.Services.AddSingleton<ITelemetryQueue, TelemetryChannelQueue>();
@@ -123,10 +124,28 @@ app.Lifetime.ApplicationStarted.Register(() =>
 {
     try
     {
-        var address = app.Urls.FirstOrDefault() ?? "http://localhost:5000";
+        var localIp = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Where(ni => ni.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up &&
+                         ni.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
+            .SelectMany(ni => ni.GetIPProperties().UnicastAddresses)
+            .FirstOrDefault(ip => ip.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
+                                  !System.Net.IPAddress.IsLoopback(ip.Address))
+            ?.Address.ToString();
+
+        Console.ForegroundColor = ConsoleColor.Cyan;
+        Console.WriteLine("\n=======================================================");
+        Console.WriteLine("  TypingTrainer Web Server успешно запущен!");
+        Console.WriteLine("  Локальный доступ:       http://localhost:5000");
+        if (!string.IsNullOrEmpty(localIp))
+        {
+            Console.WriteLine($"  Доступ в сети (LAN):    http://{localIp}:5000");
+        }
+        Console.WriteLine("=======================================================\n");
+        Console.ResetColor();
+
         Process.Start(new ProcessStartInfo
         {
-            FileName = address,
+            FileName = "http://localhost:5000",
             UseShellExecute = true
         });
     }

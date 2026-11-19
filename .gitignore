@@ -19,6 +19,7 @@
 # Файлы контекста и архитектуры (для локальной разработки)
 PROJECT_CONTEXT.md
 ARCHITECTURE_GUIDE.md
+ROADMAP_ARCHITECTURE_LEARNING_GUIDE.md
 
 # Материалы курсовой работы и пояснительные записки (кроме диаграмм)
 версии_курсовой/
@@ -26,3 +27,4 @@ ARCHITECTURE_GUIDE.md
 *.pdf
 *пример*
 *.txt
+AGENTS.md

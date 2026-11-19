@@ -1,4 +1,4 @@
-﻿-- ============================================================================
+-- ============================================================================
 
 USE [master];
 GO
@@ -182,9 +182,9 @@ DECLARE @DefaultSalt VARBINARY(16) = 0x0123456789ABCDEF0123456789ABCDEF;
 DECLARE @DefaultHash VARBINARY(64) = 0xBA3253876AEDDA6B39C4D3BB5F066FB75B3B50741FA6744BD2E8865C08AE6238;
 
 INSERT INTO dbo.Users (Username, Email, PasswordHash, Salt, IsActive, LastLoginAt) VALUES
-(N'admin',        N'admin@bsuir.by',                     @DefaultHash, @DefaultSalt, 1, SYSDATETIME()),
-(N'kolesnik',     N'vladislav.kolesnik@student.bsuir.by', @DefaultHash, @DefaultSalt, 1, SYSDATETIME()),
-(N'alexey_demo',  N'alexey.demo@bsuir.by',               @DefaultHash, @DefaultSalt, 1, DATEADD(DAY, -1, SYSDATETIME()));
+(N'admin',        N'admin@bsuir.by',        @DefaultHash, @DefaultSalt, 1, SYSDATETIME()),
+(N'user_demo',    N'user.demo@bsuir.by',    @DefaultHash, @DefaultSalt, 1, SYSDATETIME()),
+(N'alexey_demo',  N'alexey.demo@bsuir.by',  @DefaultHash, @DefaultSalt, 1, DATEADD(DAY, -1, SYSDATETIME()));
 
 INSERT INTO dbo.UserRoles (UserId, RoleId) VALUES
 (1, 1),

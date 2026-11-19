@@ -10,7 +10,7 @@ public class RateLimitingMiddleware
     private readonly ConcurrentDictionary<string, List<DateTime>> _requestLogs = new();
     private readonly int _maxRequestsPerMinute;
 
-    public RateLimitingMiddleware(RequestDelegate next, int maxRequestsPerMinute = 60)
+    public RateLimitingMiddleware(RequestDelegate next, int maxRequestsPerMinute = 180)
     {
         _next = next;
         _maxRequestsPerMinute = maxRequestsPerMinute;
@@ -37,10 +37,11 @@ public class RateLimitingMiddleware
             {
                 context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
                 context.Response.ContentType = "application/json; charset=utf-8";
-                context.Response.Headers["Retry-After"] = "60";
+                context.Response.Headers["Retry-After"] = "10";
 
-                var payload = ApiResponse<object>.Fail("Превышен лимит запросов. Пожалуйста, подождите 60 секунд.");
+                var payload = ApiResponse<object>.Fail("Поубавь свой пыл! Сервер не успевает за твоими пальцами. Подожди пару секунд.");
                 var json = JsonSerializer.Serialize(payload);
+                context.Response.WriteAsync(json);
                 return;
             }
 

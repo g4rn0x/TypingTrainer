@@ -28,9 +28,17 @@ const state = {
     timerInterval: null,
     isCompleted: false,
     errorCount: 0,
+    sessionErrors: [],
+    substitutionsCount: 0,
+    insertionsCount: 0,
+    deletionsCount: 0,
+    lastSaveStatusType: null,
     speedHistory: [],
     telemetry: [],
     typedHistory: [],
+    currentTypedChars: [],
+    activeKeyDowns: {},
+    lastKeyUpTime: null,
 
     regTimerInterval: null,
     regTimerSeconds: 300,
@@ -145,6 +153,9 @@ const I18N = {
         dictFillFields: "Заполните название и текст словаря.",
         dictAddedSuccess: "Словарь успешно добавлен!",
         dictSaveError: "Ошибка сохранения словаря.",
+        dictImportSuccess: "Успешно импортировано словарей: {0}!",
+        dictImportError: "Ошибка импорта словарей из JSON.",
+        dictStatusUpdated: "Статус словаря успешно обновлен.",
         adminRightsError: "Ошибка изменения прав администратора.",
         statusChangeError: "Ошибка изменения статуса блокировки.",
         confirmDeleteUser: "Удалить пользователя «{0}» и все его тесты?",
@@ -153,6 +164,20 @@ const I18N = {
         regSuccess: "Регистрация успешно завершена! Добро пожаловать.",
         dictNotFound: "Текст не найден для выбранного режима.",
         dictConnError: "Ошибка соединения с сервером.",
+        spamWarning: "Поубавь свой пыл! Сервер не успевает за твоими пальцами.",
+        nextTestBtnText: "Следующий тест",
+        nextTestBtnTitle: "Начать следующий тест (Tab)",
+        resChartTitle: "Скорость в течение теста (WPM)",
+        resWpmStatLabel: "WPM (ЧИСТАЯ)",
+        resAccStatLabel: "ТОЧНОСТЬ",
+        resRhythmStatLabel: "РИТМИЧНОСТЬ",
+        resCpmStatLabel: "CPM",
+        resTimeStatLabel: "ВРЕМЯ",
+        resErrorsStatLabel: "ОШИБКИ",
+        resSubsLabel: "ЗАМЕНЫ",
+        resInsLabel: "ВСТАВКИ",
+        resDelsLabel: "УДАЛЕНИЯ",
+        chartErrorTooltip: "Ошибка",
         authRequiredFields: "Заполните все обязательные поля.",
         authMinPass: "Пароль должен содержать минимум 6 символов.",
         authPassMismatch: "Введенные пароли не совпадают.",
@@ -287,6 +312,9 @@ const I18N = {
         dictFillFields: "Please fill in dictionary title and text content.",
         dictAddedSuccess: "Dictionary added successfully!",
         dictSaveError: "Error saving dictionary.",
+        dictImportSuccess: "Successfully imported dictionaries: {0}!",
+        dictImportError: "Error importing dictionaries from JSON.",
+        dictStatusUpdated: "Dictionary status updated successfully.",
         adminRightsError: "Error updating administrator privileges.",
         statusChangeError: "Error updating account status.",
         confirmDeleteUser: "Delete user \"{0}\" and all related tests?",
@@ -295,6 +323,20 @@ const I18N = {
         regSuccess: "Registration completed successfully! Welcome.",
         dictNotFound: "No text found for selected mode.",
         dictConnError: "Connection error with server.",
+        spamWarning: "Slow down! The server can't keep up with your fingers.",
+        nextTestBtnText: "Next Test",
+        nextTestBtnTitle: "Start next test (Tab)",
+        resChartTitle: "Speed during test (WPM)",
+        resWpmStatLabel: "NET WPM",
+        resAccStatLabel: "ACCURACY",
+        resRhythmStatLabel: "CONSISTENCY",
+        resCpmStatLabel: "CPM",
+        resTimeStatLabel: "TIME",
+        resErrorsStatLabel: "ERRORS",
+        resSubsLabel: "SUBSTITUTIONS",
+        resInsLabel: "INSERTIONS",
+        resDelsLabel: "DELETIONS",
+        chartErrorTooltip: "Error",
         authRequiredFields: "Please fill in all required fields.",
         authMinPass: "Password must be at least 6 characters.",
         authPassMismatch: "Passwords do not match.",
@@ -448,6 +490,23 @@ function initUiLanguage() {
     });
 }
 
+function renderSaveStatus(lang) {
+    const statusEl = document.getElementById("resSaveStatus");
+    if (!statusEl) return;
+    const t = I18N[lang || state.uiLang || "ru"] || I18N.ru;
+    if (state.lastSaveStatusType === "guest") {
+        statusEl.textContent = t.guestSaveNotice;
+    } else if (state.lastSaveStatusType === "success") {
+        statusEl.textContent = t.resultSavedSuccess;
+    } else if (state.lastSaveStatusType === "error") {
+        statusEl.textContent = t.resultSaveError;
+    } else if (state.lastSaveStatusType === "network") {
+        statusEl.textContent = t.networkError;
+    } else if (state.lastSaveStatusType === "pending") {
+        statusEl.textContent = "...";
+    }
+}
+
 function applyUiLanguage(lang) {
     state.uiLang = lang;
     localStorage.setItem("tt_ui_lang", lang);
@@ -489,6 +548,36 @@ function applyUiLanguage(lang) {
         metricLabels[2].textContent = t.metricAccuracy;
         metricLabels[3].textContent = t.metricErrors;
         metricLabels[4].textContent = t.metricTime;
+    }
+
+    const resChartTitleEl = document.getElementById("resChartTitle");
+    if (resChartTitleEl) resChartTitleEl.textContent = t.resChartTitle;
+    const nextTestBtnTextEl = document.getElementById("nextTestBtnText");
+    if (nextTestBtnTextEl) nextTestBtnTextEl.textContent = t.nextTestBtnText;
+    const nextTestBtn = document.getElementById("nextTestBtn");
+    if (nextTestBtn) nextTestBtn.title = t.nextTestBtnTitle;
+    const resWpmLabelEl = document.getElementById("resWpmLabel");
+    if (resWpmLabelEl) resWpmLabelEl.textContent = t.resWpmStatLabel;
+    const resAccLabelEl = document.getElementById("resAccLabel");
+    if (resAccLabelEl) resAccLabelEl.textContent = t.resAccStatLabel;
+    const resRhythmLabelEl = document.getElementById("resRhythmLabel");
+    if (resRhythmLabelEl) resRhythmLabelEl.textContent = t.resRhythmStatLabel;
+    const resCpmLabelEl = document.getElementById("resCpmLabel");
+    if (resCpmLabelEl) resCpmLabelEl.textContent = t.resCpmStatLabel;
+    const resTimeLabelEl = document.getElementById("resTimeLabel");
+    if (resTimeLabelEl) resTimeLabelEl.textContent = t.resTimeStatLabel;
+    const resErrorsLabelEl = document.getElementById("resErrorsLabel");
+    if (resErrorsLabelEl) resErrorsLabelEl.textContent = t.resErrorsStatLabel;
+    const resSubsLabelEl = document.getElementById("resSubsLabel");
+    if (resSubsLabelEl) resSubsLabelEl.textContent = t.resSubsLabel;
+    const resInsLabelEl = document.getElementById("resInsLabel");
+    if (resInsLabelEl) resInsLabelEl.textContent = t.resInsLabel;
+    const resDelsLabelEl = document.getElementById("resDelsLabel");
+    if (resDelsLabelEl) resDelsLabelEl.textContent = t.resDelsLabel;
+
+    renderSaveStatus(lang);
+    if (state.isCompleted) {
+        drawSessionSpeedChart(state.speedHistory, state.sessionErrors);
     }
 
     const leadH2 = document.querySelector("#leaderboardView .view-header h2");
@@ -614,6 +703,9 @@ function applyUiLanguage(lang) {
         adminDictHeaders[4].textContent = t.colDiff;
         adminDictHeaders[5].textContent = t.colSymbols;
         adminDictHeaders[6].textContent = t.colStatus;
+        if (adminDictHeaders.length >= 8) {
+            adminDictHeaders[7].textContent = t.colActions;
+        }
     }
 
     const modeOptions = document.querySelectorAll("#leadFilterMode option, #profFilterMode option, #newDictCategory option");
@@ -800,15 +892,68 @@ function initPillControls() {
     });
 }
 
-async function loadDictionaryAndRestart() {
+let lastRestartClickTime = 0;
+let spamClickCount = 0;
+let spamCooldownUntil = 0;
+const dictionaryCache = {};
+
+function triggerDiscordShake(targetEl) {
+    const el = targetEl || document.getElementById("typingView");
+    if (!el) return;
+    el.classList.remove("shake-discord");
+    void el.offsetWidth;
+    el.classList.add("shake-discord");
+    setTimeout(() => {
+        el.classList.remove("shake-discord");
+    }, 450);
+}
+
+async function loadDictionaryAndRestart(forceFetch = false) {
     const t = I18N[state.uiLang || "ru"] || I18N.ru;
+    const now = Date.now();
+
+    if (now < spamCooldownUntil) {
+        triggerDiscordShake();
+        showToast(t.spamWarning || "Поубавь свой пыл! Сервер не успевает за твоими пальцами.", "info");
+        return;
+    }
+
+    if (now - lastRestartClickTime < 320) {
+        spamClickCount++;
+        if (spamClickCount >= 2) {
+            spamCooldownUntil = now + 1200;
+            triggerDiscordShake();
+            showToast(t.spamWarning || "Поубавь свой пыл! Сервер не успевает за твоими пальцами.", "info");
+            return;
+        }
+    } else {
+        spamClickCount = 0;
+    }
+    lastRestartClickTime = now;
+
+    const cacheKey = `${state.selectedLang}_${state.selectedDiff}_${state.selectedMode}`;
+
+    if (!forceFetch && dictionaryCache[cacheKey]) {
+        state.currentDictionary = dictionaryCache[cacheKey];
+        generateSessionText(state.currentDictionary);
+        return;
+    }
+
     try {
         const url = `${API_BASE}/api/dictionaries?language=${encodeURIComponent(state.selectedLang)}&difficulty=${encodeURIComponent(state.selectedDiff)}&category=${encodeURIComponent(state.selectedMode)}`;
         const res = await fetch(url);
+
+        if (res.status === 429) {
+            triggerDiscordShake();
+            showToast(t.spamWarning || "Поубавь свой пыл! Сервер не успевает за твоими пальцами.", "info");
+            return;
+        }
+
         const dicts = unwrap(await res.json());
 
         if (dicts && dicts.length > 0) {
             state.currentDictionary = dicts[0];
+            dictionaryCache[cacheKey] = dicts[0];
             generateSessionText(dicts[0]);
         } else {
             state.targetText = t.dictNotFound;
@@ -846,9 +991,29 @@ function resetSession() {
     state.endTime = null;
     state.isCompleted = false;
     state.errorCount = 0;
+    state.sessionErrors = [];
+    state.substitutionsCount = 0;
+    state.insertionsCount = 0;
+    state.deletionsCount = 0;
+    state.lastSaveStatusType = null;
     state.speedHistory = [];
     state.telemetry = [];
     state.typedHistory = [];
+    state.currentTypedChars = [];
+    state.activeKeyDowns = {};
+    state.lastKeyUpTime = null;
+
+    const resultsCard = document.getElementById("resultsCard");
+    if (resultsCard) resultsCard.style.display = "none";
+
+    const controlCard = document.querySelector(".control-card");
+    if (controlCard) controlCard.style.display = "flex";
+
+    const typingContainer = document.querySelector(".typing-container");
+    if (typingContainer) typingContainer.style.display = "flex";
+
+    const metricsGrid = document.querySelector(".metrics-grid");
+    if (metricsGrid) metricsGrid.style.display = "grid";
 
     document.getElementById("metricNetWpm").textContent = "0";
     document.getElementById("metricCpm").textContent = "0";
@@ -858,13 +1023,17 @@ function resetSession() {
     document.getElementById("typingProgressBar").style.width = "0%";
 
     renderTypingArea();
+
+    const area = document.getElementById("typingArea");
+    area?.focus();
 }
 
 function renderTypingArea() {
     const container = document.getElementById("wordsContainer");
+    if (!container) return;
     container.innerHTML = "";
 
-    const text = state.targetText;
+    const text = state.targetText || "";
     const words = text.split(" ");
     let charOffset = 0;
 
@@ -887,7 +1056,6 @@ function renderTypingArea() {
             wordSpan.appendChild(charSpan);
         }
 
-        container.appendChild(wordSpan);
         charOffset += word.length;
 
         if (wIdx < words.length - 1) {
@@ -902,9 +1070,11 @@ function renderTypingArea() {
             else if (st === "incorrect") spaceSpan.classList.add("incorrect");
             if (spaceIdx === state.currentIndex && !state.isCompleted) spaceSpan.classList.add("current");
 
-            container.appendChild(spaceSpan);
+            wordSpan.appendChild(spaceSpan);
             charOffset += 1;
         }
+
+        container.appendChild(wordSpan);
     });
 
     const activeEl = document.getElementById("ch-" + state.currentIndex);
@@ -927,10 +1097,18 @@ function initTypingEngine() {
         const authModal = document.getElementById("authModal");
         if (authModal && authModal.classList.contains("active")) return;
 
-        const completeModal = document.getElementById("testCompleteModal");
-        if (completeModal && completeModal.classList.contains("active")) return;
+        if (e.key === "Tab") {
+            e.preventDefault();
+            loadDictionaryAndRestart();
+            return;
+        }
 
         if (state.isCompleted || !state.targetText) return;
+
+        const now = Date.now();
+        if (!state.activeKeyDowns[e.code]) {
+            state.activeKeyDowns[e.code] = now;
+        }
 
         if (e.key === "Backspace" && e.ctrlKey) {
             e.preventDefault();
@@ -944,38 +1122,60 @@ function initTypingEngine() {
             return;
         }
 
-        if (e.key === "Tab") {
-            e.preventDefault();
-            loadDictionaryAndRestart();
-            return;
-        }
-
         if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
             e.preventDefault();
-            handleCharacterInput(e.key);
+            handleCharacterInput(e.key, e);
         }
     });
 
-    document.getElementById("modalCloseBtn")?.addEventListener("click", () => {
-        document.getElementById("testCompleteModal").classList.remove("active");
+    window.addEventListener("keyup", (e) => {
+        if (state.currentView !== "typing") return;
+        const now = Date.now();
+        state.lastKeyUpTime = now;
+        if (state.activeKeyDowns[e.code]) {
+            const dwell = Math.max(15, Math.min(1500, now - state.activeKeyDowns[e.code]));
+            delete state.activeKeyDowns[e.code];
+
+            if (state.telemetry.length > 0) {
+                const last = state.telemetry[state.telemetry.length - 1];
+                const code = e.keyCode || e.which || 0;
+                if ((last.keyCode === code || last.keyCode === 0) && last.dwellTimeMs === 65) {
+                    last.dwellTimeMs = dwell;
+                }
+            }
+        }
+    });
+
+    document.getElementById("nextTestBtn")?.addEventListener("click", () => {
         loadDictionaryAndRestart();
     });
 }
 
-function handleCharacterInput(char) {
+function handleCharacterInput(char, e) {
+    const now = Date.now();
     if (!state.startTime) {
-        state.startTime = Date.now();
+        state.startTime = now;
         state.timerInterval = setInterval(updateLiveMetrics, 100);
     }
 
     const expected = state.targetText[state.currentIndex];
     const isCorrect = (char === expected);
 
+    state.currentTypedChars[state.currentIndex] = char;
     state.typedHistory.push(char);
+
+    const flightTimeMs = state.lastKeyUpTime ? Math.max(0, Math.min(3000, now - state.lastKeyUpTime)) : 0;
+    const keyCode = e ? (e.keyCode || e.which || char.charCodeAt(0)) : char.charCodeAt(0);
+
     state.telemetry.push({
-        character: char,
-        timestampOffsetMs: Date.now() - state.startTime,
-        isCorrect: isCorrect
+        charIndex: state.currentIndex,
+        expectedChar: expected,
+        actualChar: char,
+        isCorrect: isCorrect,
+        dwellTimeMs: 65,
+        flightTimeMs: flightTimeMs,
+        keyCode: keyCode,
+        timestampOffsetMs: now - state.startTime
     });
 
     if (isCorrect) {
@@ -983,6 +1183,12 @@ function handleCharacterInput(char) {
     } else {
         state.charStatuses[state.currentIndex] = "incorrect";
         state.errorCount++;
+        state.sessionErrors.push({
+            timeOffsetMs: now - state.startTime,
+            charIndex: state.currentIndex,
+            expected: expected,
+            actual: char
+        });
     }
 
     state.currentIndex++;
@@ -1004,6 +1210,7 @@ function handleBackspace() {
 
     state.currentIndex--;
     state.charStatuses[state.currentIndex] = "pending";
+    state.currentTypedChars.length = state.currentIndex;
     updateCharDisplay(state.currentIndex);
     updateCharDisplay(state.currentIndex + 1);
 
@@ -1030,6 +1237,7 @@ function handleCtrlBackspace() {
 
     const prevIndex = state.currentIndex;
     state.currentIndex = target;
+    state.currentTypedChars.length = state.currentIndex;
     updateCharDisplay(prevIndex);
     updateCharDisplay(state.currentIndex);
 
@@ -1046,7 +1254,10 @@ function updateCharDisplay(idx) {
     const st = state.charStatuses[idx];
     if (st === "correct") el.classList.add("correct");
     if (st === "incorrect") el.classList.add("incorrect");
-    if (idx === state.currentIndex && !state.isCompleted) el.classList.add("current");
+    if (idx === state.currentIndex && !state.isCompleted) {
+        el.classList.add("current");
+        el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    }
 }
 
 function updateLiveMetrics() {
@@ -1086,19 +1297,47 @@ async function finishSession() {
     const consistency = computeConsistency(state.speedHistory);
     const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
-    document.getElementById("modalNetWpm").textContent = metrics.netWpm.toFixed(1) + " WPM";
-    document.getElementById("modalAccuracy").textContent = metrics.accuracy.toFixed(1) + "%";
-    document.getElementById("modalConsistency").textContent = consistency.toFixed(1) + "%";
+    const controlCard = document.querySelector(".control-card");
+    if (controlCard) controlCard.style.display = "none";
 
-    const modalSaveMsg = document.getElementById("modalSaveStatus");
-    const diffEl = document.getElementById("modalLevenshteinDiff");
-    if (diffEl) {
-        diffEl.style.display = "none";
-        diffEl.innerHTML = "";
-    }
+    const typingContainer = document.querySelector(".typing-container");
+    if (typingContainer) typingContainer.style.display = "none";
+    const metricsGrid = document.querySelector(".metrics-grid");
+    if (metricsGrid) metricsGrid.style.display = "none";
+
+    const resultsCard = document.getElementById("resultsCard");
+    if (resultsCard) resultsCard.style.display = "flex";
+
+    const resHeroWpm = document.getElementById("resHeroWpm");
+    if (resHeroWpm) resHeroWpm.textContent = Math.round(metrics.netWpm);
+
+    const resHeroAcc = document.getElementById("resHeroAcc");
+    if (resHeroAcc) resHeroAcc.textContent = metrics.accuracy.toFixed(1) + "%";
+
+    const resHeroConsistency = document.getElementById("resHeroConsistency");
+    if (resHeroConsistency) resHeroConsistency.textContent = consistency.toFixed(1) + "%";
+
+    const resHeroCpm = document.getElementById("resHeroCpm");
+    if (resHeroCpm) resHeroCpm.textContent = Math.round(metrics.cpm);
+
+    const resHeroTime = document.getElementById("resHeroTime");
+    if (resHeroTime) resHeroTime.textContent = metrics.elapsedSec.toFixed(1) + "s";
+
+    const resHeroErrors = document.getElementById("resHeroErrors");
+    if (resHeroErrors) resHeroErrors.textContent = state.errorCount;
+
+    const subsEl = document.getElementById("resHeroSubs");
+    if (subsEl) subsEl.textContent = "0";
+    const insEl = document.getElementById("resHeroIns");
+    if (insEl) insEl.textContent = "0";
+    const delsEl = document.getElementById("resHeroDels");
+    if (delsEl) delsEl.textContent = "0";
+
+    drawSessionSpeedChart(state.speedHistory, state.sessionErrors);
 
     if (state.currentUser.userId > 0 && state.currentDictionary) {
-        modalSaveMsg.textContent = "...";
+        state.lastSaveStatusType = "pending";
+        renderSaveStatus();
         try {
             const body = {
                 userId: state.currentUser.userId,
@@ -1118,7 +1357,8 @@ async function finishSession() {
             if (res.ok) {
                 const sessionJson = await res.json();
                 const sessionData = unwrap(sessionJson);
-                modalSaveMsg.textContent = t.resultSavedSuccess;
+                state.lastSaveStatusType = "success";
+                renderSaveStatus();
 
                 const resultId = sessionData?.resultId || sessionData?.ResultId;
                 if (resultId && state.telemetry.length > 0) {
@@ -1132,40 +1372,190 @@ async function finishSession() {
                     }).catch(() => {});
                 }
             } else {
-                modalSaveMsg.textContent = t.resultSaveError;
+                state.lastSaveStatusType = "error";
+                renderSaveStatus();
             }
         } catch {
-            modalSaveMsg.textContent = t.networkError;
+            state.lastSaveStatusType = "network";
+            renderSaveStatus();
         }
     } else {
-        modalSaveMsg.textContent = t.guestSaveNotice;
+        state.lastSaveStatusType = "guest";
+        renderSaveStatus();
     }
 
     try {
+        const typedText = state.currentTypedChars.length > 0 ? state.currentTypedChars.join("") : state.typedHistory.join("");
         const cmpRes = await fetch(`${API_BASE}/api/analytics/compare-text`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 targetText: state.targetText,
-                typedText: state.typedHistory.join("")
+                typedText: typedText
             })
         });
         if (cmpRes.ok) {
             const cmpJson = await cmpRes.json();
             const diff = unwrap(cmpJson);
-            if (diff && diffEl) {
-                const dist = diff.levenshteinDistance !== undefined ? diff.levenshteinDistance : (diff.distance !== undefined ? diff.distance : 0);
-                const sim = diff.similarityPercentage !== undefined ? diff.similarityPercentage : 0;
-                const subs = diff.substitutions !== undefined ? diff.substitutions : 0;
-                const ins = diff.insertions !== undefined ? diff.insertions : 0;
-                const dels = diff.deletions !== undefined ? diff.deletions : 0;
-                diffEl.innerHTML = `<strong>${t.levenshteinTitle}:</strong> ${dist} ${t.operationsCount} (${t.similarity}: ${sim}%)<br><span style="color:var(--text-muted); font-size:12px;">${t.substitutions}: ${subs} &bull; ${t.insertions}: ${ins} &bull; ${t.deletions}: ${dels}</span>`;
-                diffEl.style.display = "block";
+            if (diff) {
+                state.substitutionsCount = diff.substitutions !== undefined ? diff.substitutions : 0;
+                state.insertionsCount = diff.insertions !== undefined ? diff.insertions : 0;
+                state.deletionsCount = diff.deletions !== undefined ? diff.deletions : 0;
+
+                if (subsEl) subsEl.textContent = state.substitutionsCount;
+                if (insEl) insEl.textContent = state.insertionsCount;
+                if (delsEl) delsEl.textContent = state.deletionsCount;
             }
         }
     } catch {}
+}
 
-    document.getElementById("testCompleteModal").classList.add("active");
+function drawSessionSpeedChart(history, errors) {
+    const svg = document.getElementById("sessionSpeedChartSvg");
+    if (!svg) return;
+    svg.innerHTML = "";
+
+    const rawPoints = (history && history.length > 0) ? history.slice() : [0, 0];
+    if (rawPoints.length === 1) rawPoints.push(rawPoints[0]);
+
+    let points = rawPoints;
+    if (rawPoints.length > 80) {
+        const step = rawPoints.length / 60;
+        points = [];
+        for (let i = 0; i < 60; i++) {
+            points.push(rawPoints[Math.floor(i * step)]);
+        }
+        points.push(rawPoints[rawPoints.length - 1]);
+    }
+
+    const width = 850;
+    const height = 250;
+    const padLeft = 48;
+    const padRight = 24;
+    const padTop = 22;
+    const padBottom = 28;
+    const chartW = width - padLeft - padRight;
+    const chartH = height - padTop - padBottom;
+
+    const maxValRaw = Math.max(...points, 20);
+    const maxVal = Math.ceil(maxValRaw / 20) * 20;
+    const quarterVal = Math.round(maxVal * 0.25);
+    const midVal = Math.round(maxVal * 0.5);
+    const threeQuarterVal = Math.round(maxVal * 0.75);
+
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    defs.innerHTML = `
+        <linearGradient id="sessionSpeedGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0" />
+        </linearGradient>
+    `;
+    svg.appendChild(defs);
+
+    const gridLevels = [
+        { val: maxVal, y: padTop },
+        { val: threeQuarterVal, y: padTop + chartH * 0.25 },
+        { val: midVal, y: padTop + chartH * 0.5 },
+        { val: quarterVal, y: padTop + chartH * 0.75 },
+        { val: 0, y: padTop + chartH }
+    ];
+
+    gridLevels.forEach(g => {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", padLeft);
+        line.setAttribute("y1", g.y.toFixed(1));
+        line.setAttribute("x2", (width - padRight).toFixed(1));
+        line.setAttribute("y2", g.y.toFixed(1));
+        line.setAttribute("stroke", "var(--border)");
+        line.setAttribute("stroke-dasharray", "4,4");
+        line.setAttribute("stroke-width", "1");
+        svg.appendChild(line);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", (padLeft - 10).toFixed(1));
+        text.setAttribute("y", (g.y + 4).toFixed(1));
+        text.setAttribute("text-anchor", "end");
+        text.setAttribute("fill", "var(--text-muted)");
+        text.setAttribute("font-size", "11");
+        text.setAttribute("font-family", "inherit");
+        text.textContent = g.val;
+        svg.appendChild(text);
+    });
+
+    const coords = points.map((val, idx) => {
+        const x = padLeft + (idx / (points.length - 1)) * chartW;
+        const normY = Math.max(0, Math.min(1, val / maxVal));
+        const y = padTop + chartH - (normY * chartH);
+        return { x, y, val };
+    });
+
+    const linePathD = coords.reduce((acc, pt, i) => `${acc} ${i === 0 ? "M" : "L"} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`, "");
+    const areaPathD = `${linePathD} L ${(padLeft + chartW).toFixed(1)} ${(padTop + chartH).toFixed(1)} L ${padLeft.toFixed(1)} ${(padTop + chartH).toFixed(1)} Z`;
+
+    const areaEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    areaEl.setAttribute("d", areaPathD);
+    areaEl.setAttribute("fill", "url(#sessionSpeedGrad)");
+    svg.appendChild(areaEl);
+
+    const lineEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    lineEl.setAttribute("d", linePathD);
+    lineEl.setAttribute("fill", "none");
+    lineEl.setAttribute("stroke", "var(--accent)");
+    lineEl.setAttribute("stroke-width", "2.8");
+    lineEl.setAttribute("stroke-linecap", "round");
+    lineEl.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(lineEl);
+
+    if (coords.length > 0) {
+        const last = coords[coords.length - 1];
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", last.x.toFixed(1));
+        dot.setAttribute("cy", last.y.toFixed(1));
+        dot.setAttribute("r", "4.5");
+        dot.setAttribute("fill", "var(--accent)");
+        dot.setAttribute("stroke", "var(--surface)");
+        dot.setAttribute("stroke-width", "2");
+        svg.appendChild(dot);
+    }
+
+    const errList = errors || state.sessionErrors || [];
+    if (errList.length > 0 && state.startTime && state.endTime) {
+        const totalDurationMs = Math.max(1, state.endTime - state.startTime);
+        errList.forEach(err => {
+            const frac = Math.max(0, Math.min(1, err.timeOffsetMs / totalDurationMs));
+            const x = padLeft + frac * chartW;
+            const ptIdx = Math.round(frac * (points.length - 1));
+            const spd = points[ptIdx] || 0;
+            const normY = Math.max(0, Math.min(1, spd / maxVal));
+            const y = padTop + chartH - (normY * chartH);
+
+            const errGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            errGroup.setAttribute("class", "chart-error-marker");
+
+            const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            halo.setAttribute("cx", x.toFixed(1));
+            halo.setAttribute("cy", y.toFixed(1));
+            halo.setAttribute("r", "6.5");
+            halo.setAttribute("fill", "rgba(243, 139, 168, 0.35)");
+            errGroup.appendChild(halo);
+
+            const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            dot.setAttribute("cx", x.toFixed(1));
+            dot.setAttribute("cy", y.toFixed(1));
+            dot.setAttribute("r", "3.8");
+            dot.setAttribute("fill", "var(--error)");
+            dot.setAttribute("stroke", "var(--surface)");
+            dot.setAttribute("stroke-width", "1.5");
+
+            const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+            const errLabel = (state.uiLang === "en") ? "Error" : "Ошибка";
+            title.textContent = `${errLabel}: '${err.expected}' → '${err.actual}' (${Math.round(spd)} WPM)`;
+            dot.appendChild(title);
+            errGroup.appendChild(dot);
+
+            svg.appendChild(errGroup);
+        });
+    }
 }
 
 function computeConsistency(history) {
@@ -1526,6 +1916,43 @@ function initAdminControls() {
             showToast(t.networkError, "error");
         }
     });
+
+    document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
+        window.location.href = `${API_BASE}/api/dictionaries/export/json`;
+    });
+
+    const importBtn = document.getElementById("importJsonBtn");
+    const fileInput = document.getElementById("importJsonFileInput");
+    importBtn?.addEventListener("click", () => fileInput?.click());
+
+    fileInput?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const t = I18N[state.uiLang || "ru"] || I18N.ru;
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const res = await fetch(`${API_BASE}/api/dictionaries/import/json`, {
+                method: "POST",
+                body: formData
+            });
+
+            if (res.ok) {
+                const data = unwrap(await res.json());
+                const count = data?.importedCount ?? "";
+                const msg = (t.dictImportSuccess || "Успешно импортировано словарей: {0}!").replace("{0}", count);
+                showToast(msg, "success");
+                fileInput.value = "";
+                loadAdminData();
+            } else {
+                showToast(t.dictImportError || "Ошибка импорта словарей из JSON.", "error");
+            }
+        } catch {
+            showToast(t.networkError, "error");
+        }
+    });
 }
 
 async function loadAdminData() {
@@ -1602,6 +2029,8 @@ async function loadAdminData() {
             const modeText = d.category === "Words" ? t.modeWords : (d.category === "Text" ? t.modeText : d.category);
             const diffText = d.difficultyLevel === "Beginner" ? t.diffBeginner : (d.difficultyLevel === "Intermediate" ? t.diffIntermediate : (d.difficultyLevel === "Advanced" ? t.diffAdvanced : d.difficultyLevel));
 
+            const toggleActionText = d.isActive ? t.actionBlock : t.actionUnblock;
+
             tr.innerHTML = `
                 <td>${d.dictionaryId}</td>
                 <td>${escapeHtml(d.title)}</td>
@@ -1610,7 +2039,25 @@ async function loadAdminData() {
                 <td>${escapeHtml(diffText)}</td>
                 <td>${d.symbolCount}</td>
                 <td>${d.isActive ? t.statusActive : t.statusBlocked}</td>
+                <td>
+                    <button class="btn btn-secondary btn-sm dict-status-btn">${toggleActionText}</button>
+                </td>
             `;
+
+            tr.querySelector(".dict-status-btn").addEventListener("click", async () => {
+                const res = await fetch(`${API_BASE}/api/dictionaries/${d.dictionaryId}/status`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ isActive: !d.isActive })
+                });
+                if (res.ok) {
+                    showToast(t.dictStatusUpdated || "Статус словаря успешно обновлен.", "success");
+                    loadAdminData();
+                } else {
+                    showToast(t.statusChangeError, "error");
+                }
+            });
+
             dBody.appendChild(tr);
         });
     } catch {

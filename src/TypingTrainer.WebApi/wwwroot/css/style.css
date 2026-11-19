@@ -221,6 +221,13 @@ button {
     background: rgba(243, 139, 168, 0.1);
 }
 
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
 .main-container {
     flex: 1;
     max-width: 1100px;
@@ -330,23 +337,34 @@ button {
 .typing-text-area {
     font-family: Consolas, "Cascadia Code", "Courier New", monospace;
     font-size: 24px;
-    line-height: 40px;
+    line-height: 44px;
     outline: none;
-    min-height: 180px;
+    min-height: 176px;
+    max-height: 180px;
+    overflow-y: auto;
     user-select: none;
     cursor: text;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-lighter) transparent;
 }
 
 .words-container {
     display: flex;
     flex-wrap: wrap;
-    row-gap: 10px;
-    column-gap: 4px;
+    row-gap: 8px;
+    column-gap: 0;
+}
+
+.word {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+    white-space: nowrap;
 }
 
 .char-space {
     display: inline-block;
-    min-width: 6px;
+    min-width: 9px;
 }
 
 .char {
@@ -391,6 +409,163 @@ button {
     height: 100%;
     background-color: var(--accent);
     transition: width 0.1s linear;
+}
+
+/* In-Page Results Screen */
+.results-card {
+    background-color: var(--surface);
+    border-radius: 16px;
+    padding: 28px 32px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.results-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 6px;
+}
+
+.results-hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.results-stat-caption {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.results-hero-val {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent);
+}
+
+.results-hero-val.success { color: var(--success); }
+.results-hero-val.primary { color: var(--primary); }
+.results-hero-val.error { color: var(--error); }
+.results-hero-val.warning { color: #fab387; }
+.results-hero-val.info { color: #89dceb; }
+.results-hero-val.muted { color: var(--text-muted); }
+
+.results-hero-stat.sub-stat {
+    gap: 3px;
+}
+
+.results-hero-stat.sub-stat .results-hero-val {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.results-hero-stat.sub-stat .results-stat-caption {
+    font-size: 10px;
+    letter-spacing: 1.1px;
+}
+
+.results-chart-box {
+    background-color: var(--bg);
+    border-radius: 12px;
+    padding: 18px 22px;
+    border: 1px solid var(--border);
+}
+
+.results-chart-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.session-speed-svg {
+    width: 100%;
+    height: 250px;
+    overflow: visible;
+}
+
+.chart-error-marker {
+    cursor: pointer;
+}
+
+.chart-error-marker circle {
+    transition: r 0.15s ease, stroke-width 0.15s ease;
+}
+
+.chart-error-marker:hover circle {
+    r: 5.5;
+}
+
+.results-bottom-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-top: 4px;
+}
+
+.results-breakdown-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.results-breakdown-stats {
+    display: flex;
+    align-items: flex-end;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.results-subtext {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.results-subtext strong {
+    color: var(--text);
+}
+
+.results-subtext-save {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.next-test-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.hotkey-badge {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: Consolas, monospace;
+    font-weight: 600;
 }
 
 .view-header {
@@ -909,5 +1084,20 @@ button {
     font-size: 13px;
     line-height: 1.5;
     border-left: 3px solid var(--accent);
+}
+
+/* Discord-style UI shake on spam / rate-limiting */
+@keyframes discordShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    15% { transform: translate3d(-7px, 0, 0) rotate(-0.5deg); }
+    30% { transform: translate3d(6px, 0, 0) rotate(0.5deg); }
+    45% { transform: translate3d(-5px, 0, 0) rotate(-0.3deg); }
+    60% { transform: translate3d(4px, 0, 0) rotate(0.3deg); }
+    75% { transform: translate3d(-2px, 0, 0); }
+    90% { transform: translate3d(2px, 0, 0); }
+}
+
+.shake-discord {
+    animation: discordShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
 }
 

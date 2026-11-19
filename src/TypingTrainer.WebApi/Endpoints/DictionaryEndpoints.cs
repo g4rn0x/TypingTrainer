@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TypingTrainer.BLL.Services;
 using TypingTrainer.DAL.Repositories;
 using TypingTrainer.Domain.Entities;
 using TypingTrainer.WebApi.Common;
@@ -90,6 +91,80 @@ public static class DictionaryEndpoints
         {
             var results = algorithmService.SearchWordsByPrefix(prefix, limit ?? 10);
             return Results.Ok(ApiResponse<IReadOnlyList<string>>.Ok(results));
+        });
+
+        group.MapGet("/export/json", async (
+            IDictionaryRepository dictRepo,
+            IExportImportService exportService,
+            CancellationToken ct) =>
+        {
+            var list = await dictRepo.GetAllDictionariesAdminAsync(ct);
+            var tempPath = Path.Combine(Path.GetTempPath(), $"dictionaries_{Guid.NewGuid():N}.json");
+            try
+            {
+                await exportService.ExportDictionariesToJsonAsync(list, tempPath, ct);
+                var bytes = await File.ReadAllBytesAsync(tempPath, ct);
+                return Results.File(bytes, "application/json", "dictionaries.json");
+            }
+            finally
+            {
+                if (File.Exists(tempPath))
+                {
+                    try { File.Delete(tempPath); } catch { }
+                }
+            }
+        });
+
+        group.MapPost("/import/json", async (
+            HttpRequest request,
+            IDictionaryRepository dictRepo,
+            IExportImportService importService,
+            CancellationToken ct) =>
+        {
+            List<Dictionary>? dictionaries = null;
+
+            if (request.HasFormContentType && request.Form.Files.Count > 0)
+            {
+                var file = request.Form.Files[0];
+                var tempPath = Path.Combine(Path.GetTempPath(), $"import_{Guid.NewGuid():N}.json");
+                try
+                {
+                    await using (var fs = File.Create(tempPath))
+                    {
+                        await file.CopyToAsync(fs, ct);
+                    }
+                    dictionaries = await importService.ImportDictionariesFromJsonAsync(tempPath, ct);
+                }
+                finally
+                {
+                    if (File.Exists(tempPath))
+                    {
+                        try { File.Delete(tempPath); } catch { }
+                    }
+                }
+            }
+            else
+            {
+                dictionaries = await request.ReadFromJsonAsync<List<Dictionary>>(ct);
+            }
+
+            if (dictionaries == null || dictionaries.Count == 0)
+            {
+                return Results.BadRequest(ApiResponse<object>.Fail("Файл не содержит валидных словарей для импорта."));
+            }
+
+            int importedCount = 0;
+            foreach (var dict in dictionaries)
+            {
+                if (string.IsNullOrWhiteSpace(dict.Title) || string.IsNullOrWhiteSpace(dict.TextContent))
+                    continue;
+
+                dict.SymbolCount = dict.TextContent.Length;
+                await dictRepo.AddDictionaryAsync(dict, ct);
+                importedCount++;
+            }
+
+            return Results.Ok(ApiResponse<object>.Ok(new { importedCount }, $"Успешно импортировано словарей: {importedCount}."));
         });
 
         return app;
