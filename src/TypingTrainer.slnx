@@ -3,4 +3,5 @@
   <Project Path="TypingTrainer.DAL/TypingTrainer.DAL.csproj" />
   <Project Path="TypingTrainer.Domain/TypingTrainer.Domain.csproj" />
   <Project Path="TypingTrainer.WebApi/TypingTrainer.WebApi.csproj" />
+  <Project Path="../tests/TypingTrainer.Tests/TypingTrainer.Tests.csproj" />
 </Solution>

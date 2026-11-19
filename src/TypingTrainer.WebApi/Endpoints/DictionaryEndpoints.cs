@@ -99,20 +99,9 @@ public static class DictionaryEndpoints
             CancellationToken ct) =>
         {
             var list = await dictRepo.GetAllDictionariesAdminAsync(ct);
-            var tempPath = Path.Combine(Path.GetTempPath(), $"dictionaries_{Guid.NewGuid():N}.json");
-            try
-            {
-                await exportService.ExportDictionariesToJsonAsync(list, tempPath, ct);
-                var bytes = await File.ReadAllBytesAsync(tempPath, ct);
-                return Results.File(bytes, "application/json", "dictionaries.json");
-            }
-            finally
-            {
-                if (File.Exists(tempPath))
-                {
-                    try { File.Delete(tempPath); } catch { }
-                }
-            }
+            using var ms = new MemoryStream();
+            await exportService.ExportDictionariesToJsonStreamAsync(list, ms, ct);
+            return Results.File(ms.ToArray(), "application/json", "dictionaries.json");
         });
 
         group.MapPost("/import/json", async (
@@ -126,22 +115,8 @@ public static class DictionaryEndpoints
             if (request.HasFormContentType && request.Form.Files.Count > 0)
             {
                 var file = request.Form.Files[0];
-                var tempPath = Path.Combine(Path.GetTempPath(), $"import_{Guid.NewGuid():N}.json");
-                try
-                {
-                    await using (var fs = File.Create(tempPath))
-                    {
-                        await file.CopyToAsync(fs, ct);
-                    }
-                    dictionaries = await importService.ImportDictionariesFromJsonAsync(tempPath, ct);
-                }
-                finally
-                {
-                    if (File.Exists(tempPath))
-                    {
-                        try { File.Delete(tempPath); } catch { }
-                    }
-                }
+                await using var stream = file.OpenReadStream();
+                dictionaries = await importService.ImportDictionariesFromJsonStreamAsync(stream, ct);
             }
             else
             {

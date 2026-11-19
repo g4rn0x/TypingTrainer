@@ -15,16 +15,56 @@ public class JsonExportImportService : IExportImportService
         PropertyNameCaseInsensitive = true
     };
 
+    public async Task ExportDictionariesToJsonStreamAsync(IEnumerable<Dictionary> dictionaries, Stream outputStream, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(dictionaries);
+        ArgumentNullException.ThrowIfNull(outputStream);
+
+        try
+        {
+            await JsonSerializer.SerializeAsync(outputStream, dictionaries, JsonOptions, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new TypingTrainerException($"Ошибка при сериализации словарей в JSON-поток: {ex.Message}", ex);
+        }
+    }
+
+    public async Task<List<Dictionary>> ImportDictionariesFromJsonStreamAsync(Stream inputStream, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(inputStream);
+
+        try
+        {
+            using var document = await JsonDocument.ParseAsync(inputStream, cancellationToken: cancellationToken);
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                return document.RootElement.Deserialize<List<Dictionary>>(JsonOptions) ?? new List<Dictionary>();
+            }
+            if (document.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                var single = document.RootElement.Deserialize<Dictionary>(JsonOptions);
+                return single != null ? new List<Dictionary> { single } : new List<Dictionary>();
+            }
+
+            return new List<Dictionary>();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw new TypingTrainerException($"Ошибка при чтении или десериализации JSON из потока: {ex.Message}", ex);
+        }
+    }
+
     public async Task ExportDictionariesToJsonAsync(IEnumerable<Dictionary> dictionaries, string filePath, CancellationToken cancellationToken = default)
     {
         try
         {
             await using var stream = File.Create(filePath);
-            await JsonSerializer.SerializeAsync(stream, dictionaries, JsonOptions, cancellationToken);
+            await ExportDictionariesToJsonStreamAsync(dictionaries, stream, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException and not TypingTrainerException)
         {
-            throw new TypingTrainerException($"Ошибка при экспорте словарей в JSON: {ex.Message}", ex);
+            throw new TypingTrainerException($"Ошибка при экспорте словарей в файл '{filePath}': {ex.Message}", ex);
         }
     }
 
@@ -36,13 +76,11 @@ public class JsonExportImportService : IExportImportService
         try
         {
             await using var stream = File.OpenRead(filePath);
-            var result = await JsonSerializer.DeserializeAsync<List<Dictionary>>(stream, JsonOptions, cancellationToken);
-            return result ?? new List<Dictionary>();
+            return await ImportDictionariesFromJsonStreamAsync(stream, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException and not TypingTrainerException and not ValidationException)
         {
-            throw new TypingTrainerException($"Ошибка при чтении или десериализации JSON: {ex.Message}", ex);
+            throw new TypingTrainerException($"Ошибка при чтении JSON из файла '{filePath}': {ex.Message}", ex);
         }
     }
 }
-

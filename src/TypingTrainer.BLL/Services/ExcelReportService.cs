@@ -6,8 +6,11 @@ namespace TypingTrainer.BLL.Services;
 
 public class ExcelReportService : IExcelReportService
 {
-    public Task ExportLeaderboardToExcelAsync(IEnumerable<UserLeaderboardEntry> leaderboard, string filePath, CancellationToken cancellationToken = default)
+    public Task ExportLeaderboardToExcelStreamAsync(IEnumerable<UserLeaderboardEntry> leaderboard, Stream outputStream, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(leaderboard);
+        ArgumentNullException.ThrowIfNull(outputStream);
+
         return Task.Run(() =>
         {
             try
@@ -84,12 +87,25 @@ public class ExcelReportService : IExcelReportService
                 }
 
                 worksheet.Columns().AdjustToContents();
-                workbook.SaveAs(filePath);
+                workbook.SaveAs(outputStream);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 throw new TypingTrainerException($"Ошибка при сохранении отчёта в Excel: {ex.Message}", ex);
             }
         }, cancellationToken);
+    }
+
+    public async Task ExportLeaderboardToExcelAsync(IEnumerable<UserLeaderboardEntry> leaderboard, string filePath, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await using var stream = File.Create(filePath);
+            await ExportLeaderboardToExcelStreamAsync(leaderboard, stream, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException and not TypingTrainerException)
+        {
+            throw new TypingTrainerException($"Ошибка при сохранении отчёта в файл Excel '{filePath}': {ex.Message}", ex);
+        }
     }
 }

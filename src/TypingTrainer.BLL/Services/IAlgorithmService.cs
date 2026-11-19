@@ -1,21 +1,7 @@
 using TypingTrainer.Domain.Entities;
 using TypingTrainer.Domain.Models;
 
-namespace TypingTrainer.WebApi.Services;
-
-public record TextComparisonResult(
-    int LevenshteinDistance,
-    int Substitutions,
-    int Insertions,
-    int Deletions,
-    double SimilarityPercentage
-);
-
-public record SlidingWindowPoint(
-    double SecondOffset,
-    double Wpm,
-    double Accuracy
-);
+namespace TypingTrainer.BLL.Services;
 
 public interface IAlgorithmService
 {
@@ -25,4 +11,3 @@ public interface IAlgorithmService
     IReadOnlyList<string> SearchWordsByPrefix(string prefix, int limit = 10);
     IReadOnlyList<SlidingWindowPoint> CalculateSlidingWindow(IReadOnlyList<KeystrokeTelemetry> telemetry, int windowSeconds = 5);
 }
-

@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
 using TypingTrainer.Domain.Entities;
+using TypingTrainer.Domain.Models;
 
-namespace TypingTrainer.WebApi.Services;
+namespace TypingTrainer.BLL.Services;
 
 public class AlgorithmService : IAlgorithmService
 {
@@ -21,9 +22,14 @@ public class AlgorithmService : IAlgorithmService
         var n = target.Length;
         var m = actual.Length;
 
+        if (n == 0 && m == 0)
+        {
+            return new TextComparisonResult(0, 0, 0, 0, 100.0);
+        }
+
         if (n == 0)
         {
-            return new TextComparisonResult(m, 0, m, 0, m == 0 ? 100.0 : 0.0);
+            return new TextComparisonResult(m, 0, m, 0, 0.0);
         }
 
         if (m == 0)
@@ -101,54 +107,79 @@ public class AlgorithmService : IAlgorithmService
         if (items == null || items.Count <= 1)
             return;
 
+        comparer ??= Comparer<T>.Default;
         QuickSortInternal(items, 0, items.Count - 1, comparer);
     }
 
     private static void QuickSortInternal<T>(IList<T> items, int left, int right, IComparer<T> comparer)
     {
-        if (left >= right)
-            return;
-
-        var pivotIndex = Partition(items, left, right, comparer);
-        QuickSortInternal(items, left, pivotIndex - 1, comparer);
-        QuickSortInternal(items, pivotIndex + 1, right, comparer);
-    }
-
-    private static int Partition<T>(IList<T> items, int left, int right, IComparer<T> comparer)
-    {
-        var mid = left + (right - left) / 2;
-        var pivot = items[mid];
-
-        Swap(items, mid, right);
-
-        var storeIndex = left;
-        for (var i = left; i < right; i++)
+        while (left < right)
         {
-            if (comparer.Compare(items[i], pivot) <= 0)
+            // Dutch National Flag 3-way partitioning
+            int mid = left + (right - left) / 2;
+            var pivot = items[mid];
+
+            int lt = left;
+            int gt = right;
+            int i = left;
+
+            while (i <= gt)
             {
-                Swap(items, i, storeIndex);
-                storeIndex++;
+                int cmp = comparer.Compare(items[i], pivot);
+                if (cmp < 0)
+                {
+                    Swap(items, lt, i);
+                    lt++;
+                    i++;
+                }
+                else if (cmp > 0)
+                {
+                    Swap(items, i, gt);
+                    gt--;
+                }
+                else
+                {
+                    i++;
+                }
+            }
+
+            // Recurse into the smaller partition to guarantee strictly O(log N) stack frames
+            if (lt - 1 - left < right - (gt + 1))
+            {
+                QuickSortInternal(items, left, lt - 1, comparer);
+                left = gt + 1;
+            }
+            else
+            {
+                QuickSortInternal(items, gt + 1, right, comparer);
+                right = lt - 1;
             }
         }
-
-        Swap(items, storeIndex, right);
-        return storeIndex;
     }
 
     private static void Swap<T>(IList<T> items, int i, int j)
     {
+        if (i == j) return;
         (items[i], items[j]) = (items[j], items[i]);
     }
 
+    private static readonly char[] PunctuationChars = { '.', ',', '!', '?', ';', ':', '—', '-', '"', '\'', '(', ')', '[', ']', '{', '}', '«', '»', '…', '`' };
+
     public void PopulateTrie(IEnumerable<string> words)
     {
-        foreach (var word in words)
+        if (words == null) return;
+
+        foreach (var rawWord in words)
         {
-            if (string.IsNullOrWhiteSpace(word))
+            if (string.IsNullOrWhiteSpace(rawWord))
+                continue;
+
+            var cleaned = rawWord.Trim().Trim(PunctuationChars).ToLowerInvariant();
+            if (string.IsNullOrEmpty(cleaned))
                 continue;
 
             var node = _trieRoot;
-            foreach (var ch in word.Trim().ToLowerInvariant())
+            foreach (var ch in cleaned)
             {
                 node = node.Children.GetOrAdd(ch, _ => new TrieNode());
             }
@@ -158,10 +189,14 @@ public class AlgorithmService : IAlgorithmService
 
     public IReadOnlyList<string> SearchWordsByPrefix(string prefix, int limit = 10)
     {
-        if (string.IsNullOrWhiteSpace(prefix))
+        if (string.IsNullOrWhiteSpace(prefix) || limit <= 0)
             return Array.Empty<string>();
 
-        prefix = prefix.Trim().ToLowerInvariant();
+        prefix = prefix.Trim().Trim(PunctuationChars).ToLowerInvariant();
+        if (string.IsNullOrEmpty(prefix))
+            return Array.Empty<string>();
+
+        var clampedLimit = Math.Clamp(limit, 1, 100);
         var node = _trieRoot;
 
         foreach (var ch in prefix)
@@ -172,7 +207,7 @@ public class AlgorithmService : IAlgorithmService
         }
 
         var results = new List<string>();
-        CollectWords(node, prefix, results, limit);
+        CollectWords(node, prefix, results, clampedLimit);
         return results;
     }
 
@@ -206,11 +241,13 @@ public class AlgorithmService : IAlgorithmService
             return Array.Empty<SlidingWindowPoint>();
 
         var points = new List<SlidingWindowPoint>();
-        var windowMs = windowSeconds * 1000.0;
+        var windowMs = Math.Max(1, windowSeconds) * 1000.0;
+        var totalDurationMs = maxTime - minTime;
 
-        for (var t = windowMs; t <= (maxTime - minTime) + 1000.0; t += 1000.0)
+        // Step through telemetry at 1-second cadence, providing metrics even for short tests
+        for (var t = 1000.0; t <= totalDurationMs + 500.0; t += 1000.0)
         {
-            var windowStart = t - windowMs;
+            var windowStart = Math.Max(0.0, t - windowMs);
             var windowEnd = t;
 
             var windowKeys = sorted
@@ -222,9 +259,12 @@ public class AlgorithmService : IAlgorithmService
 
             var correctCount = windowKeys.Count(k => k.IsCorrect);
             var accuracy = Math.Round((double)correctCount / windowKeys.Count * 100.0, 1);
+            var effectiveDurationMin = (windowEnd - windowStart) / 60000.0;
+            if (effectiveDurationMin <= 0.0)
+                continue;
+
             var words = windowKeys.Count / 5.0;
-            var minutes = windowSeconds / 60.0;
-            var wpm = Math.Round(words / minutes, 1);
+            var wpm = Math.Round(words / effectiveDurationMin, 1);
 
             points.Add(new SlidingWindowPoint(Math.Round(t / 1000.0, 1), wpm, accuracy));
         }

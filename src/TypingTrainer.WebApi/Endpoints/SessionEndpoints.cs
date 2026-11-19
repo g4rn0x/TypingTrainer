@@ -27,7 +27,7 @@ public static class SessionEndpoints
             var newId = await resultRepo.SaveSessionResultAsync(sessionResult, ct);
             sessionResult.ResultId = newId;
 
-            return Results.Created($"/api/sessions/{newId}", new
+            return Results.Created($"/api/sessions/{newId}", ApiResponse<object>.Ok(new
             {
                 ResultId = newId,
                 sessionResult.NetWpm,
@@ -35,7 +35,7 @@ public static class SessionEndpoints
                 sessionResult.Cpm,
                 sessionResult.Accuracy,
                 sessionResult.ErrorCount
-            });
+            }, "Результат сессии успешно сохранен."));
         });
 
         group.MapPost("/telemetry", async (

@@ -500,16 +500,35 @@ button {
     overflow: visible;
 }
 
+#sessionSpeedGrad stop:first-child {
+    stop-color: var(--accent);
+    stop-opacity: 0.35;
+}
+
+#sessionSpeedGrad stop:last-child {
+    stop-color: var(--accent);
+    stop-opacity: 0;
+}
+
 .chart-error-marker {
     cursor: pointer;
 }
 
-.chart-error-marker circle {
-    transition: r 0.15s ease, stroke-width 0.15s ease;
+.chart-error-marker .marker-halo {
+    transition: r 0.18s ease, fill 0.18s ease;
 }
 
-.chart-error-marker:hover circle {
-    r: 5.5;
+.chart-error-marker .marker-dot {
+    transition: r 0.18s ease, stroke-width 0.18s ease;
+}
+
+.chart-error-marker:hover .marker-halo {
+    r: 9.5;
+    fill: rgba(243, 139, 168, 0.55);
+}
+
+.chart-error-marker:hover .marker-dot {
+    r: 4.8;
 }
 
 .results-bottom-bar {

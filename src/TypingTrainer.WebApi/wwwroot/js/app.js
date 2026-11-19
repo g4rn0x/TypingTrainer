@@ -7,6 +7,22 @@ function unwrap(obj) {
     return obj;
 }
 
+async function apiFetch(url, options = {}) {
+    const res = await fetch(url, options);
+    if (res.status === 429) {
+        triggerDiscordShake();
+        let errorMsg = null;
+        try {
+            const clone = res.clone();
+            const data = await clone.json();
+            if (data && data.message) errorMsg = data.message;
+        } catch { }
+        const t = I18N[state.uiLang || "ru"] || I18N.ru;
+        showToast(errorMsg || t.spamWarning || "Поубавь свой пыл! Сервер не успевает за твоими пальцами.", "info");
+    }
+    return res;
+}
+
 const state = {
     currentUser: { userId: 0, username: "Гость", roleDisplayName: "Гость", isAdmin: false },
     loadedProfileUser: null,
@@ -830,6 +846,10 @@ function initNavigation() {
 }
 
 function switchView(viewName) {
+    if (viewName !== "typing" && state.startTime && !state.isCompleted) {
+        resetSession();
+    }
+
     state.currentView = viewName;
     document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
     document.querySelectorAll(".nav-link").forEach(link => {
@@ -840,7 +860,9 @@ function switchView(viewName) {
     if (targetSection) targetSection.classList.add("active");
 
     if (viewName === "typing") {
-        document.getElementById("typingArea").focus();
+        if (!state.isCompleted) {
+            document.getElementById("typingArea")?.focus();
+        }
     } else if (viewName === "leaderboard") {
         loadLeaderboard();
     } else if (viewName === "profile") {
@@ -897,6 +919,18 @@ let spamClickCount = 0;
 let spamCooldownUntil = 0;
 const dictionaryCache = {};
 
+function clearDictionaryCache() {
+    for (const key in dictionaryCache) {
+        delete dictionaryCache[key];
+    }
+}
+
+function pickDictionaryFromPool(dictList) {
+    if (!dictList || dictList.length === 0) return null;
+    if (dictList.length === 1) return dictList[0];
+    return dictList[Math.floor(Math.random() * dictList.length)];
+}
+
 function triggerDiscordShake(targetEl) {
     const el = targetEl || document.getElementById("typingView");
     if (!el) return;
@@ -933,28 +967,29 @@ async function loadDictionaryAndRestart(forceFetch = false) {
 
     const cacheKey = `${state.selectedLang}_${state.selectedDiff}_${state.selectedMode}`;
 
-    if (!forceFetch && dictionaryCache[cacheKey]) {
-        state.currentDictionary = dictionaryCache[cacheKey];
+    if (!forceFetch && dictionaryCache[cacheKey] && dictionaryCache[cacheKey].length > 0) {
+        const chosen = pickDictionaryFromPool(dictionaryCache[cacheKey]);
+        state.currentDictionary = chosen;
         generateSessionText(state.currentDictionary);
         return;
     }
 
     try {
         const url = `${API_BASE}/api/dictionaries?language=${encodeURIComponent(state.selectedLang)}&difficulty=${encodeURIComponent(state.selectedDiff)}&category=${encodeURIComponent(state.selectedMode)}`;
-        const res = await fetch(url);
+        const res = await apiFetch(url);
 
         if (res.status === 429) {
-            triggerDiscordShake();
-            showToast(t.spamWarning || "Поубавь свой пыл! Сервер не успевает за твоими пальцами.", "info");
             return;
         }
 
         const dicts = unwrap(await res.json());
 
         if (dicts && dicts.length > 0) {
-            state.currentDictionary = dicts[0];
-            dictionaryCache[cacheKey] = dicts[0];
-            generateSessionText(dicts[0]);
+            const list = Array.isArray(dicts) ? dicts : [dicts];
+            dictionaryCache[cacheKey] = list;
+            const chosen = pickDictionaryFromPool(list);
+            state.currentDictionary = chosen;
+            generateSessionText(chosen);
         } else {
             state.targetText = t.dictNotFound;
             state.currentDictionary = null;
@@ -1261,31 +1296,55 @@ function updateCharDisplay(idx) {
 }
 
 function updateLiveMetrics() {
-    if (!state.startTime) return;
+    if (!state.startTime) {
+        return {
+            netWpm: 0,
+            grossWpm: 0,
+            cpm: 0,
+            accuracy: 100,
+            elapsedSec: 0,
+            totalErrorsCommitted: 0,
+            unfixedErrors: 0,
+            fixedErrors: 0
+        };
+    }
 
     const now = state.endTime || Date.now();
     const elapsedSec = Math.max(0.1, (now - state.startTime) / 1000);
     const elapsedMin = elapsedSec / 60;
 
+    let unfixedErrors = 0;
     let correctCount = 0;
     for (let i = 0; i < state.currentIndex; i++) {
         if (state.charStatuses[i] === "correct") correctCount++;
+        else if (state.charStatuses[i] === "incorrect") unfixedErrors++;
+    }
+
+    const totalErrorsCommitted = (state.sessionErrors && state.sessionErrors.length > 0) ? state.sessionErrors.length : state.errorCount;
+    const fixedErrors = Math.max(0, totalErrorsCommitted - unfixedErrors);
+
+    // Weighted penalty: unfixed errors carry double weight (2.0) compared to fixed errors (1.0).
+    // Even if all errors are erased and corrected, accuracy penalizes the fixed errors so it does not falsely return to 100%.
+    const totalEffectiveInputs = state.currentIndex + fixedErrors;
+    let accuracy = 100;
+    if (totalEffectiveInputs > 0) {
+        const errorPenalty = (fixedErrors * 1.0) + (unfixedErrors * 2.0);
+        accuracy = Math.max(0, Math.min(100, ((totalEffectiveInputs - errorPenalty) / totalEffectiveInputs) * 100));
     }
 
     const grossWpm = (state.currentIndex / 5) / elapsedMin;
-    const accuracy = state.currentIndex > 0 ? (correctCount / state.currentIndex) * 100 : 100;
     const netWpm = Math.max(0, grossWpm * (accuracy / 100));
     const cpm = (state.currentIndex / elapsedMin);
 
     document.getElementById("metricNetWpm").textContent = Math.round(netWpm);
     document.getElementById("metricCpm").textContent = Math.round(cpm);
     document.getElementById("metricAccuracy").textContent = accuracy.toFixed(1) + "%";
-    document.getElementById("metricErrors").textContent = state.errorCount;
+    document.getElementById("metricErrors").textContent = totalErrorsCommitted;
     document.getElementById("metricTime").textContent = elapsedSec.toFixed(1);
 
     state.speedHistory.push(netWpm);
 
-    return { netWpm, grossWpm, cpm, accuracy, elapsedSec };
+    return { netWpm, grossWpm, cpm, accuracy, elapsedSec, totalErrorsCommitted, unfixedErrors, fixedErrors };
 }
 
 async function finishSession() {
@@ -1324,7 +1383,7 @@ async function finishSession() {
     if (resHeroTime) resHeroTime.textContent = metrics.elapsedSec.toFixed(1) + "s";
 
     const resHeroErrors = document.getElementById("resHeroErrors");
-    if (resHeroErrors) resHeroErrors.textContent = state.errorCount;
+    if (resHeroErrors) resHeroErrors.textContent = metrics.totalErrorsCommitted;
 
     const subsEl = document.getElementById("resHeroSubs");
     if (subsEl) subsEl.textContent = "0";
@@ -1346,10 +1405,10 @@ async function finishSession() {
                 netWpm: metrics.netWpm,
                 cpm: metrics.cpm,
                 accuracy: metrics.accuracy,
-                errorCount: state.errorCount,
+                errorCount: metrics.totalErrorsCommitted,
                 durationSeconds: metrics.elapsedSec
             };
-            const res = await fetch(`${API_BASE}/api/sessions`, {
+            const res = await apiFetch(`${API_BASE}/api/sessions`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body)
@@ -1362,14 +1421,14 @@ async function finishSession() {
 
                 const resultId = sessionData?.resultId || sessionData?.ResultId;
                 if (resultId && state.telemetry.length > 0) {
-                    fetch(`${API_BASE}/api/sessions/telemetry`, {
+                    apiFetch(`${API_BASE}/api/sessions/telemetry`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             resultId: resultId,
                             telemetry: state.telemetry
                         })
-                    }).catch(() => {});
+                    }).catch(() => { });
                 }
             } else {
                 state.lastSaveStatusType = "error";
@@ -1384,30 +1443,39 @@ async function finishSession() {
         renderSaveStatus();
     }
 
-    try {
-        const typedText = state.currentTypedChars.length > 0 ? state.currentTypedChars.join("") : state.typedHistory.join("");
-        const cmpRes = await fetch(`${API_BASE}/api/analytics/compare-text`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                targetText: state.targetText,
-                typedText: typedText
-            })
-        });
-        if (cmpRes.ok) {
-            const cmpJson = await cmpRes.json();
-            const diff = unwrap(cmpJson);
-            if (diff) {
-                state.substitutionsCount = diff.substitutions !== undefined ? diff.substitutions : 0;
-                state.insertionsCount = diff.insertions !== undefined ? diff.insertions : 0;
-                state.deletionsCount = diff.deletions !== undefined ? diff.deletions : 0;
+    if (state.errorCount === 0 && state.currentIndex >= state.targetText.length) {
+        state.substitutionsCount = 0;
+        state.insertionsCount = 0;
+        state.deletionsCount = 0;
+        if (subsEl) subsEl.textContent = "0";
+        if (insEl) insEl.textContent = "0";
+        if (delsEl) delsEl.textContent = "0";
+    } else {
+        try {
+            const typedText = Array.from({ length: state.currentIndex }, (_, i) => state.currentTypedChars[i] || "").join("");
+            const cmpRes = await apiFetch(`${API_BASE}/api/analytics/compare-text`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    targetText: state.targetText,
+                    typedText: typedText
+                })
+            });
+            if (cmpRes.ok) {
+                const cmpJson = await cmpRes.json();
+                const diff = unwrap(cmpJson);
+                if (diff) {
+                    state.substitutionsCount = diff.substitutions !== undefined ? diff.substitutions : 0;
+                    state.insertionsCount = diff.insertions !== undefined ? diff.insertions : 0;
+                    state.deletionsCount = diff.deletions !== undefined ? diff.deletions : 0;
 
-                if (subsEl) subsEl.textContent = state.substitutionsCount;
-                if (insEl) insEl.textContent = state.insertionsCount;
-                if (delsEl) delsEl.textContent = state.deletionsCount;
+                    if (subsEl) subsEl.textContent = state.substitutionsCount;
+                    if (insEl) insEl.textContent = state.insertionsCount;
+                    if (delsEl) delsEl.textContent = state.deletionsCount;
+                }
             }
-        }
-    } catch {}
+        } catch { }
+    }
 }
 
 function drawSessionSpeedChart(history, errors) {
@@ -1533,6 +1601,7 @@ function drawSessionSpeedChart(history, errors) {
             errGroup.setAttribute("class", "chart-error-marker");
 
             const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            halo.setAttribute("class", "marker-halo");
             halo.setAttribute("cx", x.toFixed(1));
             halo.setAttribute("cy", y.toFixed(1));
             halo.setAttribute("r", "6.5");
@@ -1540,6 +1609,7 @@ function drawSessionSpeedChart(history, errors) {
             errGroup.appendChild(halo);
 
             const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            dot.setAttribute("class", "marker-dot");
             dot.setAttribute("cx", x.toFixed(1));
             dot.setAttribute("cy", y.toFixed(1));
             dot.setAttribute("r", "3.8");
@@ -1601,7 +1671,7 @@ async function loadLeaderboard() {
 
     try {
         const url = `${API_BASE}/api/leaderboard?category=${encodeURIComponent(mode)}&difficulty=${encodeURIComponent(diff)}&language=${encodeURIComponent(lang)}`;
-        const res = await fetch(url);
+        const res = await apiFetch(url);
         const list = unwrap(await res.json());
 
         tbody.innerHTML = "";
@@ -1663,7 +1733,7 @@ function initProfileControls() {
         const confirmed = await showConfirm(t.confirmDeleteSelf, t.actionDelete, t.btnCancel);
         if (!confirmed) return;
         try {
-            const res = await fetch(`${API_BASE}/api/users/${state.currentUser.userId}`, { method: "DELETE" });
+            const res = await apiFetch(`${API_BASE}/api/users/${state.currentUser.userId}`, { method: "DELETE" });
             if (res.ok) {
                 showToast(t.accountDeletedSuccess, "success");
                 logout();
@@ -1703,14 +1773,14 @@ async function loadUserProfile(userId, knownUsername) {
     }
 
     try {
-        const uRes = await fetch(`${API_BASE}/api/users/${uid}`);
+        const uRes = await apiFetch(`${API_BASE}/api/users/${uid}`);
         if (uRes.ok) {
             const uData = unwrap(await uRes.json());
             state.loadedProfileUser = uData;
             renderProfileUserCard();
         }
 
-        const hRes = await fetch(`${API_BASE}/api/users/${uid}/history?limit=100`);
+        const hRes = await apiFetch(`${API_BASE}/api/users/${uid}/history?limit=100`);
         const hJson = hRes.ok ? await hRes.json() : [];
         profileHistoryRaw = Array.isArray(hJson) ? hJson : (unwrap(hJson) || []);
         filterAndRenderProfile();
@@ -1890,7 +1960,7 @@ function initAdminControls() {
         }
 
         try {
-            const res = await fetch(`${API_BASE}/api/dictionaries`, {
+            const res = await apiFetch(`${API_BASE}/api/dictionaries`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -1908,6 +1978,7 @@ function initAdminControls() {
                 showToast(t.dictAddedSuccess, "success");
                 document.getElementById("newDictTitle").value = "";
                 document.getElementById("newDictContent").value = "";
+                clearDictionaryCache();
                 loadAdminData();
             } else {
                 showToast(t.dictSaveError, "error");
@@ -1934,7 +2005,7 @@ function initAdminControls() {
         formData.append("file", file);
 
         try {
-            const res = await fetch(`${API_BASE}/api/dictionaries/import/json`, {
+            const res = await apiFetch(`${API_BASE}/api/dictionaries/import/json`, {
                 method: "POST",
                 body: formData
             });
@@ -1945,6 +2016,7 @@ function initAdminControls() {
                 const msg = (t.dictImportSuccess || "Успешно импортировано словарей: {0}!").replace("{0}", count);
                 showToast(msg, "success");
                 fileInput.value = "";
+                clearDictionaryCache();
                 loadAdminData();
             } else {
                 showToast(t.dictImportError || "Ошибка импорта словарей из JSON.", "error");
@@ -1958,7 +2030,7 @@ function initAdminControls() {
 async function loadAdminData() {
     const t = I18N[state.uiLang || "ru"] || I18N.ru;
     try {
-        const uRes = await fetch(`${API_BASE}/api/users`);
+        const uRes = await apiFetch(`${API_BASE}/api/users`);
         const users = unwrap(await uRes.json());
         const uBody = document.getElementById("adminUsersBody");
         if (!uBody) return;
@@ -1992,13 +2064,13 @@ async function loadAdminData() {
             });
 
             tr.querySelector(".admin-btn").addEventListener("click", async () => {
-                const res = await fetch(`${API_BASE}/api/users/${u.userId}/toggle-admin`, { method: "PUT" });
+                const res = await apiFetch(`${API_BASE}/api/users/${u.userId}/toggle-admin`, { method: "PUT" });
                 if (res.ok) loadAdminData();
                 else showToast(t.adminRightsError, "error");
             });
 
             tr.querySelector(".status-btn").addEventListener("click", async () => {
-                const res = await fetch(`${API_BASE}/api/users/${u.userId}/toggle-status`, { method: "PUT" });
+                const res = await apiFetch(`${API_BASE}/api/users/${u.userId}/toggle-status`, { method: "PUT" });
                 if (res.ok) loadAdminData();
                 else showToast(t.statusChangeError, "error");
             });
@@ -2009,7 +2081,7 @@ async function loadAdminData() {
                     const confirmMsg = t.confirmDeleteUser.replace("{0}", u.username);
                     const confirmed = await showConfirm(confirmMsg, t.actionDelete, t.btnCancel);
                     if (!confirmed) return;
-                    const res = await fetch(`${API_BASE}/api/users/${u.userId}`, { method: "DELETE" });
+                    const res = await apiFetch(`${API_BASE}/api/users/${u.userId}`, { method: "DELETE" });
                     if (res.ok) loadAdminData();
                     else showToast(t.userDeleteError, "error");
                 });
@@ -2018,7 +2090,7 @@ async function loadAdminData() {
             uBody.appendChild(tr);
         });
 
-        const dRes = await fetch(`${API_BASE}/api/dictionaries/admin`);
+        const dRes = await apiFetch(`${API_BASE}/api/dictionaries/admin`);
         const dicts = unwrap(await dRes.json());
         const dBody = document.getElementById("adminDictsBody");
         if (!dBody) return;
@@ -2045,13 +2117,14 @@ async function loadAdminData() {
             `;
 
             tr.querySelector(".dict-status-btn").addEventListener("click", async () => {
-                const res = await fetch(`${API_BASE}/api/dictionaries/${d.dictionaryId}/status`, {
+                const res = await apiFetch(`${API_BASE}/api/dictionaries/${d.dictionaryId}/status`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ isActive: !d.isActive })
                 });
                 if (res.ok) {
                     showToast(t.dictStatusUpdated || "Статус словаря успешно обновлен.", "success");
+                    clearDictionaryCache();
                     loadAdminData();
                 } else {
                     showToast(t.statusChangeError, "error");
@@ -2113,7 +2186,7 @@ function initAuthModal() {
         }
 
         try {
-            const res = await fetch(`${API_BASE}/api/auth/login`, {
+            const res = await apiFetch(`${API_BASE}/api/auth/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ loginOrEmail: login, password: pass })
@@ -2167,7 +2240,7 @@ function initAuthModal() {
 
         errEl.style.display = "none";
         try {
-            const res = await fetch(`${API_BASE}/api/auth/send-code`, {
+            const res = await apiFetch(`${API_BASE}/api/auth/send-code`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, email })
@@ -2208,7 +2281,7 @@ function initAuthModal() {
         }
 
         try {
-            const vRes = await fetch(`${API_BASE}/api/auth/verify-code`, {
+            const vRes = await apiFetch(`${API_BASE}/api/auth/verify-code`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: state.regPendingData.email, code })
@@ -2220,7 +2293,7 @@ function initAuthModal() {
                 return;
             }
 
-            const regRes = await fetch(`${API_BASE}/api/auth/register`, {
+            const regRes = await apiFetch(`${API_BASE}/api/auth/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(state.regPendingData)

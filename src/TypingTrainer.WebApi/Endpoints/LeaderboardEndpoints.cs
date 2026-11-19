@@ -118,20 +118,10 @@ public static class LeaderboardEndpoints
                     list[i].Rank = i + 1;
                 }
 
-                var tempPath = Path.Combine(Path.GetTempPath(), $"Leaderboard_{Guid.NewGuid():N}.xlsx");
+                using var ms = new MemoryStream();
+                await excelReportService.ExportLeaderboardToExcelStreamAsync(list, ms, ct);
 
-                await excelReportService.ExportLeaderboardToExcelAsync(list, tempPath);
-                var bytes = await File.ReadAllBytesAsync(tempPath, ct);
-
-                try
-                {
-                    File.Delete(tempPath);
-                }
-                catch
-                {
-                }
-
-                return Results.File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Leaderboard.xlsx");
+                return Results.File(ms.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Leaderboard.xlsx");
             }
             finally
             {

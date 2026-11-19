@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
+using TypingTrainer.BLL.Services;
 using TypingTrainer.DAL.Repositories;
+using TypingTrainer.Domain.Entities;
+using TypingTrainer.Domain.Models;
 using TypingTrainer.WebApi.Common;
 using TypingTrainer.WebApi.Services;
 
 namespace TypingTrainer.WebApi.Endpoints;
 
 public record TextComparisonRequest(string TargetText, string TypedText);
+public record SlidingWindowRequest(List<KeystrokeTelemetry> Telemetry, int WindowSeconds = 5);
 
 public static class AnalyticsEndpoints
 {
@@ -22,8 +26,26 @@ public static class AnalyticsEndpoints
                 return Results.BadRequest(ApiResponse<object>.Fail("Целевой текст не может быть пустым."));
             }
 
+            if (request.TargetText.Length > 10000 || (request.TypedText?.Length ?? 0) > 10000)
+            {
+                return Results.BadRequest(ApiResponse<object>.Fail("Длина текста превышает допустимый предел (10 000 символов)."));
+            }
+
             var result = algorithmService.CompareTexts(request.TargetText, request.TypedText ?? string.Empty);
             return Results.Ok(ApiResponse<TextComparisonResult>.Ok(result, "Анализ расхождения текста выполнен успешно."));
+        });
+
+        group.MapPost("/sliding-window", (
+            [FromBody] SlidingWindowRequest request,
+            IAlgorithmService algorithmService) =>
+        {
+            if (request.Telemetry == null || request.Telemetry.Count == 0)
+            {
+                return Results.BadRequest(ApiResponse<object>.Fail("Телеметрия не может быть пустой."));
+            }
+
+            var points = algorithmService.CalculateSlidingWindow(request.Telemetry, Math.Clamp(request.WindowSeconds, 1, 30));
+            return Results.Ok(ApiResponse<IReadOnlyList<SlidingWindowPoint>>.Ok(points, "Анализ скользящего окна выполнен успешно."));
         });
 
         group.MapGet("/speed-distribution", async (
