@@ -10,8 +10,6 @@ echo   Local access:   http://localhost:5000
 echo   Network access: see host IP printed by server below
 echo.
 
-start "" "http://localhost:5000"
-
 if exist "bin\Debug\net10.0\TypingTrainer.WebApi.exe" (
     "bin\Debug\net10.0\TypingTrainer.WebApi.exe"
 ) else (

@@ -200,20 +200,31 @@ public class UserRepository : IUserRepository
         }
     }
 
-    public async Task<List<User>> GetAllUsersAsync(CancellationToken cancellationToken = default)
+    public async Task<List<User>> GetAllUsersAsync(string? search = null, CancellationToken cancellationToken = default)
     {
-        const string sql = @"
+        var sql = @"
             SELECT u.UserId, u.Username, u.Email, u.PasswordHash, u.Salt, u.IsActive, u.CreatedAt, u.LastLoginAt,
                    r.RoleName
             FROM dbo.Users u
             LEFT JOIN dbo.UserRoles ur ON u.UserId = ur.UserId
-            LEFT JOIN dbo.Roles r ON ur.RoleId = r.RoleId
-            ORDER BY u.CreatedAt DESC;";
+            LEFT JOIN dbo.Roles r ON ur.RoleId = r.RoleId";
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            sql += " WHERE u.Username LIKE @Search";
+        }
+
+        sql += " ORDER BY u.CreatedAt DESC;";
 
         try
         {
             await using var connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
             await using var command = new SqlCommand(sql, connection);
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                command.Parameters.Add(new SqlParameter("@Search", SqlDbType.NVarChar, 100) { Value = $"%{search.Trim()}%" });
+            }
+
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
 
             var userMap = new Dictionary<int, User>();

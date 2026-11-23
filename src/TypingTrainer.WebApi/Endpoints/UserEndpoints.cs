@@ -13,10 +13,11 @@ public static class UserEndpoints
         var group = app.MapGroup("/api/users").WithTags("Users");
 
         group.MapGet("/", async (
+            [FromQuery] string? search,
             IUserRepository userRepo,
             CancellationToken ct) =>
         {
-            var users = await userRepo.GetAllUsersAsync(ct);
+            var users = await userRepo.GetAllUsersAsync(search, ct);
             return Results.Ok(users.Select(u => new
             {
                 u.UserId,

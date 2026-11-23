@@ -282,6 +282,76 @@ INSERT INTO dbo.KeystrokeTelemetry (ResultId, CharIndex, ExpectedChar, ActualCha
 (@FirstResultId, 10, N'ф', N'ы', 0, 75,  140, 83, 1915),
 (@FirstResultId, 11, N'ы', N'ы', 1, 90,  130, 83, 2135);
 
+-- Дополнительные тестовые учетные записи с историей результатов для демонстрации аналитики и поиска
+DECLARE @ExtraSalt VARBINARY(16) = 0x0123456789ABCDEF0123456789ABCDEF;
+DECLARE @ExtraHash VARBINARY(64) = 0xBA3253876AEDDA6B39C4D3BB5F066FB75B3B50741FA6744BD2E8865C08AE6238;
+
+DECLARE @NewUsers TABLE (
+    Username NVARCHAR(50),
+    Email NVARCHAR(100),
+    DaysAgo INT,
+    Theme NVARCHAR(20)
+);
+
+INSERT INTO @NewUsers (Username, Email, DaysAgo, Theme) VALUES
+(N'code_artisan',   N'code_artisan@bsuir.by',   14, N'Matrix'),
+(N'byte_master',    N'byte_master@bsuir.by',    12, N'Nord'),
+(N'type_guru',      N'type_guru@bsuir.by',      10, N'Dark'),
+(N'type_storm',     N'type_storm@bsuir.by',     9,  N'Dark'),
+(N'speed_falcon',   N'speed_falcon@bsuir.by',   8,  N'Nord'),
+(N'speed_racer',    N'speed_racer@bsuir.by',    7,  N'Matrix'),
+(N'key_ninja',      N'key_ninja@bsuir.by',      6,  N'Dark'),
+(N'key_wizard',     N'key_wizard@bsuir.by',     6,  N'Nord'),
+(N'qwerty_ghost',   N'qwerty_ghost@bsuir.by',   5,  N'Matrix'),
+(N'qwerty_champ',   N'qwerty_champ@bsuir.by',   4,  N'Dark'),
+(N'blind_touch',    N'blind_touch@bsuir.by',    4,  N'Nord'),
+(N'blind_striker',  N'blind_striker@bsuir.by',  3,  N'Dark'),
+(N'macro_pro',      N'macro_pro@bsuir.by',      2,  N'Matrix'),
+(N'hacker_mode',    N'hacker_mode@bsuir.by',    2,  N'Dark'),
+(N'syntax_god',     N'syntax_god@bsuir.by',     1,  N'Nord');
+
+DECLARE @UName NVARCHAR(50), @UEmail NVARCHAR(100), @UDays INT, @UTheme NVARCHAR(20);
+DECLARE @CreatedUserId INT;
+
+DECLARE user_cursor CURSOR LOCAL FAST_FORWARD FOR
+SELECT Username, Email, DaysAgo, Theme FROM @NewUsers;
+
+OPEN user_cursor;
+FETCH NEXT FROM user_cursor INTO @UName, @UEmail, @UDays, @UTheme;
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Username = @UName)
+    BEGIN
+        INSERT INTO dbo.Users (Username, Email, PasswordHash, Salt, IsActive, CreatedAt, LastLoginAt)
+        VALUES (@UName, @UEmail, @ExtraHash, @ExtraSalt, 1, DATEADD(DAY, -@UDays, SYSDATETIME()), DATEADD(HOUR, -(@UDays * 2), SYSDATETIME()));
+
+        SET @CreatedUserId = SCOPE_IDENTITY();
+
+        INSERT INTO dbo.UserRoles (UserId, RoleId)
+        VALUES (@CreatedUserId, 2);
+
+        INSERT INTO dbo.UserSettings (UserId, Theme, FontSize, SoundEnabled, ShowHands, ShowSpeedGraph)
+        VALUES (@CreatedUserId, @UTheme, 24, 1, 1, 1);
+
+        INSERT INTO dbo.TypingResults (UserId, DictionaryId, GrossWpm, NetWpm, Cpm, Accuracy, ErrorCount, DurationSeconds, CreatedAt)
+        VALUES
+        (@CreatedUserId, 1,  55.0 + (@UDays * 1.5), 52.0 + (@UDays * 1.4), 260.0 + (@UDays * 7.0), 96.50, 2, 28.5, DATEADD(DAY, -@UDays, SYSDATETIME())),
+        (@CreatedUserId, 2,  62.0 + (@UDays * 1.2), 59.5 + (@UDays * 1.1), 297.5 + (@UDays * 5.5), 97.20, 3, 34.2, DATEADD(DAY, -(@UDays - 1), SYSDATETIME())),
+        (@CreatedUserId, 4,  70.0 + (@UDays * 1.8), 68.0 + (@UDays * 1.7), 340.0 + (@UDays * 8.5), 98.40, 1, 24.1, DATEADD(DAY, -(@UDays - 2), SYSDATETIME())),
+        (@CreatedUserId, 5,  66.5 + (@UDays * 1.4), 63.8 + (@UDays * 1.3), 319.0 + (@UDays * 6.5), 96.90, 4, 38.6, DATEADD(DAY, -(@UDays - 2), SYSDATETIME())),
+        (@CreatedUserId, 7,  58.0 + (@UDays * 2.1), 56.2 + (@UDays * 2.0), 281.0 + (@UDays * 10.0), 97.80, 2, 29.8, DATEADD(DAY, -(@UDays - 3), SYSDATETIME())),
+        (@CreatedUserId, 8,  74.0 + (@UDays * 1.6), 71.5 + (@UDays * 1.5), 357.5 + (@UDays * 7.5), 98.10, 2, 31.4, DATEADD(DAY, -(@UDays - 3), SYSDATETIME())),
+        (@CreatedUserId, 10, 81.0 + (@UDays * 1.1), 79.2 + (@UDays * 1.0), 396.0 + (@UDays * 5.0), 98.90, 1, 22.0, DATEADD(DAY, -(@UDays - 4), SYSDATETIME())),
+        (@CreatedUserId, 11, 78.5 + (@UDays * 1.7), 75.8 + (@UDays * 1.6), 379.0 + (@UDays * 8.0), 97.50, 3, 35.9, DATEADD(DAY, -(@UDays - 4), SYSDATETIME()));
+    END;
+
+    FETCH NEXT FROM user_cursor INTO @UName, @UEmail, @UDays, @UTheme;
+END;
+
+CLOSE user_cursor;
+DEALLOCATE user_cursor;
+
 COMMIT TRANSACTION;
 GO
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TypingTrainer - Клавиатурный тренажер</title>
-    <link rel="stylesheet" href="css/style.css?v=5">
+    <link rel="stylesheet" href="css/style.css?v=6">
     <link rel="icon" type="image/png" href="favicon.ico">
 </head>
 <body>
@@ -135,23 +135,7 @@
                 </div>
 
                 <div class="results-bottom-bar">
-                    <div class="results-breakdown-group">
-                        <div class="results-breakdown-stats">
-                            <div class="results-hero-stat sub-stat">
-                                <div class="results-stat-caption" id="resSubsLabel">ЗАМЕНЫ</div>
-                                <div class="results-hero-val warning" id="resHeroSubs">0</div>
-                            </div>
-                            <div class="results-hero-stat sub-stat">
-                                <div class="results-stat-caption" id="resInsLabel">ВСТАВКИ</div>
-                                <div class="results-hero-val info" id="resHeroIns">0</div>
-                            </div>
-                            <div class="results-hero-stat sub-stat">
-                                <div class="results-stat-caption" id="resDelsLabel">УДАЛЕНИЯ</div>
-                                <div class="results-hero-val muted" id="resHeroDels">0</div>
-                            </div>
-                        </div>
-                        <div id="resSaveStatus" class="results-subtext-save"></div>
-                    </div>
+                    <div id="resSaveStatus" class="results-subtext-save"></div>
                     <button id="nextTestBtn" class="btn btn-accent next-test-btn" title="Начать следующий тест (Tab)">
                         <span id="nextTestBtnText">Следующий тест</span>
                         <kbd class="hotkey-badge">Tab</kbd>
@@ -312,6 +296,18 @@
             </div>
 
             <div id="adminTabUsers" class="admin-tab-content active">
+                <div class="admin-toolbar">
+                    <div class="search-box-container">
+                        <input id="adminUserSearchInput" type="text" class="form-input" placeholder="Поиск пользователя по логину..." autocomplete="off">
+                        <svg class="search-icon" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <div id="adminUserCountBadge" class="admin-user-count-badge">
+                        Всего пользователей: <strong id="adminUsersTotalCount" style="color: var(--accent);">0</strong>
+                    </div>
+                </div>
                 <div class="table-container">
                     <table id="adminUsersTable" class="data-table">
                         <thead>
@@ -418,11 +414,11 @@
                     </div>
                     <div class="form-group">
                         <label id="labelRegPassword">Пароль:</label>
-                        <input id="regPasswordInput" type="password" class="form-input" placeholder="Минимум 6 символов">
+                        <input id="regPasswordInput" type="password" class="form-input" placeholder="Минимум 6 символов" autocomplete="new-password">
                     </div>
                     <div class="form-group">
                         <label id="labelRegPasswordConfirm">Повторите пароль:</label>
-                        <input id="regPasswordConfirmInput" type="password" class="form-input" placeholder="Повторите пароль">
+                        <input id="regPasswordConfirmInput" type="password" class="form-input" placeholder="Повторите пароль" autocomplete="new-password">
                     </div>
                     <button id="requestEmailCodeBtn" class="btn btn-accent full-width">Получить код подтверждения</button>
                 </div>
@@ -431,7 +427,7 @@
                     <p id="codeSentNotice" class="code-info-text">Код отправлен на <strong id="codeTargetEmail"></strong>. Действителен 5 минут.</p>
                     <div class="form-group">
                         <label id="labelVerificationCode">Код из письма:</label>
-                        <input id="verificationCodeInput" type="text" maxlength="6" class="form-input code-input">
+                        <input id="verificationCodeInput" type="text" maxlength="6" class="form-input code-input" autocomplete="one-time-code">
                     </div>
                     <div class="timer-countdown"><span id="timerCountdownPrefix">Осталось:</span> <span id="codeTimerDisplay">05:00</span></div>
                     <button id="confirmRegCodeBtn" class="btn btn-accent full-width" style="margin-top: 10px;">Завершить регистрацию</button>
@@ -457,7 +453,7 @@
 
     <div id="toastNotification" class="toast-notification"></div>
 
-    <script src="js/app.js?v=8"></script>
+    <script src="js/app.js?v=12"></script>
 </body>
 </html>
 

@@ -117,6 +117,11 @@ const I18N = {
         backBtn: "Назад",
         adminTitle: "Панель администратора",
         adminUsersTab: "Пользователи",
+        adminUserSearchPlaceholder: "Поиск пользователя по логину...",
+        adminUsersFound: "Найдено: <strong style='color:var(--accent);'>{0}</strong> из {1}",
+        adminUsersTotal: "Всего пользователей: <strong style='color:var(--accent);'>{0}</strong>",
+        adminUsersNotFound: "Пользователи по запросу «{0}» не найдены.",
+        adminUsersEmpty: "Список пользователей пуст.",
         adminDictTab: "Каталог словарей",
         adminJsonExport: "Экспорт в JSON",
         adminJsonImport: "Импорт из JSON",
@@ -198,6 +203,7 @@ const I18N = {
         authMinPass: "Пароль должен содержать минимум 6 символов.",
         authPassMismatch: "Введенные пароли не совпадают.",
         authEnterCode: "Введите 6-значный проверочный код.",
+        regCodeExpired: "Срок действия кода истек. Нажмите «Изменить данные» и запросите новый код.",
         authFillLoginPass: "Заполните логин и пароль.",
         authLoginLabel: "Логин или Email:",
         authLoginPlaceholder: "Логин или почта",
@@ -276,6 +282,11 @@ const I18N = {
         backBtn: "Back",
         adminTitle: "Admin Panel",
         adminUsersTab: "Users",
+        adminUserSearchPlaceholder: "Search users by username...",
+        adminUsersFound: "Found: <strong style='color:var(--accent);'>{0}</strong> of {1}",
+        adminUsersTotal: "Total users: <strong style='color:var(--accent);'>{0}</strong>",
+        adminUsersNotFound: "No users matching \"{0}\".",
+        adminUsersEmpty: "User list is empty.",
         adminDictTab: "Dictionaries",
         adminJsonExport: "Export to JSON",
         adminJsonImport: "Import from JSON",
@@ -357,6 +368,7 @@ const I18N = {
         authMinPass: "Password must be at least 6 characters.",
         authPassMismatch: "Passwords do not match.",
         authEnterCode: "Please enter the 6-digit verification code.",
+        regCodeExpired: "Verification code expired. Click Change Details and request a new code.",
         authFillLoginPass: "Please enter username and password.",
         authLoginLabel: "Username or Email:",
         authLoginPlaceholder: "Enter username or email",
@@ -477,6 +489,8 @@ function initTheme() {
         updateThemeIcon();
         if (state.currentView === "profile") {
             filterAndRenderProfile();
+        } else if (state.currentView === "typing" && state.isCompleted) {
+            drawSessionSpeedChart(state.speedHistory, state.sessionErrors);
         }
     });
 }
@@ -584,12 +598,6 @@ function applyUiLanguage(lang) {
     if (resTimeLabelEl) resTimeLabelEl.textContent = t.resTimeStatLabel;
     const resErrorsLabelEl = document.getElementById("resErrorsLabel");
     if (resErrorsLabelEl) resErrorsLabelEl.textContent = t.resErrorsStatLabel;
-    const resSubsLabelEl = document.getElementById("resSubsLabel");
-    if (resSubsLabelEl) resSubsLabelEl.textContent = t.resSubsLabel;
-    const resInsLabelEl = document.getElementById("resInsLabel");
-    if (resInsLabelEl) resInsLabelEl.textContent = t.resInsLabel;
-    const resDelsLabelEl = document.getElementById("resDelsLabel");
-    if (resDelsLabelEl) resDelsLabelEl.textContent = t.resDelsLabel;
 
     renderSaveStatus(lang);
     if (state.isCompleted) {
@@ -674,6 +682,9 @@ function applyUiLanguage(lang) {
 
     const adminTabUsers = document.querySelector('.admin-tab-btn[data-tab="users"]');
     if (adminTabUsers) adminTabUsers.textContent = t.adminUsersTab;
+
+    const userSearchInput = document.getElementById("adminUserSearchInput");
+    if (userSearchInput) userSearchInput.placeholder = t.adminUserSearchPlaceholder;
 
     const adminTabDicts = document.querySelector('.admin-tab-btn[data-tab="dictionaries"]');
     if (adminTabDicts) adminTabDicts.textContent = t.adminDictTab;
@@ -1385,13 +1396,6 @@ async function finishSession() {
     const resHeroErrors = document.getElementById("resHeroErrors");
     if (resHeroErrors) resHeroErrors.textContent = metrics.totalErrorsCommitted;
 
-    const subsEl = document.getElementById("resHeroSubs");
-    if (subsEl) subsEl.textContent = "0";
-    const insEl = document.getElementById("resHeroIns");
-    if (insEl) insEl.textContent = "0";
-    const delsEl = document.getElementById("resHeroDels");
-    if (delsEl) delsEl.textContent = "0";
-
     drawSessionSpeedChart(state.speedHistory, state.sessionErrors);
 
     if (state.currentUser.userId > 0 && state.currentDictionary) {
@@ -1442,40 +1446,6 @@ async function finishSession() {
         state.lastSaveStatusType = "guest";
         renderSaveStatus();
     }
-
-    if (state.errorCount === 0 && state.currentIndex >= state.targetText.length) {
-        state.substitutionsCount = 0;
-        state.insertionsCount = 0;
-        state.deletionsCount = 0;
-        if (subsEl) subsEl.textContent = "0";
-        if (insEl) insEl.textContent = "0";
-        if (delsEl) delsEl.textContent = "0";
-    } else {
-        try {
-            const typedText = Array.from({ length: state.currentIndex }, (_, i) => state.currentTypedChars[i] || "").join("");
-            const cmpRes = await apiFetch(`${API_BASE}/api/analytics/compare-text`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    targetText: state.targetText,
-                    typedText: typedText
-                })
-            });
-            if (cmpRes.ok) {
-                const cmpJson = await cmpRes.json();
-                const diff = unwrap(cmpJson);
-                if (diff) {
-                    state.substitutionsCount = diff.substitutions !== undefined ? diff.substitutions : 0;
-                    state.insertionsCount = diff.insertions !== undefined ? diff.insertions : 0;
-                    state.deletionsCount = diff.deletions !== undefined ? diff.deletions : 0;
-
-                    if (subsEl) subsEl.textContent = state.substitutionsCount;
-                    if (insEl) insEl.textContent = state.insertionsCount;
-                    if (delsEl) delsEl.textContent = state.deletionsCount;
-                }
-            }
-        } catch { }
-    }
 }
 
 function drawSessionSpeedChart(history, errors) {
@@ -1483,7 +1453,9 @@ function drawSessionSpeedChart(history, errors) {
     if (!svg) return;
     svg.innerHTML = "";
 
-    const rawPoints = (history && history.length > 0) ? history.slice() : [0, 0];
+    const rawPoints = (history && history.length > 0)
+        ? history.map(v => (Number.isFinite(v) ? v : 0))
+        : [0, 0];
     if (rawPoints.length === 1) rawPoints.push(rawPoints[0]);
 
     let points = rawPoints;
@@ -1514,8 +1486,8 @@ function drawSessionSpeedChart(history, errors) {
     const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
     defs.innerHTML = `
         <linearGradient id="sessionSpeedGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
-            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0" />
+            <stop offset="0%" stop-color="var(--chart-speed)" stop-opacity="var(--chart-area-opacity)" />
+            <stop offset="100%" stop-color="var(--chart-speed)" stop-opacity="0.0" />
         </linearGradient>
     `;
     svg.appendChild(defs);
@@ -1534,8 +1506,10 @@ function drawSessionSpeedChart(history, errors) {
         line.setAttribute("y1", g.y.toFixed(1));
         line.setAttribute("x2", (width - padRight).toFixed(1));
         line.setAttribute("y2", g.y.toFixed(1));
-        line.setAttribute("stroke", "var(--border)");
-        line.setAttribute("stroke-dasharray", "4,4");
+        line.setAttribute("stroke", g.val === 0 ? "var(--chart-axis)" : "var(--chart-grid)");
+        if (g.val !== 0) {
+            line.setAttribute("stroke-dasharray", "4,4");
+        }
         line.setAttribute("stroke-width", "1");
         svg.appendChild(line);
 
@@ -1543,14 +1517,16 @@ function drawSessionSpeedChart(history, errors) {
         text.setAttribute("x", (padLeft - 10).toFixed(1));
         text.setAttribute("y", (g.y + 4).toFixed(1));
         text.setAttribute("text-anchor", "end");
-        text.setAttribute("fill", "var(--text-muted)");
+        text.setAttribute("fill", "var(--chart-label)");
         text.setAttribute("font-size", "11");
+        text.setAttribute("font-weight", "600");
         text.setAttribute("font-family", "inherit");
         text.textContent = g.val;
         svg.appendChild(text);
     });
 
-    const coords = points.map((val, idx) => {
+    const coords = points.map((rawVal, idx) => {
+        const val = Number.isFinite(rawVal) ? rawVal : 0;
         const x = padLeft + (idx / (points.length - 1)) * chartW;
         const normY = Math.max(0, Math.min(1, val / maxVal));
         const y = padTop + chartH - (normY * chartH);
@@ -1568,7 +1544,7 @@ function drawSessionSpeedChart(history, errors) {
     const lineEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
     lineEl.setAttribute("d", linePathD);
     lineEl.setAttribute("fill", "none");
-    lineEl.setAttribute("stroke", "var(--accent)");
+    lineEl.setAttribute("stroke", "var(--chart-speed)");
     lineEl.setAttribute("stroke-width", "2.8");
     lineEl.setAttribute("stroke-linecap", "round");
     lineEl.setAttribute("stroke-linejoin", "round");
@@ -1580,8 +1556,8 @@ function drawSessionSpeedChart(history, errors) {
         dot.setAttribute("cx", last.x.toFixed(1));
         dot.setAttribute("cy", last.y.toFixed(1));
         dot.setAttribute("r", "4.5");
-        dot.setAttribute("fill", "var(--accent)");
-        dot.setAttribute("stroke", "var(--surface)");
+        dot.setAttribute("fill", "var(--chart-speed)");
+        dot.setAttribute("stroke", "var(--chart-dot-stroke)");
         dot.setAttribute("stroke-width", "2");
         svg.appendChild(dot);
     }
@@ -1605,7 +1581,7 @@ function drawSessionSpeedChart(history, errors) {
             halo.setAttribute("cx", x.toFixed(1));
             halo.setAttribute("cy", y.toFixed(1));
             halo.setAttribute("r", "6.5");
-            halo.setAttribute("fill", "rgba(243, 139, 168, 0.35)");
+            halo.setAttribute("fill", "var(--chart-error-halo)");
             errGroup.appendChild(halo);
 
             const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -1614,14 +1590,14 @@ function drawSessionSpeedChart(history, errors) {
             dot.setAttribute("cy", y.toFixed(1));
             dot.setAttribute("r", "3.8");
             dot.setAttribute("fill", "var(--error)");
-            dot.setAttribute("stroke", "var(--surface)");
-            dot.setAttribute("stroke-width", "1.5");
+            dot.setAttribute("stroke", "var(--chart-dot-stroke)");
+            dot.setAttribute("stroke-width", "1.8");
 
             const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
             const errLabel = (state.uiLang === "en") ? "Error" : "Ошибка";
             title.textContent = `${errLabel}: '${err.expected}' → '${err.actual}' (${Math.round(spd)} WPM)`;
-            dot.appendChild(title);
             errGroup.appendChild(dot);
+            errGroup.appendChild(title);
 
             svg.appendChild(errGroup);
         });
@@ -1871,8 +1847,8 @@ function filterAndRenderProfile() {
 
 function renderEmptyCharts() {
     const t = I18N[state.uiLang || "ru"] || I18N.ru;
-    document.getElementById("speedChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="12">${t.chartNoData}</text>`;
-    document.getElementById("accuracyChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--text-muted)" font-size="12">${t.chartNoData}</text>`;
+    document.getElementById("speedChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--chart-label)" font-size="12">${t.chartNoData}</text>`;
+    document.getElementById("accuracyChartSvg").innerHTML = `<text x="250" y="100" text-anchor="middle" fill="var(--chart-label)" font-size="12">${t.chartNoData}</text>`;
 }
 
 function renderSvgTrendCharts(results) {
@@ -1882,25 +1858,35 @@ function renderSvgTrendCharts(results) {
         return;
     }
 
-    drawSvgChart("speedChartSvg", trend.map(t => t.netWpm), "#f9e2af", "WPM");
-    drawSvgChart("accuracyChartSvg", trend.map(t => t.accuracy), "#a6e3a1", "%", 60, 100);
+    const accValues = trend.map(t => (Number.isFinite(t.accuracy) ? t.accuracy : 0));
+    const minAccRaw = Math.min(...accValues);
+    const accMin = minAccRaw >= 60 ? 60 : Math.max(0, Math.floor(minAccRaw / 10) * 10);
+
+    drawSvgChart("speedChartSvg", trend.map(t => t.netWpm), "var(--chart-speed)", "WPM");
+    drawSvgChart("accuracyChartSvg", accValues, "var(--chart-accuracy)", "%", accMin, 100);
 }
 
 function drawSvgChart(svgId, values, color, unit, customMin = null, customMax = null) {
     const svg = document.getElementById(svgId);
     if (!svg || values.length === 0) return;
 
+    const safeValues = values.map(v => (Number.isFinite(v) ? v : 0));
     const w = 500;
     const h = 200;
     const pad = 35;
 
-    const minVal = customMin !== null ? customMin : Math.max(0, Math.floor(Math.min(...values) * 0.9));
-    const maxVal = customMax !== null ? customMax : Math.ceil(Math.max(...values) * 1.1);
+    const minVal = customMin !== null ? customMin : Math.max(0, Math.floor(Math.min(...safeValues) * 0.9));
+    let maxVal = customMax !== null ? customMax : Math.ceil(Math.max(...safeValues) * 1.1);
+    if (customMax === null && maxVal <= minVal) {
+        maxVal = minVal + 20;
+    }
     const range = (maxVal - minVal) || 1;
+    const midVal = Math.round((minVal + maxVal) / 2);
 
-    const points = values.map((val, idx) => {
-        const x = pad + (idx / (values.length - 1)) * (w - pad * 2);
-        const y = (h - pad) - ((val - minVal) / range) * (h - pad * 2);
+    const points = safeValues.map((val, idx) => {
+        const x = safeValues.length === 1 ? w / 2 : pad + (idx / (safeValues.length - 1)) * (w - pad * 2);
+        const normY = Math.max(0, Math.min(1, (val - minVal) / range));
+        const y = (h - pad) - normY * (h - pad * 2);
         return { x, y, val };
     });
 
@@ -1910,22 +1896,23 @@ function drawSvgChart(svgId, values, color, unit, customMin = null, customMax = 
     let svgHtml = `
         <defs>
             <linearGradient id="grad-${svgId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="${color}" stop-opacity="0.35"/>
+                <stop offset="0%" stop-color="${color}" stop-opacity="var(--chart-area-opacity)"/>
                 <stop offset="100%" stop-color="${color}" stop-opacity="0.0"/>
             </linearGradient>
         </defs>
-        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="var(--border)" stroke-dasharray="3,3"/>
-        <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="var(--border)" stroke-dasharray="3,3"/>
-        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="var(--border)"/>
-        <text x="${pad - 8}" y="${pad + 4}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(maxVal)}</text>
-        <text x="${pad - 8}" y="${h - pad}" text-anchor="end" fill="var(--text-muted)" font-size="10">${Math.round(minVal)}</text>
+        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="var(--chart-grid)" stroke-dasharray="3,3"/>
+        <line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="var(--chart-grid)" stroke-dasharray="3,3"/>
+        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="var(--chart-axis)"/>
+        <text x="${pad - 8}" y="${pad + 4}" text-anchor="end" fill="var(--chart-label)" font-size="11" font-weight="600">${Math.round(maxVal)}</text>
+        <text x="${pad - 8}" y="${h / 2 + 4}" text-anchor="end" fill="var(--chart-label)" font-size="11" font-weight="600">${midVal}</text>
+        <text x="${pad - 8}" y="${h - pad + 4}" text-anchor="end" fill="var(--chart-label)" font-size="11" font-weight="600">${Math.round(minVal)}</text>
         <polygon points="${areaStr}" fill="url(#grad-${svgId})"/>
-        <polyline points="${ptsStr}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="${ptsStr}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
     `;
 
     points.forEach(p => {
         svgHtml += `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${color}" stroke="var(--surface)" stroke-width="1.5">
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${color}" stroke="var(--chart-dot-stroke)" stroke-width="1.75">
                 <title>${p.val.toFixed(1)} ${unit}</title>
             </circle>
         `;
@@ -1996,6 +1983,16 @@ function initAdminControls() {
     const fileInput = document.getElementById("importJsonFileInput");
     importBtn?.addEventListener("click", () => fileInput?.click());
 
+    const userSearchInput = document.getElementById("adminUserSearchInput");
+    userSearchInput?.addEventListener("input", (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        if (!state.adminUsersList) return;
+        const filtered = query
+            ? state.adminUsersList.filter(u => u.username && u.username.toLowerCase().includes(query))
+            : state.adminUsersList;
+        renderAdminUsersTable(filtered, query);
+    });
+
     fileInput?.addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -2027,68 +2024,104 @@ function initAdminControls() {
     });
 }
 
+function renderAdminUsersTable(usersToRender, filterQuery = "") {
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
+    const uBody = document.getElementById("adminUsersBody");
+    const countBadge = document.getElementById("adminUserCountBadge");
+    if (!uBody) return;
+    uBody.innerHTML = "";
+
+    const totalCount = state.adminUsersList ? state.adminUsersList.length : (usersToRender ? usersToRender.length : 0);
+    if (countBadge) {
+        if (filterQuery) {
+            countBadge.innerHTML = (t.adminUsersFound || "Найдено: <strong style='color:var(--accent);'>{0}</strong> из {1}")
+                .replace("{0}", usersToRender ? usersToRender.length : 0)
+                .replace("{1}", totalCount);
+        } else {
+            countBadge.innerHTML = (t.adminUsersTotal || "Всего пользователей: <strong style='color:var(--accent);'>{0}</strong>")
+                .replace("{0}", totalCount);
+        }
+    }
+
+    if (!usersToRender || usersToRender.length === 0) {
+        const tr = document.createElement("tr");
+        const emptyMsg = filterQuery
+            ? (t.adminUsersNotFound || "Пользователи по запросу «{0}» не найдены.").replace("{0}", escapeHtml(filterQuery))
+            : (t.adminUsersEmpty || "Список пользователей пуст.");
+        tr.innerHTML = `<td colspan="7" style="text-align: center; color: var(--text-muted); padding: 28px; font-size: 14px;">${emptyMsg}</td>`;
+        uBody.appendChild(tr);
+        return;
+    }
+
+    usersToRender.forEach(u => {
+        const tr = document.createElement("tr");
+        const regDate = new Date(u.createdAt).toLocaleDateString(state.uiLang === "en" ? "en-US" : "ru-RU");
+        const statusText = u.isActive ? t.statusActive : t.statusBlocked;
+        const blockActionText = u.isActive ? t.actionBlock : t.actionUnblock;
+        const isTargetAdmin = u.isAdmin || u.username === "admin";
+        const delBtnHtml = isTargetAdmin ? "" : `<button class="btn btn-danger-outline btn-sm del-btn">${t.actionDelete}</button>`;
+
+        tr.innerHTML = `
+            <td>${u.userId}</td>
+            <td><strong>${escapeHtml(u.username)}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
+            <td><span class="badge-role">${escapeHtml(u.isAdmin ? t.adminRole : t.userRole)}</span></td>
+            <td>${statusText}</td>
+            <td>${regDate}</td>
+            <td>
+                <button class="btn btn-secondary btn-sm prof-btn" style="margin-right:4px;">${t.actionProfile}</button>
+                <button class="btn btn-secondary btn-sm admin-btn" style="margin-right:4px;">${t.actionAdmin}</button>
+                <button class="btn btn-secondary btn-sm status-btn" style="margin-right:4px;">${blockActionText}</button>
+                ${delBtnHtml}
+            </td>
+        `;
+
+        tr.querySelector(".prof-btn").addEventListener("click", () => {
+            loadUserProfile(u.userId, u.username);
+        });
+
+        tr.querySelector(".admin-btn").addEventListener("click", async () => {
+            const res = await apiFetch(`${API_BASE}/api/users/${u.userId}/toggle-admin`, { method: "PUT" });
+            if (res.ok) loadAdminData();
+            else showToast(t.adminRightsError, "error");
+        });
+
+        tr.querySelector(".status-btn").addEventListener("click", async () => {
+            const res = await apiFetch(`${API_BASE}/api/users/${u.userId}/toggle-status`, { method: "PUT" });
+            if (res.ok) loadAdminData();
+            else showToast(t.statusChangeError, "error");
+        });
+
+        const delBtn = tr.querySelector(".del-btn");
+        if (delBtn) {
+            delBtn.addEventListener("click", async () => {
+                const confirmMsg = t.confirmDeleteUser.replace("{0}", u.username);
+                const confirmed = await showConfirm(confirmMsg, t.actionDelete, t.btnCancel);
+                if (!confirmed) return;
+                const res = await apiFetch(`${API_BASE}/api/users/${u.userId}`, { method: "DELETE" });
+                if (res.ok) loadAdminData();
+                else showToast(t.userDeleteError, "error");
+            });
+        }
+
+        uBody.appendChild(tr);
+    });
+}
+
 async function loadAdminData() {
     const t = I18N[state.uiLang || "ru"] || I18N.ru;
     try {
         const uRes = await apiFetch(`${API_BASE}/api/users`);
-        const users = unwrap(await uRes.json());
-        const uBody = document.getElementById("adminUsersBody");
-        if (!uBody) return;
-        uBody.innerHTML = "";
+        const users = unwrap(await uRes.json()) || [];
+        state.adminUsersList = users;
 
-        users.forEach(u => {
-            const tr = document.createElement("tr");
-            const regDate = new Date(u.createdAt).toLocaleDateString(state.uiLang === "en" ? "en-US" : "ru-RU");
-            const statusText = u.isActive ? t.statusActive : t.statusBlocked;
-            const blockActionText = u.isActive ? t.actionBlock : t.actionUnblock;
-            const isTargetAdmin = u.isAdmin || u.username === "admin";
-            const delBtnHtml = isTargetAdmin ? "" : `<button class="btn btn-danger-outline btn-sm del-btn">${t.actionDelete}</button>`;
+        const searchInput = document.getElementById("adminUserSearchInput");
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        const filtered = query
+            ? users.filter(u => u.username && u.username.toLowerCase().includes(query))
+            : users;
 
-            tr.innerHTML = `
-                <td>${u.userId}</td>
-                <td><strong>${escapeHtml(u.username)}</strong></td>
-                <td>${escapeHtml(u.email)}</td>
-                <td><span class="badge-role">${escapeHtml(u.isAdmin ? t.adminRole : t.userRole)}</span></td>
-                <td>${statusText}</td>
-                <td>${regDate}</td>
-                <td>
-                    <button class="btn btn-secondary btn-sm prof-btn" style="margin-right:4px;">${t.actionProfile}</button>
-                    <button class="btn btn-secondary btn-sm admin-btn" style="margin-right:4px;">${t.actionAdmin}</button>
-                    <button class="btn btn-secondary btn-sm status-btn" style="margin-right:4px;">${blockActionText}</button>
-                    ${delBtnHtml}
-                </td>
-            `;
-
-            tr.querySelector(".prof-btn").addEventListener("click", () => {
-                loadUserProfile(u.userId, u.username);
-            });
-
-            tr.querySelector(".admin-btn").addEventListener("click", async () => {
-                const res = await apiFetch(`${API_BASE}/api/users/${u.userId}/toggle-admin`, { method: "PUT" });
-                if (res.ok) loadAdminData();
-                else showToast(t.adminRightsError, "error");
-            });
-
-            tr.querySelector(".status-btn").addEventListener("click", async () => {
-                const res = await apiFetch(`${API_BASE}/api/users/${u.userId}/toggle-status`, { method: "PUT" });
-                if (res.ok) loadAdminData();
-                else showToast(t.statusChangeError, "error");
-            });
-
-            const delBtn = tr.querySelector(".del-btn");
-            if (delBtn) {
-                delBtn.addEventListener("click", async () => {
-                    const confirmMsg = t.confirmDeleteUser.replace("{0}", u.username);
-                    const confirmed = await showConfirm(confirmMsg, t.actionDelete, t.btnCancel);
-                    if (!confirmed) return;
-                    const res = await apiFetch(`${API_BASE}/api/users/${u.userId}`, { method: "DELETE" });
-                    if (res.ok) loadAdminData();
-                    else showToast(t.userDeleteError, "error");
-                });
-            }
-
-            uBody.appendChild(tr);
-        });
+        renderAdminUsersTable(filtered, query);
 
         const dRes = await apiFetch(`${API_BASE}/api/dictionaries/admin`);
         const dicts = unwrap(await dRes.json());
@@ -2138,45 +2171,95 @@ async function loadAdminData() {
     }
 }
 
+function resetRegistrationForm() {
+    clearInterval(state.regTimerInterval);
+    state.regTimerInterval = null;
+    state.regTimerSeconds = 300;
+    state.regPendingData = null;
+
+    const regUser = document.getElementById("regUsernameInput");
+    const regEmail = document.getElementById("regEmailInput");
+    const regPass = document.getElementById("regPasswordInput");
+    const regPass2 = document.getElementById("regPasswordConfirmInput");
+    const codeInput = document.getElementById("verificationCodeInput");
+    const targetEmail = document.getElementById("codeTargetEmail");
+    const timerDisplay = document.getElementById("codeTimerDisplay");
+    const stepInputs = document.getElementById("regStepInputs");
+    const stepCode = document.getElementById("regStepCode");
+    const errEl = document.getElementById("authErrorMsg");
+    const reqBtn = document.getElementById("requestEmailCodeBtn");
+    const confirmBtn = document.getElementById("confirmRegCodeBtn");
+
+    if (regUser) regUser.value = "";
+    if (regEmail) regEmail.value = "";
+    if (regPass) regPass.value = "";
+    if (regPass2) regPass2.value = "";
+    if (codeInput) codeInput.value = "";
+    if (targetEmail) targetEmail.textContent = "";
+    if (timerDisplay) timerDisplay.textContent = "05:00";
+    if (stepInputs) stepInputs.style.display = "block";
+    if (stepCode) stepCode.style.display = "none";
+    if (errEl) errEl.style.display = "none";
+    if (reqBtn) reqBtn.disabled = false;
+    if (confirmBtn) confirmBtn.disabled = false;
+}
+
+function resetLoginForm() {
+    const loginInput = document.getElementById("loginInput");
+    const loginPass = document.getElementById("loginPasswordInput");
+    const errEl = document.getElementById("authErrorMsg");
+
+    if (loginInput) loginInput.value = "";
+    if (loginPass) loginPass.value = "";
+    if (errEl) errEl.style.display = "none";
+}
+
+function activateAuthTab(tabName) {
+    const tabLogin = document.getElementById("tabLoginBtn");
+    const tabRegister = document.getElementById("tabRegisterBtn");
+    const formLogin = document.getElementById("loginFormContainer");
+    const formRegister = document.getElementById("registerFormContainer");
+    const errEl = document.getElementById("authErrorMsg");
+    const isRegister = tabName === "register";
+
+    tabLogin?.classList.toggle("active", !isRegister);
+    tabRegister?.classList.toggle("active", isRegister);
+    formLogin?.classList.toggle("active", !isRegister);
+    formRegister?.classList.toggle("active", isRegister);
+    if (errEl) errEl.style.display = "none";
+}
+
 function initAuthModal() {
     const modal = document.getElementById("authModal");
     const authBtn = document.getElementById("authActionBtn");
     const closeBtn = document.getElementById("authModalCloseBtn");
     const tabLogin = document.getElementById("tabLoginBtn");
     const tabRegister = document.getElementById("tabRegisterBtn");
-    const formLogin = document.getElementById("loginFormContainer");
-    const formRegister = document.getElementById("registerFormContainer");
     const errEl = document.getElementById("authErrorMsg");
-    const t = I18N[state.uiLang || "ru"] || I18N.ru;
 
     authBtn?.addEventListener("click", () => {
         if (state.currentUser && state.currentUser.userId > 0) {
             logout();
         } else {
+            if (!state.regPendingData) {
+                const stepInputs = document.getElementById("regStepInputs");
+                const stepCode = document.getElementById("regStepCode");
+                if (stepInputs) stepInputs.style.display = "block";
+                if (stepCode) stepCode.style.display = "none";
+            }
             modal.classList.add("active");
-            errEl.style.display = "none";
+            if (errEl) errEl.style.display = "none";
         }
     });
 
     closeBtn?.addEventListener("click", () => modal.classList.remove("active"));
 
-    tabLogin?.addEventListener("click", () => {
-        tabLogin.classList.add("active");
-        tabRegister.classList.remove("active");
-        formLogin.classList.add("active");
-        formRegister.classList.remove("active");
-        errEl.style.display = "none";
-    });
+    tabLogin?.addEventListener("click", () => activateAuthTab("login"));
+    tabRegister?.addEventListener("click", () => activateAuthTab("register"));
 
-    tabRegister?.addEventListener("click", () => {
-        tabRegister.classList.add("active");
-        tabLogin.classList.remove("active");
-        formRegister.classList.add("active");
-        formLogin.classList.remove("active");
-        errEl.style.display = "none";
-    });
-
-    document.getElementById("submitLoginBtn")?.addEventListener("click", async () => {
+    document.getElementById("submitLoginBtn")?.addEventListener("click", async (e) => {
+        const loginBtn = e.currentTarget;
+        if (loginBtn.disabled) return;
         const curT = I18N[state.uiLang || "ru"] || I18N.ru;
         const login = document.getElementById("loginInput").value.trim();
         const pass = document.getElementById("loginPasswordInput").value;
@@ -2185,6 +2268,7 @@ function initAuthModal() {
             return;
         }
 
+        loginBtn.disabled = true;
         try {
             const res = await apiFetch(`${API_BASE}/api/auth/login`, {
                 method: "POST",
@@ -2197,6 +2281,9 @@ function initAuthModal() {
                 state.currentUser = u;
                 localStorage.setItem("tt_user", JSON.stringify(u));
                 updateUserBadge();
+                resetLoginForm();
+                resetRegistrationForm();
+                activateAuthTab("login");
                 modal.classList.remove("active");
                 switchView("typing");
                 loadDictionaryAndRestart();
@@ -2206,6 +2293,8 @@ function initAuthModal() {
             }
         } catch {
             showAuthError(curT.networkError);
+        } finally {
+            loginBtn.disabled = false;
         }
     });
 
@@ -2213,12 +2302,17 @@ function initAuthModal() {
         state.currentUser = { userId: 0, username: "Гость", roleDisplayName: "Гость", isAdmin: false };
         localStorage.removeItem("tt_user");
         updateUserBadge();
+        resetLoginForm();
+        resetRegistrationForm();
+        activateAuthTab("login");
         modal.classList.remove("active");
         switchView("typing");
         loadDictionaryAndRestart();
     });
 
-    document.getElementById("requestEmailCodeBtn")?.addEventListener("click", async () => {
+    document.getElementById("requestEmailCodeBtn")?.addEventListener("click", async (e) => {
+        const reqBtn = e.currentTarget;
+        if (reqBtn.disabled) return;
         const curT = I18N[state.uiLang || "ru"] || I18N.ru;
         const username = document.getElementById("regUsernameInput").value.trim();
         const email = document.getElementById("regEmailInput").value.trim();
@@ -2238,7 +2332,8 @@ function initAuthModal() {
             return;
         }
 
-        errEl.style.display = "none";
+        if (errEl) errEl.style.display = "none";
+        reqBtn.disabled = true;
         try {
             const res = await apiFetch(`${API_BASE}/api/auth/send-code`, {
                 method: "POST",
@@ -2248,6 +2343,8 @@ function initAuthModal() {
 
             if (res.ok) {
                 state.regPendingData = { username, email, password: pass };
+                const codeInput = document.getElementById("verificationCodeInput");
+                if (codeInput) codeInput.value = "";
                 const notice = document.getElementById("codeSentNotice");
                 if (notice) {
                     notice.innerHTML = curT.codeSentTo.replace("{0}", `<strong id="codeTargetEmail">${escapeHtml(email)}</strong>`);
@@ -2263,23 +2360,45 @@ function initAuthModal() {
             }
         } catch {
             showAuthError(curT.networkError);
+        } finally {
+            reqBtn.disabled = false;
         }
     });
 
     document.getElementById("backToRegInputsBtn")?.addEventListener("click", () => {
         clearInterval(state.regTimerInterval);
+        state.regTimerInterval = null;
+        state.regTimerSeconds = 300;
+        state.regPendingData = null;
+        const codeInput = document.getElementById("verificationCodeInput");
+        if (codeInput) codeInput.value = "";
+        const timerDisplay = document.getElementById("codeTimerDisplay");
+        if (timerDisplay) timerDisplay.textContent = "05:00";
+        if (errEl) errEl.style.display = "none";
         document.getElementById("regStepInputs").style.display = "block";
         document.getElementById("regStepCode").style.display = "none";
     });
 
-    document.getElementById("confirmRegCodeBtn")?.addEventListener("click", async () => {
+    document.getElementById("confirmRegCodeBtn")?.addEventListener("click", async (e) => {
+        const confirmBtn = e.currentTarget;
+        if (confirmBtn.disabled) return;
         const curT = I18N[state.uiLang || "ru"] || I18N.ru;
         const code = document.getElementById("verificationCodeInput").value.trim();
         if (!code || code.length !== 6) {
             showAuthError(curT.authEnterCode);
             return;
         }
+        if (!state.regPendingData) {
+            resetRegistrationForm();
+            showAuthError(curT.authRequiredFields);
+            return;
+        }
+        if (state.regTimerSeconds <= 0) {
+            showAuthError(curT.regCodeExpired);
+            return;
+        }
 
+        confirmBtn.disabled = true;
         try {
             const vRes = await apiFetch(`${API_BASE}/api/auth/verify-code`, {
                 method: "POST",
@@ -2304,7 +2423,9 @@ function initAuthModal() {
                 state.currentUser = newUser;
                 localStorage.setItem("tt_user", JSON.stringify(newUser));
                 updateUserBadge();
-                clearInterval(state.regTimerInterval);
+                resetRegistrationForm();
+                resetLoginForm();
+                activateAuthTab("login");
                 modal.classList.remove("active");
                 showToast(curT.regSuccess, "success");
                 switchView("typing");
@@ -2315,6 +2436,8 @@ function initAuthModal() {
             }
         } catch {
             showAuthError(curT.networkError);
+        } finally {
+            confirmBtn.disabled = false;
         }
     });
 }
@@ -2328,8 +2451,9 @@ function startRegTimer(seconds) {
         state.regTimerSeconds--;
         if (state.regTimerSeconds <= 0) {
             clearInterval(state.regTimerInterval);
+            state.regTimerInterval = null;
             document.getElementById("codeTimerDisplay").textContent = "00:00";
-            showAuthError(I18N[state.uiLang || "ru"]?.networkError || "Code expired");
+            showAuthError((I18N[state.uiLang || "ru"] || I18N.ru).regCodeExpired);
         } else {
             updateTimerDisplay();
         }
@@ -2352,6 +2476,9 @@ function showAuthError(msg) {
 function logout() {
     state.currentUser = { userId: 0, username: "Гость", roleDisplayName: "Гость", isAdmin: false };
     localStorage.removeItem("tt_user");
+    resetLoginForm();
+    resetRegistrationForm();
+    activateAuthTab("login");
     updateUserBadge();
     switchView("typing");
     loadDictionaryAndRestart();
