@@ -58,7 +58,13 @@ const state = {
 
     regTimerInterval: null,
     regTimerSeconds: 300,
-    regPendingData: null
+    regPendingData: null,
+
+    dictionariesDirty: false,
+    editingDictId: null,
+    activeDictModalItem: null,
+    activeDictModalMode: "view",
+    emptyDictMessage: null
 };
 
 const I18N = {
@@ -145,6 +151,25 @@ const I18N = {
         actionBlock: "Блок",
         actionUnblock: "Разблок",
         actionDelete: "Удалить",
+        actionView: "Просмотр",
+        actionEdit: "Изменить",
+        dictViewTitle: "Просмотр словаря",
+        dictEditTitle: "Редактирование словаря",
+        labelDictViewContent: "Содержимое словаря:",
+        labelEditDictTitle: "Название словаря:",
+        labelEditDictCategory: "Категория:",
+        labelEditDictLang: "Язык:",
+        labelEditDictDiff: "Сложность:",
+        labelEditDictContent: "Содержимое словаря (текст или слова через пробел / перенос строки):",
+        btnClose: "Закрыть",
+        btnSave: "Сохранить",
+        dictUpdatedSuccess: "Словарь успешно обновлен!",
+        dictDeletedSuccess: "Словарь успешно удален.",
+        dictDeleteError: "Ошибка удаления словаря.",
+        confirmDeleteDict: "Удалить словарь «{0}» и все связанные с ним результаты тестов?",
+        dictStatsFormat: "Символов: {0} | Слов: {1}",
+        dictTitleTooLong: "Название словаря не должно превышать 100 символов.",
+        dictWordsCountLabel: "Слов:",
         statusActive: "Активен",
         statusBlocked: "Заблокирован",
         testCompleteTitle: "Тест завершен",
@@ -310,6 +335,25 @@ const I18N = {
         actionBlock: "Block",
         actionUnblock: "Unblock",
         actionDelete: "Delete",
+        actionView: "View",
+        actionEdit: "Edit",
+        dictViewTitle: "View Dictionary",
+        dictEditTitle: "Edit Dictionary",
+        labelDictViewContent: "Dictionary Content:",
+        labelEditDictTitle: "Dictionary Title:",
+        labelEditDictCategory: "Category:",
+        labelEditDictLang: "Language:",
+        labelEditDictDiff: "Difficulty:",
+        labelEditDictContent: "Dictionary content (text or words separated by space / newline):",
+        btnClose: "Close",
+        btnSave: "Save",
+        dictUpdatedSuccess: "Dictionary updated successfully!",
+        dictDeletedSuccess: "Dictionary deleted successfully.",
+        dictDeleteError: "Error deleting dictionary.",
+        confirmDeleteDict: "Delete dictionary \"{0}\" and all related test results?",
+        dictStatsFormat: "Symbols: {0} | Words: {1}",
+        dictTitleTooLong: "Dictionary title must not exceed 100 characters.",
+        dictWordsCountLabel: "Words:",
         statusActive: "Active",
         statusBlocked: "Blocked",
         testCompleteTitle: "Test Completed",
@@ -735,18 +779,24 @@ function applyUiLanguage(lang) {
         }
     }
 
-    const modeOptions = document.querySelectorAll("#leadFilterMode option, #profFilterMode option, #newDictCategory option");
+    const modeOptions = document.querySelectorAll("#leadFilterMode option, #profFilterMode option, #newDictCategory option, #editDictCategory option");
     modeOptions.forEach(opt => {
         if (opt.value === "Words") opt.textContent = t.modeWords;
         if (opt.value === "Text") opt.textContent = t.modeText;
     });
 
-    const diffOptions = document.querySelectorAll("#leadFilterDiff option, #profFilterDiff option, #newDictDiff option");
+    const diffOptions = document.querySelectorAll("#leadFilterDiff option, #profFilterDiff option, #newDictDiff option, #editDictDiff option");
     diffOptions.forEach(opt => {
         if (opt.value === "Beginner") opt.textContent = t.diffBeginner;
         if (opt.value === "Intermediate") opt.textContent = t.diffIntermediate;
         if (opt.value === "Advanced") opt.textContent = t.diffAdvanced;
     });
+
+    applyDictModalLanguage(t);
+    if (state.emptyDictMessage && !state.currentDictionary) {
+        state.emptyDictMessage = t.dictNotFound;
+        renderTypingArea();
+    }
 
     const testCompleteTitle = document.getElementById("modalTestCompleteTitle");
     if (testCompleteTitle) testCompleteTitle.textContent = t.testCompleteTitle;
@@ -871,6 +921,11 @@ function switchView(viewName) {
     if (targetSection) targetSection.classList.add("active");
 
     if (viewName === "typing") {
+        if (state.dictionariesDirty) {
+            state.dictionariesDirty = false;
+            loadDictionaryAndRestart(true);
+            return;
+        }
         if (!state.isCompleted) {
             document.getElementById("typingArea")?.focus();
         }
@@ -999,31 +1054,40 @@ async function loadDictionaryAndRestart(forceFetch = false) {
             const list = Array.isArray(dicts) ? dicts : [dicts];
             dictionaryCache[cacheKey] = list;
             const chosen = pickDictionaryFromPool(list);
+            state.emptyDictMessage = null;
             state.currentDictionary = chosen;
             generateSessionText(chosen);
         } else {
-            state.targetText = t.dictNotFound;
             state.currentDictionary = null;
-            renderTypingArea();
+            state.targetText = "";
+            state.emptyDictMessage = t.dictNotFound;
+            resetSession();
         }
     } catch {
-        state.targetText = t.dictConnError;
-        renderTypingArea();
+        state.currentDictionary = null;
+        state.targetText = "";
+        state.emptyDictMessage = t.dictConnError;
+        resetSession();
     }
 }
 
 function generateSessionText(dict) {
+    state.emptyDictMessage = null;
     if (dict.category === "Words") {
-        const rawWords = dict.textContent.split(/\s+/).filter(w => w.length > 0);
-        const poolSize = 30;
-        const selected = [];
-        for (let i = 0; i < poolSize; i++) {
-            const rnd = rawWords[Math.floor(Math.random() * rawWords.length)];
-            selected.push(rnd);
+        const rawWords = (dict.textContent || "").split(/\s+/).filter(w => w.length > 0);
+        if (rawWords.length === 0) {
+            state.targetText = "";
+        } else {
+            const poolSize = 30;
+            const selected = [];
+            for (let i = 0; i < poolSize; i++) {
+                const rnd = rawWords[Math.floor(Math.random() * rawWords.length)];
+                selected.push(rnd);
+            }
+            state.targetText = selected.join(" ");
         }
-        state.targetText = selected.join(" ");
     } else {
-        state.targetText = dict.textContent.trim();
+        state.targetText = (dict.textContent || "").trim().replace(/\r?\n+/g, " ");
     }
 
     resetSession();
@@ -1080,6 +1144,16 @@ function renderTypingArea() {
     container.innerHTML = "";
 
     const text = state.targetText || "";
+    if (!text) {
+        if (state.emptyDictMessage) {
+            const msgSpan = document.createElement("span");
+            msgSpan.className = "empty-dict-msg";
+            msgSpan.textContent = state.emptyDictMessage;
+            container.appendChild(msgSpan);
+        }
+        return;
+    }
+
     const words = text.split(" ");
     let charOffset = 0;
 
@@ -1140,8 +1214,7 @@ function initTypingEngine() {
         const activeTag = document.activeElement ? document.activeElement.tagName : "";
         if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
 
-        const authModal = document.getElementById("authModal");
-        if (authModal && authModal.classList.contains("active")) return;
+        if (document.querySelector(".modal-overlay.active")) return;
 
         if (e.key === "Tab") {
             e.preventDefault();
@@ -1149,7 +1222,7 @@ function initTypingEngine() {
             return;
         }
 
-        if (state.isCompleted || !state.targetText) return;
+        if (!state.currentDictionary || state.isCompleted || !state.targetText) return;
 
         const now = Date.now();
         if (!state.activeKeyDowns[e.code]) {
@@ -1922,6 +1995,8 @@ function drawSvgChart(svgId, values, color, unit, customMin = null, customMax = 
 }
 
 function initAdminControls() {
+    initDictModal();
+
     const tabBtns = document.querySelectorAll(".admin-tab-btn");
     tabBtns.forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1945,6 +2020,10 @@ function initAdminControls() {
             showToast(t.dictFillFields, "error");
             return;
         }
+        if (title.length > 100) {
+            showToast(t.dictTitleTooLong, "error");
+            return;
+        }
 
         try {
             const res = await apiFetch(`${API_BASE}/api/dictionaries`, {
@@ -1966,9 +2045,15 @@ function initAdminControls() {
                 document.getElementById("newDictTitle").value = "";
                 document.getElementById("newDictContent").value = "";
                 clearDictionaryCache();
+                state.dictionariesDirty = true;
                 loadAdminData();
             } else {
-                showToast(t.dictSaveError, "error");
+                let errMsg = t.dictSaveError;
+                try {
+                    const errData = await res.json();
+                    if (errData?.message) errMsg = errData.message;
+                } catch { }
+                showToast(errMsg, "error");
             }
         } catch {
             showToast(t.networkError, "error");
@@ -2014,6 +2099,7 @@ function initAdminControls() {
                 showToast(msg, "success");
                 fileInput.value = "";
                 clearDictionaryCache();
+                state.dictionariesDirty = true;
                 loadAdminData();
             } else {
                 showToast(t.dictImportError || "Ошибка импорта словарей из JSON.", "error");
@@ -2022,6 +2108,204 @@ function initAdminControls() {
             showToast(t.networkError, "error");
         }
     });
+}
+
+function countWords(text) {
+    if (!text) return 0;
+    const trimmed = text.trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).filter(w => w.length > 0).length;
+}
+
+function updateDictStatsElement(elId, text, langObj) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const t = langObj || I18N[state.uiLang || "ru"] || I18N.ru;
+    const trimmed = (text || "").trim();
+    const symCount = trimmed.length;
+    const wordCount = countWords(trimmed);
+    el.textContent = (t.dictStatsFormat || "Символов: {0} | Слов: {1}")
+        .replace("{0}", symCount)
+        .replace("{1}", wordCount);
+}
+
+function renderDictViewMeta(dict, langObj) {
+    const metaEl = document.getElementById("dictViewMeta");
+    if (!metaEl || !dict) return;
+    const t = langObj || I18N[state.uiLang || "ru"] || I18N.ru;
+    const modeText = dict.category === "Words" ? t.modeWords : (dict.category === "Text" ? t.modeText : dict.category);
+    const diffText = dict.difficultyLevel === "Beginner" ? t.diffBeginner : (dict.difficultyLevel === "Intermediate" ? t.diffIntermediate : (dict.difficultyLevel === "Advanced" ? t.diffAdvanced : dict.difficultyLevel));
+    const statusText = dict.isActive ? t.statusActive : t.statusBlocked;
+    metaEl.innerHTML = `
+        <span><strong>${escapeHtml(t.colId)}:</strong> ${dict.dictionaryId}</span>
+        <span><strong>${escapeHtml(t.colTitle)}:</strong> ${escapeHtml(dict.title)}</span>
+        <span><strong>${escapeHtml(t.colCategory)}:</strong> ${escapeHtml(modeText)}</span>
+        <span><strong>${escapeHtml(t.colLang)}:</strong> ${escapeHtml(formatLanguageCode(dict.languageCode))}</span>
+        <span><strong>${escapeHtml(t.colDiff)}:</strong> ${escapeHtml(diffText)}</span>
+        <span><strong>${escapeHtml(t.colStatus)}:</strong> ${escapeHtml(statusText)}</span>
+    `;
+}
+
+function applyDictModalLanguage(langObj) {
+    const t = langObj || I18N[state.uiLang || "ru"] || I18N.ru;
+    const titleEl = document.getElementById("dictModalTitle");
+    if (titleEl) {
+        titleEl.textContent = state.activeDictModalMode === "edit" ? t.dictEditTitle : t.dictViewTitle;
+    }
+    const lblView = document.getElementById("labelDictViewContent");
+    if (lblView) lblView.textContent = t.labelDictViewContent;
+    const closeViewBtn = document.getElementById("dictViewCloseBtn");
+    if (closeViewBtn) closeViewBtn.textContent = t.btnClose;
+    const switchEditBtn = document.getElementById("dictSwitchToEditBtn");
+    if (switchEditBtn) switchEditBtn.textContent = t.actionEdit;
+
+    const lblTitle = document.getElementById("labelEditDictTitle");
+    if (lblTitle) lblTitle.textContent = t.labelEditDictTitle;
+    const editTitleInput = document.getElementById("editDictTitle");
+    if (editTitleInput) editTitleInput.placeholder = t.dictTitlePlaceholder;
+    const lblCat = document.getElementById("labelEditDictCategory");
+    if (lblCat) lblCat.textContent = t.labelEditDictCategory;
+    const lblLang = document.getElementById("labelEditDictLang");
+    if (lblLang) lblLang.textContent = t.labelEditDictLang;
+    const lblDiff = document.getElementById("labelEditDictDiff");
+    if (lblDiff) lblDiff.textContent = t.labelEditDictDiff;
+    const lblEditContent = document.getElementById("labelEditDictContent");
+    if (lblEditContent) lblEditContent.textContent = t.labelEditDictContent;
+    const editContentArea = document.getElementById("editDictContent");
+    if (editContentArea) editContentArea.placeholder = t.dictContentPlaceholder;
+    const cancelEditBtn = document.getElementById("dictEditCancelBtn");
+    if (cancelEditBtn) cancelEditBtn.textContent = t.btnCancel;
+    const saveEditBtn = document.getElementById("dictEditSaveBtn");
+    if (saveEditBtn) saveEditBtn.textContent = t.btnSave;
+
+    if (state.activeDictModalItem) {
+        renderDictViewMeta(state.activeDictModalItem, t);
+        updateDictStatsElement("dictViewStats", document.getElementById("dictViewText")?.value || "", t);
+        updateDictStatsElement("dictEditStats", document.getElementById("editDictContent")?.value || "", t);
+    }
+}
+
+function initDictModal() {
+    const modal = document.getElementById("dictModal");
+    if (!modal) return;
+
+    const closeModal = () => {
+        modal.classList.remove("active");
+        state.editingDictId = null;
+        state.activeDictModalItem = null;
+    };
+
+    document.getElementById("dictModalCloseBtn")?.addEventListener("click", closeModal);
+    document.getElementById("dictViewCloseBtn")?.addEventListener("click", closeModal);
+    document.getElementById("dictEditCancelBtn")?.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.getElementById("dictSwitchToEditBtn")?.addEventListener("click", () => {
+        if (state.activeDictModalItem) {
+            openDictionaryModal(state.activeDictModalItem, "edit");
+        }
+    });
+
+    document.getElementById("editDictContent")?.addEventListener("input", (e) => {
+        updateDictStatsElement("dictEditStats", e.target.value);
+    });
+
+    document.getElementById("dictEditSaveBtn")?.addEventListener("click", async () => {
+        const t = I18N[state.uiLang || "ru"] || I18N.ru;
+        const dictId = state.editingDictId;
+        if (!dictId) return;
+
+        const title = document.getElementById("editDictTitle").value.trim();
+        const category = document.getElementById("editDictCategory").value;
+        const languageCode = document.getElementById("editDictLang").value;
+        const difficultyLevel = document.getElementById("editDictDiff").value;
+        const textContent = document.getElementById("editDictContent").value.trim();
+
+        if (!title || !textContent) {
+            showToast(t.dictFillFields, "error");
+            return;
+        }
+        if (title.length > 100) {
+            showToast(t.dictTitleTooLong, "error");
+            return;
+        }
+
+        const saveBtn = document.getElementById("dictEditSaveBtn");
+        if (saveBtn) saveBtn.disabled = true;
+
+        try {
+            const res = await apiFetch(`${API_BASE}/api/dictionaries/${dictId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title,
+                    category,
+                    languageCode,
+                    difficultyLevel,
+                    textContent
+                })
+            });
+
+            if (res.ok) {
+                showToast(t.dictUpdatedSuccess, "success");
+                clearDictionaryCache();
+                state.dictionariesDirty = true;
+                closeModal();
+                await loadAdminData();
+            } else {
+                let errMsg = t.dictSaveError;
+                try {
+                    const errData = await res.json();
+                    if (errData?.message) errMsg = errData.message;
+                } catch { }
+                showToast(errMsg, "error");
+            }
+        } catch {
+            showToast(t.networkError, "error");
+        } finally {
+            if (saveBtn) saveBtn.disabled = false;
+        }
+    });
+}
+
+function openDictionaryModal(dict, mode = "view") {
+    const modal = document.getElementById("dictModal");
+    if (!modal || !dict) return;
+
+    const t = I18N[state.uiLang || "ru"] || I18N.ru;
+    state.activeDictModalItem = dict;
+    state.activeDictModalMode = mode === "edit" ? "edit" : "view";
+    state.editingDictId = dict.dictionaryId;
+
+    const viewSec = document.getElementById("dictViewSection");
+    const editSec = document.getElementById("dictEditSection");
+
+    if (state.activeDictModalMode === "edit") {
+        if (viewSec) viewSec.style.display = "none";
+        if (editSec) editSec.style.display = "block";
+
+        document.getElementById("editDictTitle").value = dict.title || "";
+        document.getElementById("editDictCategory").value = dict.category || "Words";
+        document.getElementById("editDictLang").value = dict.languageCode || "ru-RU";
+        document.getElementById("editDictDiff").value = dict.difficultyLevel || "Beginner";
+        document.getElementById("editDictContent").value = dict.textContent || "";
+        updateDictStatsElement("dictEditStats", dict.textContent || "", t);
+    } else {
+        if (editSec) editSec.style.display = "none";
+        if (viewSec) viewSec.style.display = "block";
+
+        renderDictViewMeta(dict, t);
+        document.getElementById("dictViewText").value = dict.textContent || "";
+        updateDictStatsElement("dictViewStats", dict.textContent || "", t);
+    }
+
+    applyDictModalLanguage(t);
+    modal.classList.add("active");
 }
 
 function renderAdminUsersTable(usersToRender, filterQuery = "") {
@@ -2145,9 +2429,22 @@ async function loadAdminData() {
                 <td>${d.symbolCount}</td>
                 <td>${d.isActive ? t.statusActive : t.statusBlocked}</td>
                 <td>
-                    <button class="btn btn-secondary btn-sm dict-status-btn">${toggleActionText}</button>
+                    <div class="dict-actions-cell">
+                        <button class="btn btn-secondary btn-sm dict-view-btn">${t.actionView}</button>
+                        <button class="btn btn-secondary btn-sm dict-edit-btn">${t.actionEdit}</button>
+                        <button class="btn btn-secondary btn-sm dict-status-btn">${toggleActionText}</button>
+                        <button class="btn btn-danger-outline btn-sm dict-del-btn">${t.actionDelete}</button>
+                    </div>
                 </td>
             `;
+
+            tr.querySelector(".dict-view-btn").addEventListener("click", () => {
+                openDictionaryModal(d, "view");
+            });
+
+            tr.querySelector(".dict-edit-btn").addEventListener("click", () => {
+                openDictionaryModal(d, "edit");
+            });
 
             tr.querySelector(".dict-status-btn").addEventListener("click", async () => {
                 const res = await apiFetch(`${API_BASE}/api/dictionaries/${d.dictionaryId}/status`, {
@@ -2158,9 +2455,38 @@ async function loadAdminData() {
                 if (res.ok) {
                     showToast(t.dictStatusUpdated || "Статус словаря успешно обновлен.", "success");
                     clearDictionaryCache();
+                    state.dictionariesDirty = true;
                     loadAdminData();
                 } else {
                     showToast(t.statusChangeError, "error");
+                }
+            });
+
+            tr.querySelector(".dict-del-btn").addEventListener("click", async () => {
+                const confirmMsg = (t.confirmDeleteDict || "Удалить словарь «{0}» и все связанные с ним результаты тестов?").replace("{0}", d.title);
+                const confirmed = await showConfirm(confirmMsg, t.actionDelete, t.btnCancel);
+                if (!confirmed) return;
+
+                try {
+                    const res = await apiFetch(`${API_BASE}/api/dictionaries/${d.dictionaryId}`, { method: "DELETE" });
+                    if (res.ok) {
+                        showToast(t.dictDeletedSuccess || "Словарь успешно удален.", "success");
+                        clearDictionaryCache();
+                        state.dictionariesDirty = true;
+                        if (state.currentDictionary?.dictionaryId === d.dictionaryId) {
+                            state.currentDictionary = null;
+                        }
+                        loadAdminData();
+                    } else {
+                        let errMsg = t.dictDeleteError;
+                        try {
+                            const errData = await res.json();
+                            if (errData?.message) errMsg = errData.message;
+                        } catch { }
+                        showToast(errMsg, "error");
+                    }
+                } catch {
+                    showToast(t.networkError, "error");
                 }
             });
 

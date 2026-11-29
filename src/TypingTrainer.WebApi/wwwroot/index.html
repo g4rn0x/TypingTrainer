@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TypingTrainer - Клавиатурный тренажер</title>
-    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="css/style.css?v=7">
     <link rel="icon" type="image/png" href="favicon.ico">
 </head>
 <body>
@@ -331,7 +331,7 @@
                 <div class="card add-dict-card">
                     <h3 id="addDictFormTitle">Добавить новый словарь</h3>
                     <div class="form-row">
-                        <input id="newDictTitle" type="text" class="form-input" placeholder="Название словаря" style="flex:2;">
+                        <input id="newDictTitle" type="text" maxlength="100" class="form-input" placeholder="Название словаря" style="flex:2;">
                         <select id="newDictCategory" class="form-select" style="flex:1;">
                             <option value="Words">Слова</option>
                             <option value="Text">Текст</option>
@@ -369,7 +369,7 @@
                                 <th>Сложность</th>
                                 <th>Символов</th>
                                 <th>Статус</th>
-                                <th style="width: 130px;">Действия</th>
+                                <th style="min-width: 280px;">Действия</th>
                             </tr>
                         </thead>
                         <tbody id="adminDictsBody">
@@ -451,9 +451,69 @@
         </div>
     </div>
 
+    <div id="dictModal" class="modal-overlay">
+        <div class="modal-card dict-modal-card">
+            <h3 id="dictModalTitle" class="modal-title" style="text-align: left; margin-bottom: 16px;">Просмотр словаря</h3>
+            <button id="dictModalCloseBtn" class="modal-x-close">&times;</button>
+
+            <div id="dictViewSection">
+                <div id="dictViewMeta" class="dict-meta-grid"></div>
+                <div class="form-group">
+                    <label id="labelDictViewContent">Содержимое словаря:</label>
+                    <textarea id="dictViewText" class="form-textarea dict-modal-textarea" readonly></textarea>
+                </div>
+                <div id="dictViewStats" class="dict-stats-bar"></div>
+                <div class="dict-modal-footer">
+                    <button id="dictViewCloseBtn" class="btn btn-secondary">Закрыть</button>
+                    <button id="dictSwitchToEditBtn" class="btn btn-accent">Изменить</button>
+                </div>
+            </div>
+
+            <div id="dictEditSection" style="display:none;">
+                <div class="form-group">
+                    <label id="labelEditDictTitle">Название словаря:</label>
+                    <input id="editDictTitle" type="text" maxlength="100" class="form-input" placeholder="Название словаря">
+                </div>
+                <div class="form-row" style="margin: 0 0 14px 0;">
+                    <div class="form-group" style="flex:1; margin-bottom:0;">
+                        <label id="labelEditDictCategory">Категория:</label>
+                        <select id="editDictCategory" class="form-select" style="width:100%;">
+                            <option value="Words">Слова</option>
+                            <option value="Text">Текст</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex:1; margin-bottom:0;">
+                        <label id="labelEditDictLang">Язык:</label>
+                        <select id="editDictLang" class="form-select" style="width:100%;">
+                            <option value="ru-RU">RU</option>
+                            <option value="en-US">EN</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex:1; margin-bottom:0;">
+                        <label id="labelEditDictDiff">Сложность:</label>
+                        <select id="editDictDiff" class="form-select" style="width:100%;">
+                            <option value="Beginner">Начинающий</option>
+                            <option value="Intermediate">Средний</option>
+                            <option value="Advanced">Профессионал</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label id="labelEditDictContent">Содержимое словаря (текст или слова через пробел / перенос строки):</label>
+                    <textarea id="editDictContent" class="form-textarea dict-modal-textarea" placeholder="Содержимое словаря (текст или список слов)"></textarea>
+                </div>
+                <div id="dictEditStats" class="dict-stats-bar"></div>
+                <div class="dict-modal-footer">
+                    <button id="dictEditCancelBtn" class="btn btn-secondary">Отмена</button>
+                    <button id="dictEditSaveBtn" class="btn btn-accent">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="toastNotification" class="toast-notification"></div>
 
-    <script src="js/app.js?v=12"></script>
+    <script src="js/app.js?v=13"></script>
 </body>
 </html>
 

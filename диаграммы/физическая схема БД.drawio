@@ -1,0 +1,206 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="phys-db" name="Физическая схема БД">
+    <mxGraphModel dx="1100" dy="730" grid="1" gridSize="10" page="1" pageWidth="1100" pageHeight="730">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="tbl_users" value="dbo.Users" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#e8eef7;strokeColor=#2c3e50;" parent="1" vertex="1">
+          <mxGeometry x="24" y="24" width="285" height="192" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r0" value="[PK] UserId : INT IDENTITY(1,1) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="26" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r1" value="[UQ] Username : NVARCHAR(50) NOT NULL [LEN&gt;=3]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="46" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r2" value="[UQ] Email : NVARCHAR(100) NOT NULL [LIKE]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="66" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r3" value="PasswordHash : VARBINARY(64) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="86" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r4" value="Salt : VARBINARY(16) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="106" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r5" value="IsActive : BIT NOT NULL [DEF 1]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="126" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r6" value="CreatedAt : DATETIME2(0) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="146" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_users_r7" value="LastLoginAt : DATETIME2(0) NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_users" vertex="1">
+          <mxGeometry y="166" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_userroles" value="dbo.UserRoles" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#e8eef7;strokeColor=#2c3e50;" parent="1" vertex="1">
+          <mxGeometry x="365" y="24" width="260" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_userroles_r0" value="[PK,FK] UserId : INT NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_userroles" vertex="1">
+          <mxGeometry y="26" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_userroles_r1" value="[PK,FK] RoleId : INT NOT NULL (IX)" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_userroles" vertex="1">
+          <mxGeometry y="46" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_userroles_r2" value="AssignedAt : DATETIME2(0) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_userroles" vertex="1">
+          <mxGeometry y="66" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_roles" value="dbo.Roles" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#e8eef7;strokeColor=#2c3e50;" parent="1" vertex="1">
+          <mxGeometry x="690" y="24" width="270" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_roles_r0" value="[PK] RoleId : INT IDENTITY(1,1) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_roles" vertex="1">
+          <mxGeometry y="26" width="270" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_roles_r1" value="[UQ] RoleName : NVARCHAR(50) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_roles" vertex="1">
+          <mxGeometry y="46" width="270" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_roles_r2" value="Description : NVARCHAR(255) NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_roles" vertex="1">
+          <mxGeometry y="66" width="270" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_roles_r3" value="CreatedAt : DATETIME2(0) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_roles" vertex="1">
+          <mxGeometry y="86" width="270" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings" value="dbo.UserSettings" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#e8eef7;strokeColor=#2c3e50;" parent="1" vertex="1">
+          <mxGeometry x="24" y="270" width="285" height="192" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r0" value="[PK] SettingId : INT IDENTITY(1,1) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="26" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r1" value="[UQ,FK] UserId : INT NOT NULL [CASCADE]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="46" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r2" value="Theme : NVARCHAR(30) NOT NULL [CK]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="66" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r3" value="FontSize : INT NOT NULL [14..48]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="86" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r4" value="SoundEnabled : BIT NOT NULL [DEF 1]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="106" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r5" value="ShowHands : BIT NOT NULL [DEF 1]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="126" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r6" value="ShowSpeedGraph : BIT NOT NULL [DEF 1]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="146" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_settings_r7" value="UpdatedAt : DATETIME2(0) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_settings" vertex="1">
+          <mxGeometry y="166" width="285" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results" value="dbo.TypingResults" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#e8eef7;strokeColor=#2c3e50;" parent="1" vertex="1">
+          <mxGeometry x="365" y="180" width="305" height="232" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r0" value="[PK] ResultId : BIGINT IDENTITY(1,1) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="26" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r1" value="[FK] UserId : INT NOT NULL (IX, CASCADE)" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="46" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r2" value="[FK] DictionaryId : INT NOT NULL (IX, NO ACTION)" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="66" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r3" value="GrossWpm : DECIMAL(6,2) NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="86" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r4" value="NetWpm : DECIMAL(6,2) NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="106" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r5" value="Cpm : DECIMAL(6,2) NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="126" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r6" value="Accuracy : DECIMAL(5,2) NOT NULL [0..100]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="146" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r7" value="ErrorCount : INT NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="166" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r8" value="DurationSeconds : DECIMAL(7,2) NOT NULL [&gt;0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="186" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_results_r9" value="CreatedAt : DATETIME2(0) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_results" vertex="1">
+          <mxGeometry y="206" width="305" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts" value="dbo.Dictionaries" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#e8eef7;strokeColor=#2c3e50;" parent="1" vertex="1">
+          <mxGeometry x="740" y="180" width="330" height="212" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r0" value="[PK] DictionaryId : INT IDENTITY(1,1) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="26" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r1" value="Title : NVARCHAR(100) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="46" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r2" value="TextContent : NVARCHAR(MAX) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="66" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r3" value="LanguageCode : NVARCHAR(10) NOT NULL [CK, IX]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="86" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r4" value="DifficultyLevel : NVARCHAR(20) NOT NULL [CK, IX]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="106" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r5" value="Category : NVARCHAR(20) NOT NULL [Words/Text]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="126" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r6" value="SymbolCount : INT NOT NULL [&gt;0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="146" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r7" value="IsActive : BIT NOT NULL [DEF 1]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="166" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_dicts_r8" value="CreatedAt : DATETIME2(0) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_dicts" vertex="1">
+          <mxGeometry y="186" width="330" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele" value="dbo.KeystrokeTelemetry" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#e8eef7;strokeColor=#2c3e50;" parent="1" vertex="1">
+          <mxGeometry x="365" y="462" width="315" height="232" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r0" value="[PK] TelemetryId : BIGINT IDENTITY(1,1) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="26" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r1" value="[FK] ResultId : BIGINT NOT NULL (IX, CASCADE)" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="46" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r2" value="CharIndex : INT NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="66" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r3" value="ExpectedChar : NVARCHAR(10) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="86" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r4" value="ActualChar : NVARCHAR(10) NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="106" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r5" value="IsCorrect : BIT NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="126" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r6" value="DwellTimeMs : INT NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="146" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r7" value="FlightTimeMs : INT NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="166" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r8" value="KeyCode : INT NOT NULL" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="186" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="tbl_tele_r9" value="TimestampOffsetMs : INT NOT NULL [&gt;=0]" style="text;align=left;verticalAlign=middle;spacingLeft=6;fontSize=10;" parent="tbl_tele" vertex="1">
+          <mxGeometry y="206" width="315" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_u_ur" value="1..*" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2c3e50;endArrow=block;" parent="1" edge="1" source="tbl_users" target="tbl_userroles">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_r_ur" value="1..*" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2c3e50;endArrow=block;" parent="1" edge="1" source="tbl_roles" target="tbl_userroles">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_u_st" value="1:1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2c3e50;endArrow=block;" parent="1" edge="1" source="tbl_users" target="tbl_settings">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_u_res" value="1..*" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2c3e50;endArrow=block;" parent="1" edge="1" source="tbl_users" target="tbl_results">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_d_res" value="NO ACTION" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2c3e50;endArrow=block;" parent="1" edge="1" source="tbl_dicts" target="tbl_results">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_res_t" value="CASCADE" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#2c3e50;endArrow=block;" parent="1" edge="1" source="tbl_results" target="tbl_tele">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

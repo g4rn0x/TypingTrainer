@@ -121,6 +121,82 @@ public class DictionaryRepository : IDictionaryRepository
         }
     }
 
+    public async Task<bool> UpdateDictionaryAsync(Dictionary dictionary, CancellationToken cancellationToken = default)
+    {
+        const string sql = @"
+            UPDATE dbo.Dictionaries
+            SET Title = @Title,
+                TextContent = @TextContent,
+                LanguageCode = @LanguageCode,
+                DifficultyLevel = @DifficultyLevel,
+                Category = @Category,
+                SymbolCount = @SymbolCount,
+                IsActive = @IsActive
+            WHERE DictionaryId = @DictionaryId;";
+
+        try
+        {
+            await using var connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
+            await using var command = new SqlCommand(sql, connection);
+
+            command.Parameters.Add(new SqlParameter("@DictionaryId", SqlDbType.Int) { Value = dictionary.DictionaryId });
+            command.Parameters.Add(new SqlParameter("@Title", SqlDbType.NVarChar, 100) { Value = dictionary.Title });
+            command.Parameters.Add(new SqlParameter("@TextContent", SqlDbType.NVarChar, -1) { Value = dictionary.TextContent });
+            command.Parameters.Add(new SqlParameter("@LanguageCode", SqlDbType.NVarChar, 10) { Value = dictionary.LanguageCode });
+            command.Parameters.Add(new SqlParameter("@DifficultyLevel", SqlDbType.NVarChar, 20) { Value = dictionary.DifficultyLevel });
+            command.Parameters.Add(new SqlParameter("@Category", SqlDbType.NVarChar, 20) { Value = dictionary.Category ?? "Words" });
+            command.Parameters.Add(new SqlParameter("@SymbolCount", SqlDbType.Int) { Value = dictionary.TextContent.Length });
+            command.Parameters.Add(new SqlParameter("@IsActive", SqlDbType.Bit) { Value = dictionary.IsActive });
+
+            var rows = await command.ExecuteNonQueryAsync(cancellationToken);
+            dictionary.SymbolCount = dictionary.TextContent.Length;
+            return rows > 0;
+        }
+        catch (SqlException ex)
+        {
+            throw new DatabaseAccessException("Ошибка при обновлении словаря в базе данных.", ex);
+        }
+    }
+
+    public async Task<bool> DeleteDictionaryAsync(int dictionaryId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await using var connection = await _connectionFactory.CreateOpenConnectionAsync(cancellationToken);
+            await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+
+            try
+            {
+                const string deleteResultsSql = "DELETE FROM dbo.TypingResults WHERE DictionaryId = @DictionaryId;";
+                await using (var cmdResults = new SqlCommand(deleteResultsSql, connection, transaction))
+                {
+                    cmdResults.Parameters.Add(new SqlParameter("@DictionaryId", SqlDbType.Int) { Value = dictionaryId });
+                    await cmdResults.ExecuteNonQueryAsync(cancellationToken);
+                }
+
+                const string deleteDictSql = "DELETE FROM dbo.Dictionaries WHERE DictionaryId = @DictionaryId;";
+                int rows;
+                await using (var cmdDict = new SqlCommand(deleteDictSql, connection, transaction))
+                {
+                    cmdDict.Parameters.Add(new SqlParameter("@DictionaryId", SqlDbType.Int) { Value = dictionaryId });
+                    rows = await cmdDict.ExecuteNonQueryAsync(cancellationToken);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
+                return rows > 0;
+            }
+            catch
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                throw;
+            }
+        }
+        catch (SqlException ex)
+        {
+            throw new DatabaseAccessException("Ошибка при удалении словаря из базы данных.", ex);
+        }
+    }
+
     public async Task<List<Dictionary>> GetAllDictionariesAdminAsync(CancellationToken cancellationToken = default)
     {
         const string sql = @"

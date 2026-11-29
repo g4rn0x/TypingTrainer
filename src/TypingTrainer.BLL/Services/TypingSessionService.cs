@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
+using System.Text.RegularExpressions;
 using TypingTrainer.Domain.Entities;
 using TypingTrainer.Domain.Enums;
 using TypingTrainer.Domain.Models;
@@ -45,11 +46,17 @@ public class TypingSessionService : ITypingSessionService
         }
         else
         {
-            _targetText = dictionary.TextContent ?? string.Empty;
+            _targetText = NormalizeVerbatimText(dictionary.TextContent);
         }
 
         _charStates = new CharState[_targetText.Length];
         Reset();
+    }
+
+    private static string NormalizeVerbatimText(string? rawText)
+    {
+        if (string.IsNullOrWhiteSpace(rawText)) return string.Empty;
+        return Regex.Replace(rawText.Trim(), @"[\r\n]+", " ");
     }
 
     private static string GenerateRandomWordSequence(string poolText, int count)
