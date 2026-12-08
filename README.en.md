@@ -42,7 +42,18 @@ Run the deployment batch script:
 ```
 Or execute `database/full_setup.sql` in SQL Server Management Studio (SSMS).
 
-### 2. Run Application
+### 2. SMTP Configuration (Optional)
+To enable email verification codes during registration, provide your credentials in the gitignored `src/TypingTrainer.WebApi/appsettings.Local.json` file (or via `dotnet user-secrets` / environment variables `EmailSettings__SenderEmail` and `EmailSettings__AppPassword`):
+```json
+{
+  "EmailSettings": {
+    "SenderEmail": "your-email@example.com",
+    "AppPassword": "your-app-password"
+  }
+}
+```
+
+### 3. Run Application
 Run the launcher script (starts server and opens browser):
 ```powershell
 .\run.bat
@@ -56,7 +67,7 @@ The application will be accessible at:
 - Web UI (Local): http://localhost:5000
 - OpenAPI specification: http://localhost:5000/openapi/v1.json
 
-### 3. Connecting to an Existing Host (No Local Build Required)
+### 4. Connecting to an Existing Host (No Local Build Required)
 If the server is already hosted on another developer's machine, teammates on the same local network (Wi-Fi, Ethernet, Hotspot) do not need to install .NET SDK or set up the database locally. Simply navigate to the host's IP address in any modern browser:
 ```text
 http://<host-ip>:5000

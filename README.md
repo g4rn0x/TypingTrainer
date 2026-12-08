@@ -42,7 +42,18 @@ TypingTrainer — быстрый веб-тренажер слепой машин
 ```
 Либо выполните мастер-скрипт `database/full_setup.sql` в среде SQL Server Management Studio (SSMS).
 
-### 2. Запуск приложения
+### 2. Настройка SMTP (опционально)
+Для работы отправки кодов подтверждения по электронной почте укажите учетные данные в не отслеживаемом Git файле `src/TypingTrainer.WebApi/appsettings.Local.json` (или через `dotnet user-secrets` / переменные окружения `EmailSettings__SenderEmail` и `EmailSettings__AppPassword`):
+```json
+{
+  "EmailSettings": {
+    "SenderEmail": "your-email@example.com",
+    "AppPassword": "your-app-password"
+  }
+}
+```
+
+### 3. Запуск приложения
 Запустите командный файл (запускает сервер и открывает браузер):
 ```powershell
 .\run.bat
@@ -56,7 +67,7 @@ dotnet run --project src/TypingTrainer.WebApi
 - Веб-интерфейс (локально): http://localhost:5000
 - Спецификация OpenAPI: http://localhost:5000/openapi/v1.json
 
-### 3. Подключение к существующему хосту (без локальной сборки)
+### 4. Подключение к существующему хосту (без локальной сборки)
 Если сервер уже запущен на одном компьютере (хосте), другим пользователям или разработчикам в той же локальной сети (Wi-Fi, Ethernet, Hotspot) не требуется устанавливать .NET SDK или развертывать базу данных. Достаточно открыть браузер на любом устройстве и перейти по IP-адресу хост-машины:
 ```text
 http://<IP-хоста>:5000

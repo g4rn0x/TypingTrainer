@@ -45,6 +45,20 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = wwwRootDir
 });
 
+var localConfigCandidates = new[]
+{
+    Path.Combine(baseDir, "appsettings.Local.json"),
+    Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\appsettings.Local.json")),
+    Path.Combine(Directory.GetCurrentDirectory(), "appsettings.Local.json")
+}
+.Select(Path.GetFullPath)
+.Distinct(StringComparer.OrdinalIgnoreCase);
+
+foreach (var localConfigPath in localConfigCandidates)
+{
+    builder.Configuration.AddJsonFile(localConfigPath, optional: true, reloadOnChange: true);
+}
+
 builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
 {
@@ -80,7 +94,7 @@ builder.Services.AddSingleton<IEmailSender>(_ => new SmtpEmailSender(
     emailConfig.GetValue<string>("SmtpHost") ?? "smtp.mail.ru",
     emailConfig.GetValue<int>("SmtpPort", 465),
     emailConfig.GetValue<bool>("UseSsl", true),
-    emailConfig.GetValue<string>("SenderEmail") ?? "",
+    emailConfig.GetValue<string>("SenderEmail") ?? string.Empty,
     emailConfig.GetValue<string>("SenderDisplayName") ?? "TypingTrainer",
     emailConfig.GetValue<string>("AppPassword") ?? string.Empty
 ));
