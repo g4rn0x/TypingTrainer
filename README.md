@@ -1,49 +1,49 @@
 # TypingTrainer
 
-[English](README.en.md) | **Русский**
+**English** | [Русский](README.ru.md)
 
-TypingTrainer — быстрый веб-тренажер слепой машинописи с околонулевым инпут-лагом, поклавишной биометрической телеметрией (Dwell Time, Flight Time), соревновательными метриками (Net WPM, Gross WPM, CPM, Accuracy, Consistency) и детальным анализом ошибок по алгоритму расстояния Левенштейна.
+TypingTrainer is a fast, responsive web-based touch typing trainer designed with sub-millisecond input latency, per-keystroke biometric telemetry (Dwell Time, Flight Time), competitive typing metrics (Net WPM, Gross WPM, CPM, Accuracy, Consistency), and text difference analysis using the Levenshtein distance algorithm.
 
-Спроектирован с опорой на стандарты Monkeytype и соревновательной машинописи. Бенчмарк автора: профиль [Monkeytype (GarNOx21)](https://monkeytype.com/profile/GarNOx21).
+Inspired by Monkeytype and competitive speed typing standards. Author's benchmark profile: [Monkeytype (GarNOx21)](https://monkeytype.com/profile/GarNOx21).
 
-## Основные возможности
+## Features
 
-- SPA на чистом Vanilla JavaScript (ES6+) без тяжелых фреймворков и виртуального DOM — субмиллисекундная обработка нажатий.
-- Профессиональные соревновательные метрики: Net WPM, Gross WPM, CPM, точность (Accuracy) и стабильность ритма (Consistency).
-- Поклавишная биометрическая телеметрия: замер времени удержания клавиш (Dwell Time) и интервалов перелета между ними (Flight Time).
-- Анализ расхождений текста алгоритмом Левенштейна (динамическое программирование) с обратным проходом (замены, вставки, удаления).
-- Цветовые темы Catppuccin Mocha (темная) и Latte (светлая) с сегментированными элементами управления в стиле Monkeytype.
-- Двуязычный интерфейс (RU / EN) и словари для русского (`ru-RU`) и английского (`en-US`) языков по трем уровням сложности (Начинающий, Средний, Профессионал) и двум режимам (Слова, Текст).
-- Таблица лидеров с фильтрацией и экспортом отчетов в формат Excel (`.xlsx`) через ClosedXML.
-- Профиль пользователя с интерактивными SVG-графиками динамики скорости и точности, а также полной историей сессий.
-- Панель администратора: управление правами и блокировкой пользователей, редактирование каталога словарей, экспорт и импорт в JSON.
-- Безопасность: хеширование PBKDF2-SHA512 (100 000 итераций, соль 128 бит), двухфакторная верификация почты через SMTP при регистрации, гостевой режим.
+- Zero-latency Single Page Application on pure vanilla JavaScript without heavy frontend frameworks.
+- Live competitive metrics: Net WPM, Gross WPM, CPM, Accuracy, and Consistency (rhythm stability).
+- Keystroke telemetry tracking individual key hold duration (Dwell Time) and inter-key transition intervals (Flight Time).
+- Text divergence analysis with Levenshtein distance backtracking (substitutions, insertions, deletions).
+- Catppuccin Mocha (dark) and Latte (light) color themes with segmented controls.
+- Bilingual interface (RU / EN) and dictionaries for Russian (`ru-RU`) and English (`en-US`) across three difficulty tiers (Beginner, Intermediate, Advanced) and two modes (Words, Text).
+- Leaderboard with dynamic filtering and OpenXML Excel (`.xlsx`) export via ClosedXML.
+- User profiles with interactive SVG trend charts (WPM & Accuracy) and test history.
+- Admin dashboard: user role management, account status toggles, dictionary catalog management with JSON export and import.
+- Security: PBKDF2-SHA512 password hashing (100,000 iterations, 128-bit salt), 2FA email verification via SMTP, and guest mode.
 
-## Горячие клавиши
+## Hotkeys
 
-| Клавиша | Действие |
+| Key | Action |
 |---|---|
-| Любой символ | Ввод и автоматический старт таймера сессии |
-| Backspace | Стереть предыдущий введенный символ |
-| Ctrl + Backspace | Быстрое удаление текущего или предыдущего слова целиком |
-| Tab | Мгновенный сброс теста и генерация нового текста |
+| Any character | Begin typing and start session timer |
+| Backspace | Delete previous character |
+| Ctrl + Backspace | Delete current or previous word |
+| Tab | Instantly restart session with new text |
 
-## Быстрый старт
+## Quick Start
 
-### Требования к окружению
-- .NET SDK 10.0 или новее
-- Microsoft SQL Server 2019 / 2022 / 2025 (включая SQL Server Express)
-- Современный веб-браузер (Chrome, Edge, Firefox)
+### Prerequisites
+- .NET SDK 10.0 or higher
+- Microsoft SQL Server 2019 / 2022 / 2025 (including SQL Server Express)
+- Modern web browser (Chrome, Edge, Firefox)
 
-### 1. Развертывание базы данных
-Запустите скрипт автоматического создания базы данных:
+### 1. Database Setup
+Run the deployment batch script:
 ```powershell
 .\database\deploy.bat
 ```
-Либо выполните мастер-скрипт `database/full_setup.sql` в среде SQL Server Management Studio (SSMS).
+Or execute `database/full_setup.sql` in SQL Server Management Studio (SSMS).
 
-### 2. Настройка SMTP (опционально)
-Для работы отправки кодов подтверждения по электронной почте укажите учетные данные в не отслеживаемом Git файле `src/TypingTrainer.WebApi/appsettings.Local.json` (или через `dotnet user-secrets` / переменные окружения `EmailSettings__SenderEmail` и `EmailSettings__AppPassword`):
+### 2. SMTP Configuration (Optional)
+To enable email verification codes during registration, provide your credentials in the gitignored `src/TypingTrainer.WebApi/appsettings.Local.json` file (or via `dotnet user-secrets` / environment variables `EmailSettings__SenderEmail` and `EmailSettings__AppPassword`):
 ```json
 {
   "EmailSettings": {
@@ -53,38 +53,38 @@ TypingTrainer — быстрый веб-тренажер слепой машин
 }
 ```
 
-### 3. Запуск приложения
-Запустите командный файл (запускает сервер и открывает браузер):
+### 3. Run Application
+Run the launcher script (starts server and opens browser):
 ```powershell
 .\run.bat
 ```
-Либо через консоль .NET CLI:
+Or use the .NET CLI:
 ```powershell
 dotnet run --project src/TypingTrainer.WebApi
 ```
 
-После старта веб-приложение доступно по адресам:
-- Веб-интерфейс (локально): http://localhost:5000
-- Спецификация OpenAPI: http://localhost:5000/openapi/v1.json
+The application will be accessible at:
+- Web UI (Local): http://localhost:5000
+- OpenAPI specification: http://localhost:5000/openapi/v1.json
 
-### 4. Подключение к существующему хосту (без локальной сборки)
-Если сервер уже запущен на одном компьютере (хосте), другим пользователям или разработчикам в той же локальной сети (Wi-Fi, Ethernet, Hotspot) не требуется устанавливать .NET SDK или развертывать базу данных. Достаточно открыть браузер на любом устройстве и перейти по IP-адресу хост-машины:
+### 4. Connecting to an Existing Host (No Local Build Required)
+If the server is already hosted on another developer's machine, teammates on the same local network (Wi-Fi, Ethernet, Hotspot) do not need to install .NET SDK or set up the database locally. Simply navigate to the host's IP address in any modern browser:
 ```text
-http://<IP-хоста>:5000
+http://<host-ip>:5000
 ```
-Пример:
+Example:
 ```text
 http://192.168.1.139:5000
 ```
-Точный сетевой IP-адрес автоматически отображается в окне консоли хоста при старте сервера.
+The host PC displays its active LAN IP directly in the console upon server launch.
 
-### Учетные записи по умолчанию
+### Default Credentials
 
-| Роль | Логин | Пароль | Email |
+| Role | Username | Password | Email |
 |---|---|---|---|
-| Администратор | admin | admin123 | admin@bsuir.by |
-| Гость | - | - | Вход без пароля по кнопке «Войти как Гость» |
+| Administrator | admin | admin123 | admin@bsuir.by |
+| Guest | - | - | Instant access via "Guest Login" |
 
-## Лицензия
+## License
 
 MIT
